@@ -1,0 +1,2 @@
+Name=Slime ball
+Description=A falling glob of slime that splashes on impact.

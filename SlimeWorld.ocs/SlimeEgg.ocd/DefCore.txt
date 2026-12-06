@@ -1,0 +1,14 @@
+[DefCore]
+id=SlimeEgg
+Version=8,0
+Category=C4D_Object
+Width=12
+Height=14
+Offset=-6,-7
+Vertices=3
+VertexX=-4,0,4
+VertexY=5,6,5
+VertexFriction=20,20,20
+Mass=12
+Projectile=1
+Rotate=1

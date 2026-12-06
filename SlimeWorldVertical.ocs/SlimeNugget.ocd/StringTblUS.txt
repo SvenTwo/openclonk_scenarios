@@ -1,0 +1,2 @@
+Name=Slime nugget
+Description=A springy lump dug from the living slime.

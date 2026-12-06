@@ -1,0 +1,2 @@
+Name=Slime Wipf
+Description=A green Wipf that hops after nearby Clonks and bites them.

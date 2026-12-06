@@ -1,0 +1,14 @@
+[DefCore]
+id=SlimeBall
+Version=8,0
+Category=C4D_Vehicle
+Width=10
+Height=10
+Offset=-5,-5
+Vertices=5
+VertexX=0,-4,4,0,0
+VertexY=0,0,0,-4,4
+VertexCNAT=0,1,2,4,8
+VertexFriction=20,20,20,20,20
+Mass=8
+NoGet=1

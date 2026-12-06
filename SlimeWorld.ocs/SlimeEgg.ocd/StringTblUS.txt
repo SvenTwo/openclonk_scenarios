@@ -1,0 +1,2 @@
+Name=Slime egg
+Description=A wobbling egg buried in slime. A fall will crack it open.
