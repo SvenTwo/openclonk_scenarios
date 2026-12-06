@@ -1,0 +1,43 @@
+[19:34:22] OpenClonk
+[19:34:22] Version: 9.0-alpha mac mac-x86 (36de799544af+ - Nov  8 2026 16:43:20)
+[19:34:22] ExePath: "<openclonk-checkout>/build/"
+[19:34:22] SystemDataPath: "<openclonk-checkout>/build/openclonk.app/Contents/Resources/"
+[19:34:22] UserDataPath: "<home>/Library/Application Support/OpenClonk/"
+[19:34:22] Command line: <openclonk-checkout>/build/openclonk.app/Contents/MacOS/openclonk --fullscreen --nonetwork <openclonk-checkout>/city_life/CityLife.ocs <home>/Library/Application Support/OpenClonk/Player.ocp
+[19:34:22]   gl: Create first context...
+[19:34:22] GL 4.1 Metal - 90.5 on Apple M4 Max (Apple)
+[19:34:22] No Gamepad found
+[19:34:22] Loading graphics...
+[19:34:23] Scenario: <openclonk-checkout>/city_life/CityLife.ocs
+[19:34:23] Scenario uses specified object definitions.
+[19:34:23] Loading extras...
+[19:34:24] Loading graphics...
+[19:34:24] Loading object definitions:
+[19:34:24] Objects.ocd...
+[19:34:25]    433 definitions loaded.
+[19:34:25] CityLife.ocs...
+[19:34:25]    0 definitions loaded.
+[19:34:25] C4AulScriptEngine linked - 90832 lines, 0 warnings, 0 errors
+[19:34:25] Texture table holds 35 entries.
+[19:34:25] 47 textures loaded.
+[19:34:25] 25 materials loaded.
+[19:34:25] Creating landscape...
+[19:34:25]   gl: Texturing uses 27 slots at 512x512 (56 MB total)
+[19:34:26] Created 1200x240 ambient map in 0.014 secs
+[19:34:26] OCWORLD_OBJECTS_READY: 1
+[19:34:26] Music: TheSkylands.ogg
+[19:34:26] CITY_JOBS_READY: plots=4 castles=12 guards=40
+[19:34:26] OCWORLD_TERRAIN_VERIFIED
+[19:34:26] OCWORLD_WORLD_READY: 12000x2400
+[19:34:26] Game started.
+[19:34:26] Player join: Player
+[19:34:26] OCWORLD_PLAYER_READY: 0
+[19:34:27] OCWORLD_SURVIVORS: Time initial=1 actual=1
+[19:34:27] OCWORLD_SURVIVAL_VERIFIED
+[19:34:36] Music: Cavern.ogg
+2026-11-15 19:38:15.088 openclonk[45758:364050] Game running, only simulating Esc key
+2026-11-15 19:38:19.313 openclonk[45758:364050] Game running, only simulating Esc key
+2026-11-15 19:38:36.510 openclonk[45758:364050] Game running, only simulating Esc key
+[19:38:39] Player Player removed.
+[19:38:39] Game cleared.
+[19:38:39] Engine shut down.

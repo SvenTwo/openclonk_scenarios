@@ -1,0 +1,17 @@
+{
+  "file_key": "f3XHkj6LFKNvvpzUaGLwDk",
+  "page_id": "40:2",
+  "board_id": "41:86",
+  "input_root_id": "41:2",
+  "url": "https://staging.figma.com/design/f3XHkj6LFKNvvpzUaGLwDk?node-id=41-86",
+  "scenario": "../CityLife.ocs",
+  "build_command": "python3 city_life/build.py",
+  "generated_details_root_id": "54:2",
+  "generated_details_url": "https://staging.figma.com/design/f3XHkj6LFKNvvpzUaGLwDk?node-id=54-2",
+  "generated_detail_layers": {
+    "background": "54:3",
+    "foreground": "54:4",
+    "objects": "54:5",
+    "annotations": "54:6"
+  }
+}

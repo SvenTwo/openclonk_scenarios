@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "definitions": {
+    "terrain/mountain": {
+      "version": "2.0.0",
+      "extends": "mountain",
+      "params": {
+        "width": 400,
+        "height": 240
+      }
+    },
+    "terrain/cave": {
+      "version": "2.0.0",
+      "extends": "cave",
+      "params": {
+        "width": 220,
+        "height": 100,
+        "roof": 36,
+        "gold_veins": 3
+      }
+    },
+    "biome/beach": {
+      "version": "2.0.0",
+      "extends": "beach",
+      "params": {
+        "width": 400,
+        "height": 200,
+        "surface_y": 80
+      }
+    },
+    "objects/palm-grove": {
+      "version": "2.0.0",
+      "extends": "palms",
+      "params": {
+        "width": 400,
+        "surface_y": 0,
+        "count": 5
+      }
+    },
+    "settlement/village": {
+      "version": "2.0.0",
+      "extends": "village",
+      "params": {
+        "width": 300,
+        "surface_y": 0,
+        "count": 2
+      }
+    },
+    "agent/region": {
+      "version": "1.0.0",
+      "extends": "agent",
+      "params": {}
+    },
+    "terrain/earth": {
+      "version": "2.0.0",
+      "extends": "earth",
+      "params": {
+        "width": 400,
+        "height": 240,
+        "surface_y": 80
+      }
+    },
+    "terrain/veins": {
+      "version": "1.0.0",
+      "extends": "veins",
+      "params": {
+        "width": 500,
+        "height": 300,
+        "count": 6,
+        "materials": [
+          "Ore-ore",
+          "Firestone-firestone",
+          "Coal-coal",
+          "Gold-gold"
+        ],
+        "length": [
+          110,
+          250
+        ],
+        "thickness": [
+          12,
+          26
+        ],
+        "bend": 0.22,
+        "order": 50
+      }
+    }
+  }
+}

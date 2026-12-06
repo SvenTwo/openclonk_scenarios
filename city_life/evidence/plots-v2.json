@@ -1,0 +1,26 @@
+[
+  {
+    "id": "building-plot-1",
+    "clear": true,
+    "supported": true,
+    "width": 440
+  },
+  {
+    "id": "building-plot-2",
+    "clear": true,
+    "supported": true,
+    "width": 430
+  },
+  {
+    "id": "building-plot-3",
+    "clear": true,
+    "supported": true,
+    "width": 500
+  },
+  {
+    "id": "building-plot-4",
+    "clear": true,
+    "supported": true,
+    "width": 560
+  }
+]

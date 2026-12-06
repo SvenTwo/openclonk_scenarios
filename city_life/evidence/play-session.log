@@ -1,0 +1,43 @@
+[19:33:08] OpenClonk
+[19:33:08] Version: 9.0-alpha mac mac-x86 (36de799544af+ - Nov  8 2026 16:43:20)
+[19:33:08] ExePath: "<openclonk-checkout>/build/"
+[19:33:08] SystemDataPath: "<openclonk-checkout>/build/openclonk.app/Contents/Resources/"
+[19:33:08] UserDataPath: "<home>/Library/Application Support/OpenClonk/"
+[19:33:08] Command line: <openclonk-checkout>/build/openclonk.app/Contents/MacOS/openclonk --fullscreen --nonetwork <openclonk-checkout>/city_life/CityLife.ocs <home>/Library/Application Support/OpenClonk/Player.ocp
+[19:33:08]   gl: Create first context...
+[19:33:08] GL 4.1 Metal - 90.5 on Apple M4 Max (Apple)
+[19:33:08] No Gamepad found
+[19:33:08] Loading graphics...
+[19:33:10] Scenario: <openclonk-checkout>/city_life/CityLife.ocs
+[19:33:10] Scenario uses specified object definitions.
+[19:33:10] Loading extras...
+[19:33:10] Loading graphics...
+[19:33:10] Loading object definitions:
+[19:33:10] Objects.ocd...
+[19:33:11]    433 definitions loaded.
+[19:33:11] CityLife.ocs...
+[19:33:11]    0 definitions loaded.
+[19:33:11] C4AulScriptEngine linked - 90832 lines, 0 warnings, 0 errors
+[19:33:11] Texture table holds 35 entries.
+[19:33:11] 47 textures loaded.
+[19:33:11] 25 materials loaded.
+[19:33:11] Creating landscape...
+[19:33:12]   gl: Texturing uses 27 slots at 512x512 (56 MB total)
+[19:33:12] Created 1200x240 ambient map in 0.014 secs
+[19:33:12] OCWORLD_OBJECTS_READY: 1
+[19:33:12] Music: TheSkylands.ogg
+[19:33:12] CITY_JOBS_READY: plots=4 castles=12 guards=40
+[19:33:12] OCWORLD_TERRAIN_VERIFIED
+[19:33:12] OCWORLD_WORLD_READY: 12000x2400
+[19:33:12] Game started.
+[19:33:12] Player join: Player
+[19:33:12] OCWORLD_PLAYER_READY: 0
+[19:33:14] OCWORLD_SURVIVORS: Time initial=1 actual=1
+[19:33:14] OCWORLD_SURVIVAL_VERIFIED
+[19:33:44] Player Player eliminated.
+[19:33:44] Game over.
+[19:33:44] Saving player file Player.ocp...
+[19:33:44] Game evaluated.
+[19:33:46] Music: Cavern.ogg
+[19:33:54] Game cleared.
+[19:33:54] Engine shut down.

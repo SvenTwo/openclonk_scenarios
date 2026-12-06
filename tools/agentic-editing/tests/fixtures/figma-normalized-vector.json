@@ -1,0 +1,86 @@
+{
+  "format": "openclonk-figma-snapshot",
+  "version": 1,
+  "root": {
+    "id": "2:2",
+    "name": "Agentic Island",
+    "type": "FRAME",
+    "sharedPluginData": {
+      "openclonk": {
+        "entity": "{\"height\":640,\"id\":\"island-test\",\"map_zoom\":4,\"materialized\":true,\"spawn\":[110,330],\"title\":\"Agentic Island\",\"version\":1,\"width\":1200,\"kind\":\"scenario\"}"
+      }
+    },
+    "relativeTransform": [
+      [
+        1,
+        0,
+        160
+      ],
+      [
+        0,
+        1,
+        160
+      ]
+    ],
+    "width": 1200,
+    "height": 640,
+    "children": [
+      {
+        "id": "2:3",
+        "name": "Beach \u00b7 sand and palms",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"_generation\":{\"input_hash\":\"b8dd5eccad6fc669178539ae61f3680c4bf8d802c3f7046bc4efdedad9f9b6c1\",\"version\":1},\"generator\":\"beach\",\"id\":\"beach\",\"intent\":\"A broad beach with palm trees and a safe arrival area\",\"kind\":\"region\",\"name\":\"Beach \u00b7 sand and palms\",\"params\":{\"height\":640,\"surface_y\":400,\"width\":1200},\"resolved\":true,\"suppressions\":[],\"x\":0,\"y\":0,\"_frame_size\":[1200,640]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 1200,
+        "height": 640,
+        "children": [
+          {
+            "id": "2:10",
+            "name": "beach/sand",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"authoring\":\"generated\",\"channel\":\"fg\",\"generated_by\":\"beach\",\"generated_hash\":\"e6448cd71135e9c26424dd53f7275da8cde90fb0b1dd794a1c383be0ee23434c\",\"generated_key\":\"sand\",\"id\":\"beach/sand\",\"kind\":\"terrain\",\"material\":\"Sand-sand\",\"operation\":\"paint\",\"order\":10,\"polygon\":[[0,400],[1200,400],[1200,640],[0,640]]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1200,
+            "height": 240,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 1200 0 L 1200 240 L 0 240 L 0 0 Z"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

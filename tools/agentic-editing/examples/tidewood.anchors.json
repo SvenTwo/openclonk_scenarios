@@ -1,0 +1,25 @@
+{
+  "surface_entrance": [
+    2050,
+    573
+  ],
+  "cave_chambers": {
+    "mushroom_garden": [
+      1450,
+      940
+    ],
+    "crystal_hall": [
+      2500,
+      1000
+    ],
+    "deep_vault": [
+      2200,
+      1280
+    ]
+  },
+  "ocean": [
+    200,
+    750
+  ],
+  "water_surface_y": 620
+}

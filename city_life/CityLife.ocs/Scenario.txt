@@ -1,0 +1,18 @@
+[Head]
+Title=City Life — Castle Coast
+Version=8,0
+MaxPlayer=1
+NoInitialize=true
+
+[Definitions]
+Definition1=Objects.ocd
+
+[Player1]
+Crew=Clonk=1
+
+[Landscape]
+MapWidth=3000
+MapHeight=600
+MapZoom=4
+TopOpen=1
+BottomOpen=0

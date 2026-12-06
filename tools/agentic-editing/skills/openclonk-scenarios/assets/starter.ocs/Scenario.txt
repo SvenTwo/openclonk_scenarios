@@ -1,0 +1,19 @@
+[Head]
+Title=Agent Sandbox
+Version=8,0
+MaxPlayer=1
+NoInitialize=true
+
+[Definitions]
+Definition1=Objects.ocd
+
+[Player1]
+Crew=Clonk=1
+
+[Landscape]
+MapWidth=120
+MapHeight=80
+MapZoom=4
+FlatChunkShapes=1
+TopOpen=1
+BottomOpen=0

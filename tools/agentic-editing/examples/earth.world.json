@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "earth-detail-study",
+  "title": "Natural Earth Study",
+  "width": 1000,
+  "height": 640,
+  "map_zoom": 4,
+  "spawn": [
+    80,
+    120
+  ],
+  "nodes": [
+    {
+      "id": "earth",
+      "kind": "region",
+      "generator": "earth",
+      "intent": "Natural rolling earth, mixed soil textures and generous buried resources",
+      "params": {
+        "width": 1000,
+        "height": 640,
+        "surface_y": 220
+      }
+    }
+  ]
+}

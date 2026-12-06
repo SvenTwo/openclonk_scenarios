@@ -1,0 +1,33 @@
+{
+  "surface_entrance": [
+    1700,
+    1560
+  ],
+  "cave_chambers": {
+    "coastal_depths": [
+      2500,
+      1980
+    ],
+    "iron_chamber": [
+      4800,
+      2100
+    ],
+    "high_gallery": [
+      6300,
+      1470
+    ],
+    "eastern_depths": [
+      8000,
+      2025
+    ],
+    "citadel_mine": [
+      11100,
+      1980
+    ]
+  },
+  "ocean": [
+    500,
+    1720
+  ],
+  "water_surface_y": 1650
+}

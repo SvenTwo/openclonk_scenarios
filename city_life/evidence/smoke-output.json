@@ -1,0 +1,118 @@
+{
+  "capture": {
+    "mode": "full-landscape",
+    "pixel_size": [
+      12000,
+      2400
+    ],
+    "scale": 1,
+    "world_bounds": [
+      0,
+      0,
+      12000,
+      2400
+    ]
+  },
+  "exit_code": 0,
+  "export": {
+    "catalog_hash": "08f364b2775f13faf7311c080a7642c237d3c9666d3730486d6e3ce6a0eae519",
+    "compiler_version": "2",
+    "definition_groups": [
+      "Objects.ocd"
+    ],
+    "files": {
+      "DescUS.txt": "6a22b746c8e3d9494be7875cf4b5a2abdefabfdc59916621f9b17a2b14133978",
+      "MapBg.bmp": "bfff8ff088f3bc4ae127646056b13d953e61a2443c2f98cc671b22729713928e",
+      "MapFg.bmp": "be5f9f05cf34dcf0c186cc572b8cf25cf90b9a12790565343e1e358632497291",
+      "Objects.c": "2ae6bc40ef176e01dc37d9562aedb7c43347ad72e6a1c38524d487d271ccfb90",
+      "Scenario.txt": "729879a82ea4c978b0f51ae20e8cefb3ee6be24a18009b348d39409b03008c6c",
+      "Script.c": "189f9d6bb70480756e486e682223a79c0fb9c6e9970a5cc0078dc32f30805598",
+      "Title.txt": "7d451a7682be67dfc71afd70de2edebbe9c63ff7978059c98f22c92c40e14e7c",
+      "objects.json": "03bd9b7cb08cd8c33db86e050334fd183b324f2251c3e99a5b4fba6155bdae74",
+      "preview.svg": "679f561d095484a5c6de847d98980ccd42e77f5508a1a4d4f84ee6244820e5e3"
+    },
+    "height": 2400,
+    "input_hash": "8fc393ccefbab48a145912e2c260860b87a0ff023eab6d2f76c165626f14e2b1",
+    "map_height": 600,
+    "map_width": 3000,
+    "map_zoom": 4,
+    "object_count": 1,
+    "owner": "ocworld-compiler",
+    "story_count": 0,
+    "survival_frames": 45,
+    "terrain_count": 1807,
+    "terrain_samples": [
+      {
+        "material": "Tunnel",
+        "position": [
+          11118,
+          490
+        ]
+      },
+      {
+        "material": "Earth",
+        "position": [
+          11966,
+          1054
+        ]
+      },
+      {
+        "material": "Rock",
+        "position": [
+          10346,
+          1326
+        ]
+      },
+      {
+        "material": "Sand",
+        "position": [
+          146,
+          1934
+        ]
+      },
+      {
+        "material": "Ore",
+        "position": [
+          7538,
+          1806
+        ]
+      },
+      {
+        "material": "Coal",
+        "position": [
+          3818,
+          1570
+        ]
+      },
+      {
+        "material": "Gold",
+        "position": [
+          3486,
+          1926
+        ]
+      },
+      {
+        "material": "SandDry",
+        "position": [
+          378,
+          1918
+        ]
+      },
+      {
+        "material": "Granite",
+        "position": [
+          1298,
+          2030
+        ]
+      }
+    ],
+    "width": 12000
+  },
+  "log": "<openclonk-checkout>/city_life/evidence/smoke-01/engine.log",
+  "problems": [],
+  "reference_scenario": false,
+  "scenario": "<openclonk-checkout>/city_life/CityLife.ocs",
+  "screenshot": "<openclonk-checkout>/city_life/evidence/smoke-01/landscape.png",
+  "seconds": 10.67,
+  "success": true
+}

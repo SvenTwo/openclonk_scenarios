@@ -1,0 +1,472 @@
+{
+  "anchors": {
+    "chamber:citadel_mine": {
+      "background": "Tunnel",
+      "clearance": true,
+      "dry": true,
+      "in_bounds": true,
+      "map_cell": [
+        2775,
+        495
+      ],
+      "material": "Tunnel",
+      "position": [
+        11100,
+        1980
+      ]
+    },
+    "chamber:coastal_depths": {
+      "background": "Tunnel",
+      "clearance": true,
+      "dry": true,
+      "in_bounds": true,
+      "map_cell": [
+        625,
+        495
+      ],
+      "material": "Tunnel",
+      "position": [
+        2500,
+        1980
+      ]
+    },
+    "chamber:eastern_depths": {
+      "background": "Tunnel",
+      "clearance": true,
+      "dry": true,
+      "in_bounds": true,
+      "map_cell": [
+        2000,
+        506
+      ],
+      "material": "Tunnel",
+      "position": [
+        8000,
+        2025
+      ]
+    },
+    "chamber:high_gallery": {
+      "background": "Tunnel",
+      "clearance": true,
+      "dry": true,
+      "in_bounds": true,
+      "map_cell": [
+        1575,
+        367
+      ],
+      "material": "Tunnel",
+      "position": [
+        6300,
+        1470
+      ]
+    },
+    "chamber:iron_chamber": {
+      "background": "Tunnel",
+      "clearance": true,
+      "dry": true,
+      "in_bounds": true,
+      "map_cell": [
+        1200,
+        525
+      ],
+      "material": "Tunnel",
+      "position": [
+        4800,
+        2100
+      ]
+    },
+    "ocean": {
+      "background": "Sky",
+      "clearance": false,
+      "dry": false,
+      "in_bounds": true,
+      "map_cell": [
+        125,
+        430
+      ],
+      "material": "Water",
+      "position": [
+        500,
+        1720
+      ]
+    },
+    "surface_entrance": {
+      "background": "Tunnel",
+      "clearance": true,
+      "dry": true,
+      "in_bounds": true,
+      "map_cell": [
+        425,
+        390
+      ],
+      "material": "Tunnel",
+      "position": [
+        1700,
+        1560
+      ]
+    }
+  },
+  "assumptions": [
+    "Static map pixels before native chunk expansion and simulation",
+    "Four-neighbor connectivity; rectangular body has no rotation, gravity, jumps or digging",
+    "Clearance uses ceil(body size / MapZoom), centered with even-cell ties toward top/left",
+    "Flooding is a static waterline model, not a guarantee about engine fluid dynamics",
+    "Long straight boundary metrics are diagnostic, not a judgment that terrain is unnatural"
+  ],
+  "chambers": {
+    "citadel_mine": {
+      "clearance_connected": true,
+      "dry_connected": true
+    },
+    "coastal_depths": {
+      "clearance_connected": true,
+      "dry_connected": true
+    },
+    "eastern_depths": {
+      "clearance_connected": true,
+      "dry_connected": true
+    },
+    "high_gallery": {
+      "clearance_connected": true,
+      "dry_connected": true
+    },
+    "iron_chamber": {
+      "clearance_connected": true,
+      "dry_connected": true
+    }
+  },
+  "clearance": {
+    "landscape_size": [
+      8,
+      20
+    ],
+    "map_cells": [
+      2,
+      5
+    ]
+  },
+  "errors": [],
+  "input_hash": "0dafbdc07661ef0b6f0c33c385395252f49040102408adbb540dec7b63c408d7",
+  "map_size": [
+    3000,
+    600
+  ],
+  "map_zoom": 4,
+  "metrics": {
+    "dry_cells": 1031961,
+    "dry_component_count": 37,
+    "entrance_clearance_component_cells": 911814,
+    "entrance_dry_component_cells": 942541,
+    "largest_dry_components": [
+      942541,
+      21663,
+      9918,
+      8619,
+      5911,
+      5892,
+      3778,
+      3295,
+      3135,
+      3135
+    ],
+    "liquid_cells": 16888,
+    "longest_axis_aligned_boundaries": [
+      {
+        "end": [
+          11000,
+          1032
+        ],
+        "length": 884,
+        "orientation": "vertical",
+        "start": [
+          11000,
+          148
+        ],
+        "values": [
+          0,
+          1
+        ]
+      },
+      {
+        "end": [
+          11820,
+          1020
+        ],
+        "length": 856,
+        "orientation": "vertical",
+        "start": [
+          11820,
+          164
+        ],
+        "values": [
+          1,
+          0
+        ]
+      },
+      {
+        "end": [
+          11012,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11012,
+          184
+        ],
+        "values": [
+          1,
+          0
+        ]
+      },
+      {
+        "end": [
+          11072,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11072,
+          184
+        ],
+        "values": [
+          0,
+          1
+        ]
+      },
+      {
+        "end": [
+          11748,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11748,
+          184
+        ],
+        "values": [
+          1,
+          0
+        ]
+      },
+      {
+        "end": [
+          11808,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11808,
+          184
+        ],
+        "values": [
+          0,
+          1
+        ]
+      },
+      {
+        "end": [
+          11736,
+          456
+        ],
+        "length": 652,
+        "orientation": "horizontal",
+        "start": [
+          11084,
+          456
+        ],
+        "values": [
+          1,
+          0
+        ]
+      },
+      {
+        "end": [
+          11696,
+          584
+        ],
+        "length": 612,
+        "orientation": "horizontal",
+        "start": [
+          11084,
+          584
+        ],
+        "values": [
+          0,
+          1
+        ]
+      }
+    ],
+    "longest_axis_aligned_material_boundaries": [
+      {
+        "end": [
+          1436,
+          1648
+        ],
+        "length": 1436,
+        "orientation": "horizontal",
+        "start": [
+          0,
+          1648
+        ],
+        "values": [
+          0,
+          20
+        ]
+      },
+      {
+        "end": [
+          11000,
+          1032
+        ],
+        "length": 884,
+        "orientation": "vertical",
+        "start": [
+          11000,
+          148
+        ],
+        "values": [
+          0,
+          73
+        ]
+      },
+      {
+        "end": [
+          11820,
+          1020
+        ],
+        "length": 856,
+        "orientation": "vertical",
+        "start": [
+          11820,
+          164
+        ],
+        "values": [
+          73,
+          0
+        ]
+      },
+      {
+        "end": [
+          11012,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11012,
+          184
+        ],
+        "values": [
+          73,
+          12
+        ]
+      },
+      {
+        "end": [
+          11072,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11072,
+          184
+        ],
+        "values": [
+          12,
+          73
+        ]
+      },
+      {
+        "end": [
+          11748,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11748,
+          184
+        ],
+        "values": [
+          73,
+          12
+        ]
+      },
+      {
+        "end": [
+          11808,
+          1020
+        ],
+        "length": 836,
+        "orientation": "vertical",
+        "start": [
+          11808,
+          184
+        ],
+        "values": [
+          12,
+          73
+        ]
+      },
+      {
+        "end": [
+          11736,
+          456
+        ],
+        "length": 652,
+        "orientation": "horizontal",
+        "start": [
+          11084,
+          456
+        ],
+        "values": [
+          73,
+          12
+        ]
+      }
+    ],
+    "material_cells": {
+      "Brick": 61444,
+      "Coal": 7676,
+      "Earth": 351936,
+      "Firestone": 4876,
+      "Gold": 2014,
+      "Granite": 16123,
+      "Ore": 7929,
+      "Rock": 292213,
+      "Sand": 6940,
+      "Sky": 818877,
+      "Tunnel": 213084,
+      "Water": 16888
+    },
+    "solid_cells": 751151
+  },
+  "ocean": {
+    "any_cave_connection": false,
+    "chambers_at_risk": {
+      "citadel_mine": false,
+      "coastal_depths": false,
+      "eastern_depths": false,
+      "high_gallery": false,
+      "iron_chamber": false
+    },
+    "checked": true,
+    "model": "static hydrostatic reachability at or below water surface",
+    "potential_flood_cells": 16888,
+    "potentially_flooded_tunnel_cells": 0,
+    "source_water_cells": 16888,
+    "water_surface_y": 1650,
+    "waterline_source": "explicit"
+  },
+  "success": true,
+  "warnings": [],
+  "world_size": [
+    12000,
+    2400
+  ]
+}

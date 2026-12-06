@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "island-test",
+  "title": "Agentic Island",
+  "width": 1200,
+  "height": 640,
+  "map_zoom": 4,
+  "spawn": [110, 330],
+  "nodes": [
+    {"id":"beach","kind":"region","name":"Beach · sand and palms","intent":"A broad beach with palm trees and a safe arrival area","x":0,"y":0,"generator":"beach","params":{"width":1200,"height":640,"surface_y":400},"children":[
+      {"id":"palms","kind":"region","name":"Palm grove","x":80,"y":0,"generator":"palms","params":{"width":340,"height":400,"surface_y":400,"count":5,"positions":[40,100,160,220,280]},"children":[]}
+    ]},
+    {"id":"mountain","kind":"region","name":"Mountain · rocky eastern ridge","intent":"A rocky mountain with an accessible treasure cave","x":560,"y":120,"generator":"mountain","params":{"width":600,"height":520,"order":20},"children":[
+      {"id":"cave","kind":"region","name":"Cave · gold and treasure","intent":"Dark cave with gold veins and a chest, reached through the western entrance","x":20,"y":230,"generator":"cave","params":{"width":360,"height":100,"roof":24,"gold_veins":4},"children":[
+        {"id":"treasure","kind":"object","name":"Treasure chest","definition":"Chest","position":[170,98],"anchor":"bottom","contents":["Shovel"]}
+      ]}
+    ]},
+    {"id":"village","kind":"region","name":"Village · beach foothills","intent":"A cabin near the mountain entrance","x":400,"y":0,"generator":"village","depends_on":["beach","mountain"],"params":{"width":160,"height":400,"surface_y":400,"count":1,"positions":[50]},"children":[]},
+    {"id":"arrival","kind":"story","name":"Arrival story anchor","export":false,"depends_on":["treasure","village"],"intent":"Later: ask the villager about the cave treasure."}
+  ]
+}

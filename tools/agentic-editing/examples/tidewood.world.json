@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "id": "tidewood",
+  "title": "Tidewood Coast",
+  "width": 3200,
+  "height": 1600,
+  "map_zoom": 4,
+  "spawn": [
+    1000,
+    420
+  ],
+  "definition_groups": [
+    "Objects.ocd",
+    "Decoration.ocd"
+  ],
+  "validation": {
+    "survival_frames": 45
+  },
+  "nodes": [
+    {
+      "id": "coast-to-ridge",
+      "kind": "region",
+      "name": "Sea \u2192 beach \u2192 wooded hills \u2192 mountains",
+      "generator": "coastal-landscape",
+      "intent": "Sea and beach left, rolling forested hills centrally, rocky mountains right. Intermix rooted and spongy earth, rough and smooth rock, granite and earthy mountain pockets at multiple scales. A sealed lava reservoir glows at the bottom.",
+      "params": {
+        "width": 3200,
+        "height": 1600,
+        "water_level": 620,
+        "sea_floor": 1000,
+        "shore_x": 800,
+        "beach_width": 240,
+        "hill_start": 1000,
+        "mountain_start": 2100,
+        "peak_y": 180,
+        "mix_density": 1.16,
+        "lava_depth": 120
+      },
+      "children": [
+        {
+          "id": "winding-minerals",
+          "kind": "region",
+          "name": "Folded mineral seams",
+          "x": 900,
+          "y": 650,
+          "generator": "veins",
+          "intent": "Short curling mineral seams and irregular pockets of ore, firestone, coal and gold. Alternate thin necks and thick lobes; avoid uniform noodles.",
+          "params": {
+            "width": 2200,
+            "height": 850,
+            "count": 40,
+            "materials": [
+              "Ore-ore",
+              "Firestone-firestone",
+              "Coal-coal",
+              "Gold-gold"
+            ],
+            "length": [
+              85,
+              240
+            ],
+            "thickness": [
+              14,
+              68
+            ],
+            "bend": 0.18,
+            "order": 50
+          }
+        },
+        {
+          "id": "caverns",
+          "kind": "region",
+          "name": "Connected living caverns",
+          "generator": "cave-network",
+          "intent": "A mountain entrance descends into branching chambers: a lush subterranean garden to the west, a crystal hall within the rock, and a deep mineral vault. Keep the ocean sealed away.",
+          "params": {
+            "width": 3200,
+            "height": 1600
+          }
+        }
+      ]
+    },
+    {
+      "id": "shore-life",
+      "kind": "region",
+      "name": "Quiet strand",
+      "x": 620,
+      "generator": "ecosystem",
+      "intent": "A fallen tree on the strand, with a little coastal vegetation.\nInclude: Trunk, Tree_Coconut",
+      "params": {
+        "biome": "coastal",
+        "width": 360,
+        "height": 850,
+        "surface_y": 600,
+        "density": 0.5,
+        "use_defaults": false,
+        "support_search": 180
+      }
+    },
+    {
+      "id": "woodland-canopy",
+      "kind": "region",
+      "name": "Mixed temperate woodland",
+      "x": 1030,
+      "generator": "ecosystem",
+      "intent": "A living canopy of mixed green deciduous trees. No burned trees or specimen rows.\nInclude: Tree_Deciduous, Deco_Tree_Deciduous3, Deco_Tree_Deciduous4",
+      "params": {
+        "biome": "forest",
+        "width": 1000,
+        "height": 800,
+        "surface_y": 500,
+        "density": 0.6,
+        "use_defaults": false,
+        "support_search": 250,
+        "x_search": 180
+      }
+    },
+    {
+      "id": "woodland-floor",
+      "kind": "region",
+      "name": "Flowers, ferns and woodland life",
+      "x": 930,
+      "generator": "ecosystem",
+      "intent": "Fern patches and flowers under the trees, with a few butterflies and grazing wipfs.\nInclude: Fern, Flower, Grass, Mushroom, Butterfly, Wipf",
+      "params": {
+        "biome": "forest",
+        "width": 1150,
+        "height": 800,
+        "surface_y": 520,
+        "air_y": 380,
+        "density": 0.65,
+        "use_defaults": false,
+        "support_search": 240,
+        "x_search": 180
+      }
+    },
+    {
+      "id": "mountain-pines",
+      "kind": "region",
+      "name": "Sparse pines at the mountain's edge",
+      "x": 1900,
+      "generator": "ecosystem",
+      "intent": "A few conifers on soil ledges where the forest meets the rock.\nInclude: Tree_Coniferous, Tree_Coniferous3",
+      "params": {
+        "biome": "alpine",
+        "width": 850,
+        "height": 820,
+        "surface_y": 400,
+        "density": 0.35,
+        "use_defaults": false,
+        "support_search": 300,
+        "x_search": 240
+      }
+    },
+    {
+      "id": "sea-life",
+      "kind": "region",
+      "name": "Life in the shallows",
+      "x": 80,
+      "generator": "ecosystem",
+      "intent": "Fish and swaying seaweed in the clear shallows.\nInclude: Fish, Seaweed",
+      "params": {
+        "biome": "water",
+        "width": 600,
+        "height": 1100,
+        "surface_y": 960,
+        "water_floor_y": 960,
+        "water_y": 760,
+        "density": 0.85,
+        "use_defaults": false,
+        "support_search": 250,
+        "x_search": 100
+      }
+    },
+    {
+      "id": "garden-life",
+      "kind": "region",
+      "name": "Underground mushroom garden",
+      "x": 1200,
+      "y": 760,
+      "generator": "ecosystem",
+      "intent": "A sheltered earthen cavern with luminous giant mushrooms, ferns, lichen and fireflies.\nInclude: LargeCaveMushroom, Mushroom, Lichen, Fern, Firefly",
+      "params": {
+        "biome": "cave",
+        "width": 480,
+        "height": 410,
+        "surface_y": 300,
+        "air_y": 180,
+        "density": 0.5,
+        "use_defaults": false,
+        "support_search": 200,
+        "x_search": 100
+      }
+    },
+    {
+      "id": "hanging-cave-life",
+      "kind": "region",
+      "name": "Hanging vines and stone formations",
+      "x": 1700,
+      "y": 650,
+      "generator": "ecosystem",
+      "intent": "Sparse hanging vines, stalactites and bats in the upper cave network.\nInclude: Vine, Stalactite, Bat",
+      "params": {
+        "biome": "cave",
+        "width": 1300,
+        "height": 650,
+        "surface_y": 400,
+        "ceiling_y": 180,
+        "air_y": 300,
+        "density": 0.35,
+        "use_defaults": false,
+        "support_search": 280,
+        "x_search": 200
+      }
+    },
+    {
+      "id": "daylight",
+      "kind": "object",
+      "definition": "Time",
+      "position": [
+        24,
+        24
+      ],
+      "anchor": "origin",
+      "setup": [
+        {
+          "method": "SetTime",
+          "args": [
+            720
+          ]
+        },
+        {
+          "method": "SetCycleSpeed",
+          "args": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sea-cloud",
+      "kind": "object",
+      "definition": "Cloud",
+      "position": [
+        550,
+        100
+      ],
+      "anchor": "origin",
+      "setup": [
+        {
+          "method": "SetPrecipitation",
+          "args": [
+            "Water",
+            0
+          ]
+        },
+        {
+          "method": "SetInsertMaterial",
+          "args": [
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soil-resources",
+      "kind": "region",
+      "name": "Diggable stones, loam and firestone",
+      "x": 900,
+      "y": 650,
+      "generator": "ecosystem",
+      "intent": "Natural resource fragments buried at varied depths.\nInclude: Rock, Loam, Firestone",
+      "params": {
+        "biome": "cave",
+        "width": 1100,
+        "height": 800,
+        "surface_y": 0,
+        "buried_depth": [
+          60,
+          700
+        ],
+        "density": 0.7,
+        "use_defaults": false,
+        "support_search": 180,
+        "x_search": 160
+      }
+    }
+  ]
+}

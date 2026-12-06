@@ -1,8 +1,7 @@
 # OpenClonk scenarios
 
-- **Slime World** ([SlimeWorld.ocs](SlimeWorld.ocs)) is a horizontal checkpoint race across slime platforms and open pits.
-- **Slime World: Sky Climb** ([SlimeWorldVertical.ocs](SlimeWorldVertical.ocs)) is a vertical checkpoint race up floating slime islands.
+- [Slime World](SlimeWorld.ocs) is a horizontal checkpoint race.
+- [Sky Climb](SlimeWorldVertical.ocs) is a vertical race up floating slime islands.
+- [City Life](city_life/PLAYING.md) is a building and trading scenario with editable Figma sources.
 
-Open either unpacked `.ocs` folder with OpenClonk, or copy it into the game's user scenarios directory. These scenarios were tested with the SvenTwo OpenClonk build. The two folders each include their own slime material and bounce sound.
-
-Hold Up on a hard slime landing for a higher rebound, or Down for a shorter one. Every third item spawner gives a wall kit. The others give loam.
+Open an unpacked `.ocs` directory with the [SvenTwo OpenClonk build](https://github.com/SvenTwo/openclonk). For native authoring, see the [OpenClonk scenario guide](https://github.com/SvenTwo/openclonk/tree/master/tools/scenario-authoring). For Figma-based edits, see the [world editor](tools/agentic-editing/README.md). OpenClonk engine sources and build instructions are in the [upstream repository](https://github.com/openclonk/openclonk).

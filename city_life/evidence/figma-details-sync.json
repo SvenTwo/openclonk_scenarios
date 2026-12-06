@@ -1,0 +1,14 @@
+{
+  "file_key": "f3XHkj6LFKNvvpzUaGLwDk",
+  "page_id": "40:2",
+  "original_root": "41:2",
+  "generated_root": "54:2",
+  "foreground_polygons": 907,
+  "background_polygons": 70,
+  "unique_terrain": 977,
+  "runtime_markers": 47,
+  "guards": 40,
+  "supply_chests": 4,
+  "visual_check": "Passed: editable polygons, aligned map layers, readable labels at zoom, distinct plots and object markers",
+  "url": "https://staging.figma.com/design/f3XHkj6LFKNvvpzUaGLwDk?node-id=54-2"
+}

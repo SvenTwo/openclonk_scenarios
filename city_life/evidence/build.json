@@ -1,0 +1,87 @@
+{
+  "owner": "ocworld-compiler",
+  "compiler_version": "2",
+  "input_hash": "435d575d2d0beaaad3dc6da170539fbb964b89eab19ab69663a1f4ac93b5fc1d",
+  "map_width": 3000,
+  "map_height": 600,
+  "width": 12000,
+  "height": 2400,
+  "map_zoom": 4,
+  "terrain_count": 977,
+  "object_count": 1,
+  "story_count": 0,
+  "survival_frames": 45,
+  "definition_groups": [
+    "Objects.ocd"
+  ],
+  "terrain_samples": [
+    {
+      "position": [
+        11118,
+        490
+      ],
+      "material": "Tunnel"
+    },
+    {
+      "position": [
+        11870,
+        1054
+      ],
+      "material": "Earth"
+    },
+    {
+      "position": [
+        7994,
+        1314
+      ],
+      "material": "Rock"
+    },
+    {
+      "position": [
+        8238,
+        1642
+      ],
+      "material": "Ore"
+    },
+    {
+      "position": [
+        11590,
+        1474
+      ],
+      "material": "Gold"
+    },
+    {
+      "position": [
+        146,
+        1934
+      ],
+      "material": "Sand"
+    },
+    {
+      "position": [
+        4306,
+        1742
+      ],
+      "material": "Coal"
+    },
+    {
+      "position": [
+        3566,
+        2002
+      ],
+      "material": "Granite"
+    }
+  ],
+  "catalog_hash": "08f364b2775f13faf7311c080a7642c237d3c9666d3730486d6e3ce6a0eae519",
+  "files": {
+    "DescUS.txt": "6a22b746c8e3d9494be7875cf4b5a2abdefabfdc59916621f9b17a2b14133978",
+    "MapBg.bmp": "7d13a2ecfc61c48fe9d91255b22886b91f2198e32f968c595e25b0818a16d09e",
+    "MapFg.bmp": "8092f3cb6aa2c18a5d214ef23b997159c252adbb25824df47def4bbc050f960b",
+    "Objects.c": "2ae6bc40ef176e01dc37d9562aedb7c43347ad72e6a1c38524d487d271ccfb90",
+    "Scenario.txt": "729879a82ea4c978b0f51ae20e8cefb3ee6be24a18009b348d39409b03008c6c",
+    "Script.c": "ac356353544dcfe3dd8c0012af2d3d36bc21b4fe5e4b98897cd4cefc6211e763",
+    "Title.txt": "7d451a7682be67dfc71afd70de2edebbe9c63ff7978059c98f22c92c40e14e7c",
+    "objects.json": "03bd9b7cb08cd8c33db86e050334fd183b324f2251c3e99a5b4fba6155bdae74",
+    "preview.svg": "ee6f3dfe7057fc228f4b60168f370df59af90abae7a1f0d80274e599ea7af8c3"
+  }
+}

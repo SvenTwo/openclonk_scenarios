@@ -1,0 +1,92 @@
+{
+  "catalog_hash": "08f364b2775f13faf7311c080a7642c237d3c9666d3730486d6e3ce6a0eae519",
+  "compiler_version": "2",
+  "definition_groups": [
+    "Objects.ocd"
+  ],
+  "files": {
+    "Scenario.txt": "729879a82ea4c978b0f51ae20e8cefb3ee6be24a18009b348d39409b03008c6c",
+    "DescUS.txt": "6a22b746c8e3d9494be7875cf4b5a2abdefabfdc59916621f9b17a2b14133978",
+    "MapFg.bmp": "8092f3cb6aa2c18a5d214ef23b997159c252adbb25824df47def4bbc050f960b",
+    "preview.svg": "ee6f3dfe7057fc228f4b60168f370df59af90abae7a1f0d80274e599ea7af8c3",
+    "Title.txt": "7d451a7682be67dfc71afd70de2edebbe9c63ff7978059c98f22c92c40e14e7c",
+    "Script.c": "aacce1ca35bd5dc3efdc4c2dbd699d2e164c43c4db3bd3670e96bd1bf414dc5e",
+    "objects.json": "03bd9b7cb08cd8c33db86e050334fd183b324f2251c3e99a5b4fba6155bdae74",
+    "Objects.c": "2ae6bc40ef176e01dc37d9562aedb7c43347ad72e6a1c38524d487d271ccfb90",
+    "MapBg.bmp": "7d13a2ecfc61c48fe9d91255b22886b91f2198e32f968c595e25b0818a16d09e",
+    "System.ocg/CityWindmill.c": "4bbd5b1c41a6d0ff5a2a25586fb3b7bf32d806c60a04deaf5fc6c27fe27c1a2f",
+    "System.ocg/CityGold.c": "4aff197081a6ad37b7473ac386ce90b562f80a7e2200a6f3c869d171b6afc168",
+    "System.ocg/CityCabin.c": "54b99da7f7c5d568c3bf8bb71e09914c60d18555f8e09d55c9225a209fc44296",
+    "System.ocg/CityMerchant.c": "995e2e3ee46b12404d20c2f1399c4db2e0e9b44207a3cdb9961ce83ba3aa8a18",
+    "System.ocg/CityWorkshop.c": "ed3b66199c42966e88e06ec558e572a3ce7b269eec803f75eec0af5bfec9272c"
+  },
+  "height": 2400,
+  "input_hash": "435d575d2d0beaaad3dc6da170539fbb964b89eab19ab69663a1f4ac93b5fc1d",
+  "map_height": 600,
+  "map_width": 3000,
+  "map_zoom": 4,
+  "object_count": 1,
+  "owner": "ocworld-compiler",
+  "story_count": 0,
+  "survival_frames": 45,
+  "terrain_count": 977,
+  "terrain_samples": [
+    {
+      "material": "Tunnel",
+      "position": [
+        11118,
+        490
+      ]
+    },
+    {
+      "material": "Earth",
+      "position": [
+        11870,
+        1054
+      ]
+    },
+    {
+      "material": "Rock",
+      "position": [
+        7994,
+        1314
+      ]
+    },
+    {
+      "material": "Ore",
+      "position": [
+        8238,
+        1642
+      ]
+    },
+    {
+      "material": "Gold",
+      "position": [
+        11590,
+        1474
+      ]
+    },
+    {
+      "material": "Sand",
+      "position": [
+        146,
+        1934
+      ]
+    },
+    {
+      "material": "Coal",
+      "position": [
+        4306,
+        1742
+      ]
+    },
+    {
+      "material": "Granite",
+      "position": [
+        3566,
+        2002
+      ]
+    }
+  ],
+  "width": 12000
+}

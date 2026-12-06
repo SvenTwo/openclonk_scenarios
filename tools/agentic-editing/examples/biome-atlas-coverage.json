@@ -1,0 +1,1923 @@
+{
+  "catalogued_types": 143,
+  "categories": {
+    "animal": {
+      "catalogued": 16,
+      "exported_types": 7
+    },
+    "environment": {
+      "catalogued": 20,
+      "exported_types": 6
+    },
+    "prop": {
+      "catalogued": 30,
+      "exported_types": 22
+    },
+    "resource": {
+      "catalogued": 12,
+      "exported_types": 4
+    },
+    "structure": {
+      "catalogued": 28,
+      "exported_types": 24
+    },
+    "vegetation": {
+      "catalogued": 31,
+      "exported_types": 30
+    },
+    "vehicle": {
+      "catalogued": 6,
+      "exported_types": 3
+    }
+  },
+  "exported_instances": 269,
+  "exported_types": 96,
+  "note": "Export coverage is not runtime survival evidence. Use the smoke result and OCWORLD_SURVIVAL_VERIFIED separately.",
+  "objects": [
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "cave",
+        "underground"
+      ],
+      "id": "Bat",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Animals.ocd/Bat.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "animal",
+      "habitats": [
+        "grassland",
+        "forest"
+      ],
+      "id": "Butterfly",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Animals.ocd/Butterfly.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "swamp",
+        "underground"
+      ],
+      "id": "Chippie",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Chippie.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "animal",
+      "habitats": [
+        "forest",
+        "swamp"
+      ],
+      "id": "Firefly",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Animals.ocd/Firefly.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "animal",
+      "habitats": [
+        "water"
+      ],
+      "id": "Fish",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Animals.ocd/Fish.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "volcanic"
+      ],
+      "id": "LavaCore",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/LavaCore.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "volcanic"
+      ],
+      "id": "Mooq",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Mooq.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "animal",
+      "habitats": [
+        "swamp",
+        "water"
+      ],
+      "id": "Mosquito",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Animals.ocd/Mosquito.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "water"
+      ],
+      "id": "Piranha",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Piranha.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "water"
+      ],
+      "id": "PiranhaSmall",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/PiranhaSmall.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "water",
+        "forest"
+      ],
+      "id": "Puka",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Puka.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "water"
+      ],
+      "id": "Shark",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Shark.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "animal",
+      "habitats": [
+        "water"
+      ],
+      "id": "Squid",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Animals.ocd/Squid.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "animal",
+      "habitats": [
+        "grassland",
+        "forest",
+        "cave"
+      ],
+      "id": "Wipf",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Animals.ocd/Wipf.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "forest"
+      ],
+      "id": "Zap",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Zaphive.ocd/Zap.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "animal",
+      "habitats": [
+        "forest"
+      ],
+      "id": "Zaphive",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Animals.ocd/Zaphive.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "any"
+      ],
+      "id": "Ambience",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Ambience.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "environment",
+      "habitats": [
+        "mountain",
+        "beach",
+        "forest",
+        "cave",
+        "desert"
+      ],
+      "id": "BigRock",
+      "instances": 5,
+      "source": "planet/Objects.ocd/Environment.ocd/Rock.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "swamp",
+        "underground"
+      ],
+      "id": "BoilingAcid",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/BoilingAcid.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "volcanic"
+      ],
+      "id": "BoilingLava",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/BoilingLava.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "sky",
+        "any"
+      ],
+      "id": "Cloud",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Environment.ocd/Cloud.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "environment",
+      "habitats": [
+        "ruins",
+        "village",
+        "cave"
+      ],
+      "id": "Column",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Environment.ocd/Column.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "mountain",
+        "volcanic"
+      ],
+      "id": "Earthquake",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/Earthquake.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "any"
+      ],
+      "id": "ItemSpawn",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/ItemSpawn.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "sky",
+        "mountain"
+      ],
+      "id": "JetStream",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/JetStream.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "underground"
+      ],
+      "id": "Landscape_Cave",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Landscape.ocd/Cave.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "sky",
+        "volcanic"
+      ],
+      "id": "Meteor",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/Meteor.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "sky",
+        "volcanic"
+      ],
+      "id": "Meteor_Alien",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/Meteor.ocd/Alien.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "ruins",
+        "cave",
+        "industrial"
+      ],
+      "id": "MovingBrick",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Bricks.ocd/MovingBrick.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "any"
+      ],
+      "id": "PlayerStart",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/PlayerStart.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "mountain",
+        "cave"
+      ],
+      "id": "Rockfall",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/Rockfall.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "cave",
+        "underground",
+        "tundra"
+      ],
+      "id": "Stalactite",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Environment.ocd/Stalactite.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "any"
+      ],
+      "id": "Time",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Environment.ocd/Time.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "volcanic"
+      ],
+      "id": "Volcano",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Disasters.ocd/Volcano.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "environment",
+      "habitats": [
+        "forest",
+        "swamp"
+      ],
+      "id": "WalkableTrunk",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Environment.ocd/WalkableTrunk.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": [
+        "No valid surface placement in ecosystem region for WalkableTrunk"
+      ]
+    },
+    {
+      "auto_select": false,
+      "category": "environment",
+      "habitats": [
+        "water",
+        "mountain",
+        "cave"
+      ],
+      "id": "Waterfall",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Environment.ocd/Waterfall.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "ruins",
+        "cave"
+      ],
+      "id": "Bone",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Relics.ocd/Bone.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "cave",
+        "underground"
+      ],
+      "id": "Deco_TunnelSupport",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/TunnelSupport.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Bag",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Bag.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_BridgeRustic",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/BridgeRustic.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Candle",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Candle.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_CandleSmall",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/CandleSmall.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Crate",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Crate.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_FenceRustic",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/FenceRustic.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Guidepost",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Guidepost.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Guidepost2",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Guidepost2.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Lantern",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Lantern.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_ManaAltar",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/ManaAltar.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Painting",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Village.ocd/Painting.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_Rail",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/Rail.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village",
+        "grassland"
+      ],
+      "id": "EnvPack_Scarecrow",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Village.ocd/Scarecrow.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_TreeTrunks",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/TreeTrunks.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "EnvPack_WineBarrel",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/WineBarrel.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "FloorSwitch",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Room.ocd/FloorSwitch.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "Keypad",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Room.ocd/Keypad.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "ruins",
+        "village"
+      ],
+      "id": "LotsOfCoins",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Misc.ocd/LotsOfCoins.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "RoomDoor",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Room.ocd/Door.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "ruins",
+        "cave"
+      ],
+      "id": "Skull",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Relics.ocd/Skull.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "StoneSign",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Room.ocd/StoneSign.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "StrawMan",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Village.ocd/StrawMan.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "Switch",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Room.ocd/Switch.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village"
+      ],
+      "id": "WoodenSign",
+      "instances": 0,
+      "source": "planet/Decoration.ocd/Room.ocd/WoodenSign.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Barrel",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Items.ocd/Tools.ocd/Barrel.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Crate",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Items.ocd/Tools.ocd/Crate.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "prop",
+      "habitats": [
+        "village",
+        "cave",
+        "industrial"
+      ],
+      "id": "Lantern",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Items.ocd/Tools.ocd/Lantern.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "prop",
+      "habitats": [
+        "cave",
+        "underground",
+        "ruins"
+      ],
+      "id": "Torch",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Tools.ocd/Torch.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Amethyst",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Amethyst.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Coal",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Coal.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Firestone",
+      "instances": 26,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Firestone.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Ice",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Ice.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Loam",
+      "instances": 27,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Loam.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Moss",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Moss.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Nugget",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Nugget.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Ore",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Ore.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Rock",
+      "instances": 38,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Rock.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Ruby",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Ruby.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Seeds",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Seeds.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "resource",
+      "habitats": [
+        "underground",
+        "cave",
+        "mountain"
+      ],
+      "id": "Wood",
+      "instances": 10,
+      "source": "planet/Objects.ocd/Items.ocd/Resources.ocd/Wood.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": [
+        "No supported, clear surface at requested placement"
+      ]
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "ruins",
+        "village"
+      ],
+      "id": "Ruin_ChemicalLab",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Relics.ocd/RuinChemicalLab.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "ruins",
+        "village"
+      ],
+      "id": "Ruin_Windmill",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Relics.ocd/RuinWindmill.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "ruins",
+        "village"
+      ],
+      "id": "Ruin_WoodenCabin",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Relics.ocd/RuinWoodenCabin.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Armory",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Armory.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Basement",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Structures.ocd/Basement.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "ChemicalLab",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/ChemicalLab.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Chest",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Chest.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Compensator",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Compensator.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Elevator",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Structures.ocd/Elevator.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Flagpole",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Flagpole.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Foundry",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Foundry.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Hatch",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Structures.ocd/Hatch.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Idol",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Idol.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "InventorsLab",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/InventorsLab.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Kitchen",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Kitchen.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Loom",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Loom.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "MetalLadder",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Structures.ocd/Ladder.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Pump",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Structures.ocd/Pump.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Sawmill",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Sawmill.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Shipyard",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Shipyard.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "SpinWheel",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Structures.ocd/StoneDoor.ocd/SpinWheel.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "SteamEngine",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/SteamEngine.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "StoneDoor",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Structures.ocd/StoneDoor.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "ToolsWorkshop",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/ToolsWorkshop.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "WindGenerator",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/WindGenerator.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Windmill",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Structures.ocd/Windmill.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "WoodenBridge",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Structures.ocd/WoodenBridge.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "structure",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "WoodenCabin",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Structures.ocd/WoodenCabin.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": [
+        "No valid surface placement in ecosystem region for WoodenCabin"
+      ]
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "id": "Deco_Tree_Deciduous2",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Vegetation.ocd/Deciduous2.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Deco_Tree_Deciduous2_Burned",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Vegetation.ocd/Deciduous2.ocd/Deciduous2Burned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "id": "Deco_Tree_Deciduous3",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Vegetation.ocd/Deciduous3.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Deco_Tree_Deciduous3_Burned",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Vegetation.ocd/Deciduous3.ocd/Deciduous3Burned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "id": "Deco_Tree_Deciduous4",
+      "instances": 1,
+      "source": "planet/Decoration.ocd/Vegetation.ocd/Deciduous4.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Deco_Tree_Deciduous4_Burned",
+      "instances": 2,
+      "source": "planet/Decoration.ocd/Vegetation.ocd/Deciduous4.ocd/Deciduous4Burned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "cave",
+        "underground"
+      ],
+      "id": "Branch",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Branch.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "water"
+      ],
+      "id": "Coral",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Coral.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "village",
+        "grassland"
+      ],
+      "id": "Cotton",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Cotton.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "swamp"
+      ],
+      "id": "Fern",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Fern.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "grassland",
+        "forest",
+        "village"
+      ],
+      "id": "Flower",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Flower.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "grassland",
+        "forest",
+        "village"
+      ],
+      "id": "Grass",
+      "instances": 13,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Grass.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": [
+        "No supported, clear surface at requested placement"
+      ]
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "cave",
+        "underground"
+      ],
+      "id": "LargeCaveMushroom",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vegetation.ocd/LargeCaveMushroom.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "cave",
+        "forest",
+        "underground"
+      ],
+      "id": "Lichen",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Lichen.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "cave",
+        "swamp"
+      ],
+      "id": "Mushroom",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Mushroom.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "water",
+        "swamp"
+      ],
+      "id": "Seaweed",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Seaweed.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": [
+        "No valid water placement in ecosystem region for Seaweed"
+      ]
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland",
+        "village"
+      ],
+      "id": "SproutBerryBush",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/SproutBerryBush.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "beach"
+      ],
+      "id": "Tree_Coconut",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coconut.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra"
+      ],
+      "id": "Tree_Coniferous",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra"
+      ],
+      "id": "Tree_Coniferous2",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous2.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Tree_Coniferous2_Burned",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous2.ocd/Coniferous2Burned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra"
+      ],
+      "id": "Tree_Coniferous3",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous3.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Tree_Coniferous3_Burned",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous3.ocd/Coniferous3Burned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra"
+      ],
+      "id": "Tree_Coniferous4",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous4.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Tree_Coniferous4_Burned",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous4.ocd/Coniferous4Burned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "mountain",
+        "tundra",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Tree_Coniferous_Burned",
+      "instances": 3,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Coniferous.ocd/ConiferousBurned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland"
+      ],
+      "id": "Tree_Deciduous",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Deciduous.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "grassland",
+        "ruins",
+        "volcanic"
+      ],
+      "id": "Tree_Deciduous_Burned",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trees.ocd/Deciduous.ocd/DeciduousBurned.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "swamp",
+        "cave",
+        "desert"
+      ],
+      "id": "Trunk",
+      "instances": 5,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Trunk.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vegetation",
+      "habitats": [
+        "forest",
+        "cave"
+      ],
+      "id": "Vine",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Vine.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": true,
+      "category": "vegetation",
+      "habitats": [
+        "village",
+        "grassland"
+      ],
+      "id": "Wheat",
+      "instances": 2,
+      "source": "planet/Objects.ocd/Vegetation.ocd/Wheat.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vehicle",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Airplane",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vehicles.ocd/Airplane.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vehicle",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Airship",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vehicles.ocd/Airship.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vehicle",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Cannon",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Vehicles.ocd/Cannon.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vehicle",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Catapult",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Vehicles.ocd/Catapult.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vehicle",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Locomotive",
+      "instances": 0,
+      "source": "planet/Objects.ocd/Vehicles.ocd/Locomotive.ocd/DefCore.txt",
+      "status": "not selected",
+      "warnings": []
+    },
+    {
+      "auto_select": false,
+      "category": "vehicle",
+      "habitats": [
+        "village",
+        "industrial"
+      ],
+      "id": "Lorry",
+      "instances": 1,
+      "source": "planet/Objects.ocd/Vehicles.ocd/Lorry.ocd/DefCore.txt",
+      "status": "exported",
+      "warnings": []
+    }
+  ],
+  "world": "biome-atlas"
+}

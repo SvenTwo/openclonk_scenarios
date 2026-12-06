@@ -1,0 +1,13 @@
+{
+  "game_success": true,
+  "world_size": [
+    12000,
+    2400
+  ],
+  "castle_sites": 16,
+  "figma_roundtrip_changed_files": [
+    "manifest.json"
+  ],
+  "game_payload_matches": true,
+  "custom_assets": "deferred; masonry blockouts only"
+}

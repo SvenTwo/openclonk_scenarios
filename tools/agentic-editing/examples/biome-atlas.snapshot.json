@@ -1,0 +1,1785 @@
+{
+  "format": "openclonk-figma-snapshot",
+  "version": 1,
+  "root": {
+    "id": "17:2",
+    "name": "Living Atlas · OpenClonk Biome Showcase",
+    "type": "FRAME",
+    "sharedPluginData": {
+      "openclonk": {
+        "entity": "{\"version\":1,\"id\":\"biome-atlas\",\"title\":\"Living Atlas · OpenClonk Biome Showcase\",\"width\":9200,\"height\":1400,\"map_zoom\":4,\"spawn\":[100,440],\"definition_groups\":[\"Objects.ocd\",\"Decoration.ocd\"],\"validation\":{\"survival_frames\":45},\"kind\":\"scenario\"}"
+      }
+    },
+    "relativeTransform": [
+      [
+        1,
+        0,
+        160
+      ],
+      [
+        0,
+        1,
+        1200
+      ]
+    ],
+    "width": 9200,
+    "height": 1400,
+    "children": [
+      {
+        "id": "17:3",
+        "name": "Lagoon water volume",
+        "type": "VECTOR",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"lagoon-water\",\"kind\":\"terrain\",\"name\":\"Lagoon water volume\",\"order\":150,\"material\":\"Water-water\",\"polygon\":[[8420,570],[9100,570],[9100,980],[8420,980]],\"_polygon_offset\":[8420,570]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            8420
+          ],
+          [
+            0,
+            1,
+            570
+          ]
+        ],
+        "width": 680,
+        "height": 410,
+        "vectorPaths": [
+          {
+            "windingRule": "NONZERO",
+            "data": "M 0 0 L 680 0 L 680 410 L 0 410 L 0 0 Z"
+          }
+        ]
+      },
+      {
+        "id": "17:4",
+        "name": "Coast",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"coast\",\"kind\":\"region\",\"name\":\"Coast\",\"x\":0,\"y\":0,\"generator\":\"beach\",\"intent\":\"A sunny shore with coastal vegetation, shells and driftwood. Use the coastal catalogue defaults.\",\"params\":{\"width\":650,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":false,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[650,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 650,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:44",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 650,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 650 0 L 650 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:5",
+            "name": "Coastal · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"coast-life\",\"kind\":\"region\",\"name\":\"Coastal · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this coastal habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"coastal\",\"width\":650,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[650,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 650,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:6",
+                "name": "Intent — coast-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"coast-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 586,
+                "height": 87,
+                "characters": "Coastal habitat defaults with an old fallen tree.\nInclude: Trunk\nExclude: Tree_Coniferous"
+              }
+            ]
+          },
+          {
+            "id": "17:45",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 618,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:46",
+                "name": "COAST",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 142,
+                "height": 48,
+                "characters": "COAST"
+              }
+            ]
+          },
+          {
+            "id": "17:7",
+            "name": "Intent — coast",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"coast\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 570,
+            "height": 160,
+            "characters": "A sunny shore with coastal vegetation, shells and driftwood. Use the coastal catalogue defaults."
+          }
+        ]
+      },
+      {
+        "id": "17:8",
+        "name": "Desert",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"desert\",\"kind\":\"region\",\"name\":\"Desert\",\"x\":650,\"y\":0,\"generator\":\"beach\",\"intent\":\"Dry dunes with sparse hardy plants, weathered wood and stones. Use desert defaults.\",\"params\":{\"width\":700,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":false,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[700,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            650
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 700,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:47",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 700,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 700 0 L 700 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:9",
+            "name": "Desert · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"desert-life\",\"kind\":\"region\",\"name\":\"Desert · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this desert habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"desert\",\"width\":700,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[700,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 700,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:10",
+                "name": "Intent — desert-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"desert-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 636,
+                "height": 150,
+                "characters": "Populate this desert habitat from the object catalogue. One example of each suitable object, spaced for inspection."
+              }
+            ]
+          },
+          {
+            "id": "17:48",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 668,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:49",
+                "name": "DESERT",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 158,
+                "height": 48,
+                "characters": "DESERT"
+              }
+            ]
+          },
+          {
+            "id": "17:11",
+            "name": "Intent — desert",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"desert\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 620,
+            "height": 160,
+            "characters": "Dry dunes with sparse hardy plants, weathered wood and stones. Use desert defaults."
+          }
+        ]
+      },
+      {
+        "id": "17:12",
+        "name": "Forest",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"forest\",\"kind\":\"region\",\"name\":\"Forest\",\"x\":1350,\"y\":0,\"generator\":\"earth\",\"intent\":\"A lush woodland and garden: many tree varieties, shrubs, flowers, crops and small wildlife. Use forest defaults.\",\"params\":{\"width\":1100,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":false,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[1100,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            1350
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 1100,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:50",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 1100,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 1100 0 L 1100 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:13",
+            "name": "Forest · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"forest-life\",\"kind\":\"region\",\"name\":\"Forest · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this forest habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"forest\",\"width\":1100,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[1100,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1100,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:14",
+                "name": "Intent — forest-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"forest-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 1036,
+                "height": 150,
+                "characters": "Populate this forest habitat from the object catalogue. One example of each suitable object, spaced for inspection."
+              }
+            ]
+          },
+          {
+            "id": "17:51",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 1068,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:52",
+                "name": "FOREST",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 159,
+                "height": 48,
+                "characters": "FOREST"
+              }
+            ]
+          },
+          {
+            "id": "17:15",
+            "name": "Intent — forest",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"forest\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 1020,
+            "height": 160,
+            "characters": "A lush woodland and garden: many tree varieties, shrubs, flowers, crops and small wildlife. Use forest defaults."
+          }
+        ]
+      },
+      {
+        "id": "17:16",
+        "name": "Alpine",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"alpine\",\"kind\":\"region\",\"name\":\"Alpine\",\"x\":2450,\"y\":0,\"generator\":\"earth\",\"intent\":\"A rocky highland with conifers, hardy vegetation and boulders. Use alpine defaults.\",\"params\":{\"width\":750,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":false,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[750,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            2450
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 750,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:53",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 750,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 750 0 L 750 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:17",
+            "name": "Soil-clad alpine ridge · rock and granite inclusions",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"alpine-ridge\",\"kind\":\"region\",\"name\":\"Rugged highland ridge\",\"generator\":\"mountain\",\"params\":{\"width\":750,\"height\":600,\"order\":20,\"patches\":22,\"embedded_objects\":8,\"surface_objects\":2,\"material\":\"Earth-earth\"},\"_frame_size\":[750,600],\"y\":200}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                200
+              ]
+            ],
+            "width": 750,
+            "height": 600,
+            "children": []
+          },
+          {
+            "id": "17:18",
+            "name": "Alpine · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"alpine-life\",\"kind\":\"region\",\"name\":\"Alpine · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this alpine habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"alpine\",\"width\":750,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":512},\"depends_on\":[\"alpine-ridge\"],\"_frame_size\":[750,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 750,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:19",
+                "name": "Intent — alpine-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"alpine-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 686,
+                "height": 150,
+                "characters": "Populate this alpine habitat from the object catalogue. One example of each suitable object, spaced for inspection."
+              }
+            ]
+          },
+          {
+            "id": "17:54",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 718,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:55",
+                "name": "ALPINE",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 144,
+                "height": 48,
+                "characters": "ALPINE"
+              }
+            ]
+          },
+          {
+            "id": "17:20",
+            "name": "Intent — alpine",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"alpine\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 670,
+            "height": 160,
+            "characters": "A soil-clad rocky highland with conifers and exposed stone. Leave room above the summit for tall trees."
+          }
+        ]
+      },
+      {
+        "id": "17:21",
+        "name": "Village",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"village\",\"kind\":\"region\",\"name\":\"Village\",\"x\":3200,\"y\":0,\"generator\":\"earth\",\"intent\":\"An inhabited settlement with homes, workshops, farm structures and village props. Broad level building pads, rich soil below.\",\"params\":{\"width\":1800,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":true,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[1800,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            3200
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 1800,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:56",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 1800,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 1800 0 L 1800 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:22",
+            "name": "Village · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"village-life\",\"kind\":\"region\",\"name\":\"Village · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this village habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"village\",\"width\":1800,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[1800,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1800,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:23",
+                "name": "Intent — village-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"village-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 1736,
+                "height": 150,
+                "characters": "Populate this village habitat from the object catalogue. One example of each suitable object, spaced for inspection."
+              }
+            ]
+          },
+          {
+            "id": "17:57",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 1768,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:58",
+                "name": "VILLAGE",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 171,
+                "height": 48,
+                "characters": "VILLAGE"
+              }
+            ]
+          },
+          {
+            "id": "17:24",
+            "name": "Intent — village",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"village\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 1720,
+            "height": 160,
+            "characters": "An inhabited settlement with homes, workshops, farm structures and village props. Broad level building pads, rich soil below."
+          }
+        ]
+      },
+      {
+        "id": "17:25",
+        "name": "Industry",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"industry\",\"kind\":\"region\",\"name\":\"Industry\",\"x\":5000,\"y\":0,\"generator\":\"earth\",\"intent\":\"A working industrial quarter: mining, power, fabrication and transport structures. Broad level building pads.\",\"params\":{\"width\":1600,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":true,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[1600,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            5000
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 1600,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:59",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 1600,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 1600 0 L 1600 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:26",
+            "name": "Industrial · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"industry-life\",\"kind\":\"region\",\"name\":\"Industrial · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this industrial habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"industrial\",\"width\":1600,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[1600,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1600,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:27",
+                "name": "Intent — industry-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"industry-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 1536,
+                "height": 58,
+                "characters": "Industrial buildings, a waiting pump, elevator, ladder and transport displays.\nInclude: Pump, Elevator, MetalLadder, StoneDoor, Airship, Airplane, Lorry"
+              }
+            ]
+          },
+          {
+            "id": "17:60",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 1568,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:61",
+                "name": "INDUSTRY",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 206,
+                "height": 48,
+                "characters": "INDUSTRY"
+              }
+            ]
+          },
+          {
+            "id": "17:28",
+            "name": "Intent — industry",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"industry\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 1520,
+            "height": 160,
+            "characters": "A working industrial quarter: mining, power, fabrication and transport structures. Broad level building pads."
+          }
+        ]
+      },
+      {
+        "id": "17:29",
+        "name": "Ruins",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"ruins\",\"kind\":\"region\",\"name\":\"Ruins\",\"x\":6600,\"y\":0,\"generator\":\"earth\",\"intent\":\"An abandoned settlement with ruined buildings, fences, signs, bridges and ornamental objects.\",\"params\":{\"width\":1600,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":true,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[1600,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            6600
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 1600,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:62",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 1600,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 1600 0 L 1600 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:30",
+            "name": "Ruins · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"ruins-life\",\"kind\":\"region\",\"name\":\"Ruins · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this ruins habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"ruins\",\"width\":1600,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[1600,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1600,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:31",
+                "name": "Intent — ruins-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"ruins-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 1536,
+                "height": 150,
+                "characters": "Populate this ruins habitat from the object catalogue. One example of each suitable object, spaced for inspection."
+              }
+            ]
+          },
+          {
+            "id": "17:63",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 1568,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:64",
+                "name": "RUINS",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 123,
+                "height": 48,
+                "characters": "RUINS"
+              }
+            ]
+          },
+          {
+            "id": "17:32",
+            "name": "Intent — ruins",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"ruins\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 1520,
+            "height": 160,
+            "characters": "An abandoned settlement with ruined buildings, fences, signs, bridges and ornamental objects."
+          }
+        ]
+      },
+      {
+        "id": "17:33",
+        "name": "Wetlands",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"wetlands\",\"kind\":\"region\",\"name\":\"Wetlands\",\"x\":8200,\"y\":0,\"generator\":\"earth\",\"intent\":\"A wetland bank beside a deep, enclosed freshwater lagoon. Reeds and waterside vegetation.\",\"params\":{\"width\":1000,\"height\":1400,\"surface_y\":560,\"roughness\":22,\"flat\":false,\"patches\":24,\"embedded_objects\":10,\"surface_objects\":3},\"_frame_size\":[1000,1400]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            8200
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 1000,
+        "height": 1400,
+        "children": [
+          {
+            "id": "17:65",
+            "name": "Conceptual ground · generated detail follows",
+            "type": "VECTOR",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                560
+              ]
+            ],
+            "width": 1000,
+            "height": 840,
+            "vectorPaths": [
+              {
+                "windingRule": "NONZERO",
+                "data": "M 0 0 L 1000 0 L 1000 840 L 0 840 L 0 0 Z"
+              }
+            ]
+          },
+          {
+            "id": "17:34",
+            "name": "Swamp · default objects",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"wetlands-life\",\"kind\":\"region\",\"name\":\"Swamp · default objects\",\"generator\":\"ecosystem\",\"intent\":\"Populate this swamp habitat from the object catalogue. One example of each suitable object, spaced for inspection.\",\"params\":{\"biome\":\"swamp\",\"width\":1000,\"height\":820,\"surface_y\":560,\"showcase\":true,\"density\":1,\"support_search\":180},\"depends_on\":[],\"_frame_size\":[1000,820]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1000,
+            "height": 820,
+            "children": [
+              {
+                "id": "17:35",
+                "name": "Intent — wetlands-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"wetlands-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    32
+                  ],
+                  [
+                    0,
+                    1,
+                    300
+                  ]
+                ],
+                "width": 936,
+                "height": 150,
+                "characters": "Populate this swamp habitat from the object catalogue. One example of each suitable object, spaced for inspection."
+              }
+            ]
+          },
+          {
+            "id": "17:66",
+            "name": "Frame",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"decoration\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                16
+              ],
+              [
+                0,
+                1,
+                16
+              ]
+            ],
+            "width": 968,
+            "height": 96,
+            "children": [
+              {
+                "id": "17:67",
+                "name": "WETLANDS",
+                "type": "TEXT",
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    24
+                  ]
+                ],
+                "width": 231,
+                "height": 48,
+                "characters": "WETLANDS"
+              }
+            ]
+          },
+          {
+            "id": "17:36",
+            "name": "Intent — wetlands",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"wetlands\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                40
+              ],
+              [
+                0,
+                1,
+                110
+              ]
+            ],
+            "width": 920,
+            "height": 160,
+            "characters": "A wetland bank beside a deep, enclosed freshwater lagoon. Reeds and waterside vegetation."
+          }
+        ]
+      },
+      {
+        "id": "17:37",
+        "name": "Luminous cavern",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"deep-cave\",\"kind\":\"region\",\"name\":\"Luminous cavern\",\"x\":1450,\"y\":850,\"generator\":\"cave\",\"intent\":\"An irregular broad cave with hanging formations, glowing vegetation, crystals and a few cave creatures.\",\"params\":{\"width\":1450,\"height\":350,\"roof\":70,\"gold_veins\":8},\"_frame_size\":[1450,350]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            1450
+          ],
+          [
+            0,
+            1,
+            850
+          ]
+        ],
+        "width": 1450,
+        "height": 350,
+        "children": [
+          {
+            "id": "17:38",
+            "name": "Cave ecology",
+            "type": "FRAME",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"id\":\"cave-life\",\"kind\":\"region\",\"name\":\"Cave ecology\",\"generator\":\"ecosystem\",\"params\":{\"biome\":\"cave\",\"width\":1450,\"height\":350,\"surface_y\":320,\"showcase\":true,\"support_search\":290},\"intent\":\"Use cavern defaults: hanging formations above, mushrooms and crystals below.\",\"depends_on\":[],\"_frame_size\":[1450,350]}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "width": 1450,
+            "height": 350,
+            "children": [
+              {
+                "id": "17:39",
+                "name": "Intent — cave-life",
+                "type": "TEXT",
+                "sharedPluginData": {
+                  "openclonk": {
+                    "entity": "{\"kind\":\"intent\",\"target\":\"cave-life\"}"
+                  }
+                },
+                "relativeTransform": [
+                  [
+                    1,
+                    0,
+                    24
+                  ],
+                  [
+                    0,
+                    1,
+                    190
+                  ]
+                ],
+                "width": 448,
+                "height": 58,
+                "characters": "Cavern wildlife and hanging formations.\nInclude: Stalactite, Vine, Bat"
+              }
+            ]
+          },
+          {
+            "id": "17:40",
+            "name": "Intent — deep-cave",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"deep-cave\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                24
+              ],
+              [
+                0,
+                1,
+                28
+              ]
+            ],
+            "width": 1402,
+            "height": 120,
+            "characters": "An irregular broad cave with hanging formations, glowing vegetation, crystals and a few cave creatures."
+          }
+        ]
+      },
+      {
+        "id": "17:41",
+        "name": "Underwater ecosystem",
+        "type": "FRAME",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"lagoon-life\",\"kind\":\"region\",\"name\":\"Underwater ecosystem\",\"x\":8420,\"y\":0,\"generator\":\"ecosystem\",\"intent\":\"A freshwater underwater habitat with aquatic plants and animals.\",\"params\":{\"biome\":\"water\",\"width\":680,\"height\":1100,\"surface_y\":980,\"showcase\":true,\"support_search\":500},\"depends_on\":[\"lagoon-water\"],\"_frame_size\":[680,1100]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            8420
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "width": 680,
+        "height": 1100,
+        "children": [
+          {
+            "id": "17:42",
+            "name": "Intent — lagoon-life",
+            "type": "TEXT",
+            "sharedPluginData": {
+              "openclonk": {
+                "entity": "{\"kind\":\"intent\",\"target\":\"lagoon-life\"}"
+              }
+            },
+            "relativeTransform": [
+              [
+                1,
+                0,
+                24
+              ],
+              [
+                0,
+                1,
+                650
+              ]
+            ],
+            "width": 632,
+            "height": 120,
+            "characters": "A freshwater underwater habitat with aquatic plants and animals."
+          }
+        ]
+      },
+      {
+        "id": "17:43",
+        "name": "Coastal density request",
+        "type": "TEXT",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"coastal-request\",\"kind\":\"annotation\",\"name\":\"Coastal density request\",\"text\":\"Use a broad coastal palette; one of each species for this showcase.\",\"x\":20,\"y\":1280,\"target\":\"coast-life\",\"edit\":{\"operation\":\"set_params\",\"params\":{\"showcase\":true}}}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            20
+          ],
+          [
+            0,
+            1,
+            1280
+          ]
+        ],
+        "width": 511,
+        "height": 19,
+        "characters": "Use a broad coastal palette; one of each species for this showcase."
+      },
+      {
+        "id": "17:68",
+        "name": "LIVING ATLAS / high-level biome design",
+        "type": "TEXT",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"kind\":\"decoration\"}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            -130
+          ]
+        ],
+        "width": 1248,
+        "height": 77,
+        "characters": "LIVING ATLAS / high-level biome design"
+      },
+      {
+        "id": "17:69",
+        "name": "Region recipes → habitat catalogue → explicit objects + native material maps. Edit biome intent with Include: ID, ID or Exclude: ID, ID.",
+        "type": "TEXT",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"kind\":\"decoration\"}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            20
+          ],
+          [
+            0,
+            1,
+            1460
+          ]
+        ],
+        "width": 1874,
+        "height": 36,
+        "characters": "Region recipes → habitat catalogue → explicit objects + native material maps. Edit biome intent with Include: ID, ID or Exclude: ID, ID."
+      },
+      {
+        "id": "18:2",
+        "name": "Time",
+        "type": "ELLIPSE",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"daylight\",\"kind\":\"object\",\"definition\":\"Time\",\"position\":[24,24],\"anchor\":\"origin\",\"setup\":[{\"method\":\"SetTime\",\"args\":[720]},{\"method\":\"SetCycleSpeed\",\"args\":[0]}],\"marker_offset\":[10,10]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            14
+          ],
+          [
+            0,
+            1,
+            14
+          ]
+        ],
+        "width": 20,
+        "height": 20
+      },
+      {
+        "id": "18:3",
+        "name": "Cloud",
+        "type": "ELLIPSE",
+        "sharedPluginData": {
+          "openclonk": {
+            "entity": "{\"id\":\"fair-weather\",\"kind\":\"object\",\"definition\":\"Cloud\",\"position\":[1700,140],\"anchor\":\"origin\",\"setup\":[{\"method\":\"SetPrecipitation\",\"args\":[\"Water\",0]},{\"method\":\"SetInsertMaterial\",\"args\":[false]}],\"marker_offset\":[10,10]}"
+          }
+        },
+        "relativeTransform": [
+          [
+            1,
+            0,
+            1690
+          ],
+          [
+            0,
+            1,
+            130
+          ]
+        ],
+        "width": 20,
+        "height": 20
+      }
+    ]
+  }
+}

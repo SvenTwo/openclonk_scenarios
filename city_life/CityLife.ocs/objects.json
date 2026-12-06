@@ -1,0 +1,29 @@
+[
+  {
+    "anchor": "origin",
+    "contents": [],
+    "definition": "Time",
+    "expect_survival": true,
+    "id": "daylight",
+    "position": [
+      24,
+      24
+    ],
+    "properties": {},
+    "runtime_placement": null,
+    "setup": [
+      {
+        "args": [
+          720
+        ],
+        "method": "SetTime"
+      },
+      {
+        "args": [
+          0
+        ],
+        "method": "SetCycleSpeed"
+      }
+    ]
+  }
+]
