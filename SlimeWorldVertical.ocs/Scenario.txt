@@ -23,7 +23,7 @@ Crew=Clonk=1
 [Landscape]
 Sky=Clouds2
 MapWidth=156
-MapHeight=304
+MapHeight=475
 MapZoom=4
 TopOpen=1
 BottomOpen=1

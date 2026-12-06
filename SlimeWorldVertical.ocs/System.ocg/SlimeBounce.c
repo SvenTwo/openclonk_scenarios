@@ -16,7 +16,7 @@ global func SlimeWorldOnImpact(object obj, int material, int vertex, int x, int 
 		if (GetPlayerControlState(player, CON_Down))
 			rebound = -Min(ydir / 2, 400);
 		else if (GetPlayerControlState(player, CON_Up))
-			rebound = -ydir * 5 / 4;
+			rebound = -Max(ydir * 5 / 4, SkyClimbLaunchSpeed(y));
 	}
 	if (obj->GetYDir(100) > rebound)
 	{
@@ -29,4 +29,20 @@ global func SlimeWorldOnImpact(object obj, int material, int vertex, int x, int 
 	if (obj.slime_bounce_frame == FrameCounter()) return;
 	obj.slime_bounce_frame = FrameCounter();
 	obj->Sound("Slime::SlimeBounce24", { volume = BoundBy(ydir / 8, 28, 75), pitch = BoundBy(15 - ydir / 35, -12, 12) });
+}
+
+// Give an Up bounce enough height to steer onto the next island on descent.
+global func SkyClimbLaunchSpeed(int contact_y)
+{
+	var zoom = GetScenarioVal("MapZoom", "Landscape");
+	for (var i = 0; i < GetLength(slime_climb_islands) - 1; ++i)
+	{
+		var island_y = slime_climb_islands[i][1] * zoom;
+		if (Abs(contact_y - island_y) > 2 * zoom) continue;
+		var rise = island_y - slime_climb_islands[i + 1][1] * zoom;
+		if (rise > 40)
+			return Sqrt(2 * GetGravity() * (rise + 65) * 100);
+		return 0;
+	}
+	return 0;
 }
