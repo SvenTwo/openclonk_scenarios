@@ -1,1 +1,1 @@
-Climb a zigzag of small slime islands to reach the flag in the sky. Hold Up on a hard slime landing for a higher rebound or Down to dampen it. Use the loam and wall kits you pick up along the way to bridge gaps. Falling out sends you back to your latest checkpoint.
+Climb a zigzag of small slime islands to reach the flag in the sky. Near the summit, jump and land back on slime while holding Up to build a higher rebound for the taller gaps. Hold Down to dampen a rebound. Use loam and wall kits to bridge gaps. Falling out sends you back to your latest checkpoint.
