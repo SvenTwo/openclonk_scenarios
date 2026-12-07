@@ -90,6 +90,7 @@ func ShowRaceIntro(int plr)
 
 protected func OnGoalsFulfilled()
 {
+	CustomMessage("$RaceFinish$", nil, NO_OWNER, 150, 150, nil, GUI_MenuDeco);
 	Sound("Slime::Phew_i_did_it", {global = true});
 	// Let the finish clip play before the results screen.
 	ScheduleCall(nil, Scenario.FinishSlimeWorld, 84, 1);

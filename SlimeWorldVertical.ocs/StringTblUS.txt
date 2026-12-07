@@ -1,0 +1,2 @@
+RaceIntro=Let's run to the end!
+RaceFinish=Phew, I did it!

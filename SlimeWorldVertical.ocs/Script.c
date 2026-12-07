@@ -49,6 +49,8 @@ protected func InitializePlayer(int plr)
 {
 	SetPlayerZoomByViewRange(plr, 480, nil, PLRZOOM_Direct | PLRZOOM_LimitMax);
 	SetPlayerViewLock(plr, true);
+	if (GetPlayerType(plr) == C4PT_User)
+		ScheduleCall(nil, Scenario.ShowRaceIntro, 2 * 36, 1, plr);
 	return true;
 }
 
@@ -58,4 +60,28 @@ protected func OnPlayerRespawn(int plr, object checkpoint)
 	if (!clonk) return;
 	clonk->CreateContents(Shovel);
 	clonk->CreateContents(Bow);
+}
+
+func ShowRaceIntro(int plr)
+{
+	var clonk = GetCursor(plr) ?? GetCrew(plr);
+	if (!clonk) return;
+
+	var text = Format("<c %x>%s:</c> %s", clonk->GetColor(), clonk->GetName(), "$RaceIntro$");
+	CustomMessage(text, nil, plr, 150, 150, nil, GUI_MenuDeco, clonk->~GetPortrait() ?? clonk);
+	Sound("Slime::LetsRunToTheEnd", {global = true, player = plr});
+}
+
+protected func OnGoalsFulfilled()
+{
+	CustomMessage("$RaceFinish$", nil, NO_OWNER, 150, 150, nil, GUI_MenuDeco);
+	Sound("Slime::Phew_i_did_it", {global = true});
+	// Let the finish clip play before the results screen.
+	ScheduleCall(nil, Scenario.FinishSlimeWorld, 84, 1);
+	return true;
+}
+
+func FinishSlimeWorld()
+{
+	GameOver();
 }
