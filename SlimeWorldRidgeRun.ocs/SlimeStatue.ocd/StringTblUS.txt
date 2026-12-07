@@ -1,0 +1,2 @@
+Name=Slime statue
+Description=Guards its platform by shooting slime. Break it with a sword or an arrow.

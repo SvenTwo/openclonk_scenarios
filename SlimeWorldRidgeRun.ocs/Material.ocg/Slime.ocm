@@ -1,0 +1,12 @@
+[Material]
+Name=Slime
+Shape=Smooth
+Density=55
+Friction=15
+HitCallback=RidgeSlimeOnImpact
+DigFree=1
+BlastFree=1
+MaxAirSpeed=150
+MaxSlide=4
+Placement=20
+TextureOverlay=slime

@@ -1,0 +1,2 @@
+Name=Slime ball
+Description=Flings living targets on impact, rebounds, and leaves a round patch of slime on terrain.
