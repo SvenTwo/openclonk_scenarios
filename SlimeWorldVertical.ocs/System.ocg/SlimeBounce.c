@@ -2,7 +2,7 @@ global func SlimeWorldOnImpact(object obj, int material, int vertex, int x, int 
 {
 	if (!(direction & CNAT_Bottom)) return;
 	if (!(obj->GetCategory() & (C4D_Object | C4D_Living))) return;
-	if (obj->GetID() == SlimeBall || obj->~IsExplosive() || obj->GetID() == SlimeEgg || obj->GetID() == SlimeMonster) return;
+	if (obj->GetID() == SlimeBall || obj->GetID() == SlimeArrow || obj->~IsExplosive() || obj->GetID() == SlimeEgg || obj->GetID() == SlimeMonster) return;
 
 	var crew = obj->GetOCF() & OCF_CrewMember;
 	var min_speed = 150;

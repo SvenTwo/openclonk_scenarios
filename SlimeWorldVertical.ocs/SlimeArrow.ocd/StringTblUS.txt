@@ -1,0 +1,2 @@
+Name=Slime arrow
+Description=Leaves a solid trail of bouncy slime shortly after being fired.

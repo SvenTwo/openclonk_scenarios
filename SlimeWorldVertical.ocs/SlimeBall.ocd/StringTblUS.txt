@@ -1,2 +1,2 @@
 Name=Slime ball
-Description=A falling glob of slime that splashes on impact.
+Description=Hold use to build a bounceable slime bridge.

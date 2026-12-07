@@ -19,16 +19,20 @@ protected func Initialize()
 		}
 		else
 		{
-			var spawn_item = Loam;
+			var spawn_item = SlimeBall;
 			if (i % 3 == 0)
 			{
 				goal->AddCheckpoint(x, y, mode);
 				spawn_item = WallKit;
 			}
+			else if (i % 3 == 1)
+				spawn_item = SlimeArrow;
 			// Leave the flag clear and put the supply toward the next jump.
 			var exit_dir = Sign(slime_climb_islands[i + 1][0] - island[0]);
 			var spawn_x = x + exit_dir * 16;
-			ItemSpawn->Create(spawn_item, spawn_x, FindIslandSurface(spawn_x, island[1] * zoom, zoom) - 12);
+			var spawn = ItemSpawn->Create(spawn_item, spawn_x, FindIslandSurface(spawn_x, island[1] * zoom, zoom) - 12);
+			if (spawn && spawn_item != WallKit)
+				spawn->SetClrModulation(RGB(115, 255, 120), 1);
 		}
 	}
 	return true;
@@ -46,4 +50,12 @@ protected func InitializePlayer(int plr)
 	SetPlayerZoomByViewRange(plr, 480, nil, PLRZOOM_Direct | PLRZOOM_LimitMax);
 	SetPlayerViewLock(plr, true);
 	return true;
+}
+
+protected func OnPlayerRespawn(int plr, object checkpoint)
+{
+	var clonk = GetCrew(plr);
+	if (!clonk) return;
+	clonk->CreateContents(Shovel);
+	clonk->CreateContents(Bow);
 }
