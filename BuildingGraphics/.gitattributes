@@ -1,0 +1,2 @@
+# Preserve the upstream texture and material archive byte for byte.
+OriginalTextures/** -text

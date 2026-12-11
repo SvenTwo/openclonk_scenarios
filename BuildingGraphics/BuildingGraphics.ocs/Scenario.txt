@@ -1,0 +1,21 @@
+[Head]
+Title=Building Graphics
+Version=8,0
+MaxPlayer=1
+NoInitialize=true
+
+[Definitions]
+Definition1=Objects.ocd
+
+[Player1]
+Crew=Clonk=1
+
+[Landscape]
+MapWidth=1120
+MapHeight=560
+MapZoom=1
+FlatChunkShapes=1
+TopOpen=1
+BottomOpen=0
+Sky=Default
+SkyFade=147,173,190,194,210,219

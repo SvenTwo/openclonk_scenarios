@@ -1,0 +1,7 @@
+[DefCore]
+id=CatalogLabels
+Version=8,0
+Category=C4D_StaticBack
+Width=1120
+Height=16
+Offset=-560,-8

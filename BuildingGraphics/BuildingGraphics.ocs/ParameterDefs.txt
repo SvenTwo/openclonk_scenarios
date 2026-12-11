@@ -1,0 +1,37 @@
+[ParameterDef]
+ID=LeftTextures
+Name=Left textures
+Description=Choose the texture set for the left building in each pair.
+Default=0
+
+	[Options]
+		[Option]
+		Name=Original (stock)
+		Value=0
+
+		[Option]
+		Name=Windmill study
+		Value=1
+
+		[Option]
+		Name=Windmill Guild
+		Value=2
+
+[ParameterDef]
+ID=RightTextures
+Name=Right textures
+Description=Choose the texture set for the right building in each pair.
+Default=1
+
+	[Options]
+		[Option]
+		Name=Original (stock)
+		Value=0
+
+		[Option]
+		Name=Windmill study
+		Value=1
+
+		[Option]
+		Name=Windmill Guild
+		Value=2
