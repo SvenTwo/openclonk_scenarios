@@ -1,0 +1,2 @@
+Name=Slime Wipf
+Description=Spring off its back. Hold Up for a higher bounce.
