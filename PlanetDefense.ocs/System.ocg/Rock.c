@@ -14,7 +14,7 @@ protected func Hit(int x, int y)
 
 public func HitObject(object obj)
 {
-	if (obj->GetID() == Wipf) obj->DoEnergy(-60);
+	if (obj.MeteorRaider && obj->GetAlive()) obj->DoEnergy(-60);
 	else if (obj->GetID() == PlanetMeteor || obj->GetID() == DefenseBoomAttack) obj->OnProjectileHit(this);
 	else return;
 	RemoveObject();

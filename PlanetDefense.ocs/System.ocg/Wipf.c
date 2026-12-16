@@ -5,6 +5,7 @@ local recovering;
 public func StartRaid()
 {
 	RemoveEffect("IntActivity", this);
+	SetCon(200);
 	SetClrModulation(RGB(58, 255, 64));
 	SetAction("Jump");
 	recovering = 0;
@@ -21,21 +22,18 @@ private func Charge()
 		recovering -= 2;
 		return;
 	}
-	var target = FindObject(Find_Or(Find_And(Find_ID(StoneDoor), Find_Not(Find_Func("IsOpen"))),
-		Find_ID(Idol)), Sort_Distance());
+	var target = RaidObjective();
 	if (!target) return;
 	var dx = WorldDeltaX(GetX(), target->GetX());
 	var dir = Sign(dx);
 	if (!dir) dir = 1;
 	if (dir < 0) SetDir(DIR_Left); else SetDir(DIR_Right);
 	// Strike the first obstacle on the charge, then recoil before pursuing again.
-	var victim = FindObject(Find_AtRect(Min(0, dir * 10), -5, 11, 10),
-		Find_NoContainer(), Find_Or(Find_ID(Clonk), Find_ID(Cannon), Find_ID(Catapult), Find_ID(StoneDoor), Find_ID(Idol)), Sort_Distance());
+	var victim = RaidVictim(dir * 8, 6);
 	if (victim)
 	{
-		if (victim->GetAlive()) victim->DoEnergy(-9);
-		else victim->DoDamage(18);
-		Sound("Animals::Wipf::Aroof");
+		SlimeSplat(dir * 9, 0);
+		SlimeStrike(victim, 12);
 		SetAction("Jump");
 		SetComDir(COMD_Stop);
 		SetSpeed(-dir * 25, -19);

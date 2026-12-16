@@ -1,6 +1,6 @@
 /* A hit in flight prevents hatching. Only a terrain impact leaves a shell. */
 
-local broken;
+local broken, Passenger;
 
 protected func Initialize()
 {
@@ -30,8 +30,7 @@ private func Burst(bool landed)
 	{
 		for (var i = 0; i < 4; ++i)
 			CreateObject(MeteorShard, 0, 0)->Split(i);
-		var wipf = CreateObject(Wipf, 0, -3);
-		wipf->StartRaid();
+		GameCall("HatchRaider", Passenger, GetX(), GetY());
 	}
 	RemoveObject();
 }

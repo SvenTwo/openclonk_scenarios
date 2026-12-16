@@ -2,12 +2,13 @@
 Title=Planet Defense
 Icon=36
 Version=9
-MaxPlayer=2
+MaxPlayer=3
 NoInitialize=true
 
 [Definitions]
 Definition1=Objects.ocd
 Definition2=Defense.ocf\Defense.ocd
+Definition3=Decoration.ocd
 
 [Game]
 FoWEnabled=false
@@ -30,4 +31,6 @@ PlanetStars=Stars.png
 SkyGradient=83.92:12368700,86.15:143B9D28,88.37:1D4CB37F,90.60:2B67C9D7,92.83:3F8DDFFF
 
 [Weather]
-Wind=18,0,-100,100
+Wind=12,0,-100,100
+Climate=85
+YearSpeed=0

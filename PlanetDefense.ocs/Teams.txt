@@ -5,3 +5,8 @@ TeamColors=false
 	id=1
 	Name=Defenders
 	MaxPlayer=2
+
+	[Team]
+	id=2
+	Name=Raiders
+	MaxPlayer=-1

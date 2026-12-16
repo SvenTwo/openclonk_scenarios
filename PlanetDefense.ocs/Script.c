@@ -1,5 +1,9 @@
 /* Planet Defense. The courtyard spans the wrap seam at longitude zero. */
 
+// Set to false to play the scheduled waves instead of launching test meteors.
+static const PlanetDefenseTest = true;
+static raiders, test_drop;
+
 static statue, west_gate, east_gate, goal, ground_y;
 static emplacements, status_gui, last_status;
 static waves, wave, pending, countdown, finished;
@@ -7,6 +11,16 @@ static waves, wave, pending, countdown, finished;
 func Initialize()
 {
 	goal = CreateObject(Goal_PlanetDefense);
+	CreateScriptPlayer("$Raiders$", RGB(64, 198, 28), 2, CSPF_NoEliminationCheck | CSPF_NoScenarioInit | CSPF_NoScenarioSave | CSPF_Invisible, Goal_PlanetDefense);
+	raiders = [
+		{Name = "$Blob$", Icon = WinterSlime},
+		{Name = "$Spitter$", Icon = WinterSlime, Graphics = "Red"},
+		{Name = "$Wipf$", Icon = Wipf},
+		{Name = "$Scout$", Icon = Sword, Skin = CSKIN_Alchemist, Scale = 720, Energy = 30},
+		{Name = "$Archer$", Icon = Bow, Skin = CSKIN_Farmer, Scale = 1150, Energy = 45},
+		{Name = "$Ogre$", Icon = Club, Skin = CSKIN_Alchemist, Material = "Clonk_Ogre", Scale = 1630, Energy = 90}
+	];
+	if (PlanetDefenseTest) OpenMeteorPanel();
 	status_gui = GuiOpen({
 		Style = GUI_Multiple | GUI_IgnoreMouse | GUI_TextHCenter | GUI_TextVCenter,
 		Left = "50% - 10em", Right = "50% + 10em", Top = "6.5em", Bottom = "9.1em",
@@ -15,10 +29,10 @@ func Initialize()
 	ground_y = LandscapeHeight() - 41 * 4;
 	var w = LandscapeWidth();
 	// Level the courtyard and approaches after map-to-landscape roughening.
-	for (var x in [0, w - 256])
+	for (var x in [0, w - 150])
 	{
-		ClearFreeRect(x, ground_y - 14, 256, 24);
-		DrawMaterialQuad("Earth", x, ground_y, x + 256, ground_y, x + 256, ground_y + 12, x, ground_y + 12);
+		ClearFreeRect(x, ground_y - 14, 150, 24);
+		DrawMaterialQuad("Earth", x, ground_y, x + 150, ground_y, x + 150, ground_y + 12, x, ground_y + 12);
 	}
 	CreateObject(PlanetKeep, 0, ground_y - 60);
 	west_gate = MakeGate(w - 116);
@@ -39,27 +53,50 @@ func Initialize()
 			pad->Setup(def, side);
 			PushBack(emplacements, pad);
 		}
-		for (var pos = 280; pos < w / 2; pos += RandomX(42, 76))
+		for (var pos = 168; pos < w / 2; pos += RandomX(46, 68))
 		{
 			var tree_x = NormalizeX(pos * side);
 			var y = ground_y - 88;
 			while (y < LandscapeHeight() && !GBackSolid(tree_x, y)) ++y;
-			CreateObjectAbove(Tree_Coniferous, tree_x, y)->SetCon(RandomX(60, 100));
+			if (y >= ground_y + 34 || GetMaterial(tree_x, y) == Material("Ice")) continue;
+			var fir = CreateObject(WinterFir, tree_x, y + 2);
+			fir->SetCon(RandomX(69, 100));
 		}
 	}
 
-	// Signed longitudes are landing sites. Boompacks fly straight to Santa.
+	for (var x = 80; x < w; x += 250)
+	{
+		var cloud = CreateObject(Cloud, x, ground_y - RandomX(126, 162));
+		cloud->SetCon(100);
+		var scale = RandomX(390, 510);
+		cloud->SetObjDrawTransform(scale, 0, 0, 0, scale, 0);
+		cloud->SetCloudRGB(154, 192, 239);
+		cloud->SetPrecipitation("Snow", 30);
+	}
+	ScheduleCall(nil, Scenario.SweepSnow, 108, 999999);
+
+	// Pair each landing longitude with a passenger. Boompacks fly straight to Santa.
+	var jumper = 0, spitter = 1, wipf = 2, scout = 3, archer = 4, ogre = 5;
 	waves = [
-		{Sites = [-200, 200], Interval = 112},
-		{Sites = [180, -220, 224, -176], Interval = 88},
-		{Sites = [-180, 190, -230, 210, -158], Interval = 74, Rockets = 1},
-		{Sites = [218, -184, 172, -228, 155, -166], Interval = 62, Rockets = 2},
-		{Sites = [-220, 218, -184, 170, -160, 229, -206, 152], Interval = 51, Rockets = 3}
+		{Drops = [[-200, jumper], [200, jumper]], Interval = 112},
+		{Drops = [[180, jumper], [-220, wipf], [224, jumper], [-176, scout]], Interval = 88},
+		{Drops = [[-180, scout], [190, spitter], [-230, wipf], [210, jumper], [-158, scout]], Interval = 74, Rockets = 1},
+		{Drops = [[218, archer], [-184, jumper], [172, scout], [-228, spitter], [155, wipf], [-166, archer]], Interval = 62, Rockets = 2},
+		{Drops = [[-220, ogre], [218, spitter], [-184, archer], [170, wipf], [-160, jumper], [229, scout], [-206, spitter], [152, ogre]], Interval = 51, Rockets = 3}
 	];
 	wave = 0;
 	pending = 0;
 	countdown = 36 * 9;
 	ScheduleCall(nil, Scenario.TickDefense, 6, 999999);
+}
+
+func SweepSnow()
+{
+	// Only clear the air immediately above the flat foundation and tower tops.
+	for (var x in [0, LandscapeWidth() - 148])
+		ClearFreeRect(x, ground_y - 5, 148, 5);
+	for (var gate_x in [116, LandscapeWidth() - 116])
+		ClearFreeRect(gate_x - 16, ground_y - 90, 32, 5);
 }
 
 private func MakeGate(int x)
@@ -71,16 +108,16 @@ private func MakeGate(int x)
 	CreateObject(MetalLadder, x + inside * 19, ground_y - 42)->SetLength(11);
 	var gate = CreateObject(StoneDoor, x, ground_y - 20);
 	gate->SetComDir(COMD_Down);
-	gate->SetAutoControl(0);
+	gate->SetAutoControl(1);
 	return gate;
 }
 
 func InitializePlayer(int plr)
 {
 	var crew = GetCrew(plr);
-	if (!crew) return;
+	if (!crew || GetPlayerType(plr) != C4PT_User) return;
 	var side = -1;
-	if (plr != GetPlayerByIndex(0)) side = 1;
+	if (plr != GetPlayerByIndex(0, C4PT_User)) side = 1;
 	crew->SetPosition(NormalizeX(side * 26), ground_y - 14);
 	crew->CreateContents(Bow)->CreateContents(Arrow);
 	DoWealth(plr, 100);
@@ -102,7 +139,9 @@ func TickDefense()
 	if (finished || !GetPlayerCount(C4PT_User)) return;
 	if (!statue || statue->GetDamage() >= 180) return FinishDefense(false);
 	var status;
-	if (countdown > 0)
+	if (PlanetDefenseTest)
+		status = "$Testing$";
+	else if (countdown > 0)
 	{
 		countdown -= 6;
 		status = Format("$Prepare$", wave + 1, GetLength(waves), (countdown + 35) / 36);
@@ -111,7 +150,8 @@ func TickDefense()
 	else
 	{
 		status = Format("$Wave$", wave, GetLength(waves));
-		if (!pending && !FindObject(Find_Or(Find_ID(PlanetMeteor), Find_ID(DefenseBoomAttack), Find_And(Find_ID(Wipf), Find_OCF(OCF_Alive)))))
+		if (!pending && !FindObject(Find_Or(Find_ID(PlanetMeteor), Find_ID(DefenseBoomAttack),
+		                                   Find_And(Find_Property("MeteorRaider"), Find_OCF(OCF_Alive)))))
 		{
 			if (wave == GetLength(waves)) return FinishDefense(true);
 			countdown = 36 * 7;
@@ -134,17 +174,17 @@ private func LaunchWave()
 {
 	var data = waves[wave];
 	++wave;
-	pending = GetLength(data.Sites) + (data.Rockets ?? 0);
-	for (var i = 0; i < GetLength(data.Sites); ++i)
-		ScheduleCall(nil, Scenario.SpawnThreat, 1 + i * data.Interval, 1, data.Sites[i], false);
+	pending = GetLength(data.Drops) + (data.Rockets ?? 0);
+	for (var i = 0; i < GetLength(data.Drops); ++i)
+		ScheduleCall(nil, Scenario.SpawnThreat, 1 + i * data.Interval, 1, data.Drops[i][0], false, data.Drops[i][1]);
 	for (var i = 0; i < (data.Rockets ?? 0); ++i)
 		ScheduleCall(nil, Scenario.SpawnThreat, 36 + i * 108, 1, (-1 + 2 * (i % 2)) * 92, true);
 }
 
-func SpawnThreat(int x, bool rocket)
+func SpawnThreat(int x, bool rocket, int enemy)
 {
 	if (finished || !statue) return;
-	--pending;
+	if (!PlanetDefenseTest) --pending;
 	x = NormalizeX(x);
 	if (rocket)
 	{
@@ -153,12 +193,60 @@ func SpawnThreat(int x, bool rocket)
 		pack->SetTarget(statue);
 	}
 	else
-		CreateObject(PlanetMeteor, x, ground_y - 310);
+		CreateObject(PlanetMeteor, x, ground_y - 310).Passenger = enemy;
 	for (var plr in GetPlayers(C4PT_User))
 	{
 		var cursor = GetCursor(plr);
 		if (cursor) CreateObject(GUI_GoalArrow, x, ground_y, plr)->ShowWave(cursor, x, ground_y - 200, 54);
 	}
+}
+
+private func OpenMeteorPanel()
+{
+	test_drop = 0;
+	var menu = {Style = GUI_Multiple, Left = "0.5em", Right = "8.6em", Top = "100%-15em", Bottom = "100%-0.5em", BackgroundColor = 0xb5101b32};
+	for (var i = 0; i < GetLength(raiders); ++i)
+	{
+		var info = raiders[i];
+		menu[Format("Drop%d", i)] = {
+			Top = Format("%dem", 2*i), Bottom = Format("%dem-0.1em", 2*i+2),
+			BackgroundColor = {Std = 0xc5273c56, Hover = 0xff426990},
+			OnMouseIn = GuiAction_SetTag("Hover"), OnMouseOut = GuiAction_SetTag("Std"),
+			OnClick = GuiAction_Call(Scenario, "TestMeteor", i),
+			Icon = {Style = GUI_IgnoreMouse, Right = "2em", Symbol = info.Icon, GraphicsName = info.Graphics},
+			Label = {Style = GUI_IgnoreMouse | GUI_TextVCenter, Left = "2.2em", Text = info.Name}
+		};
+	}
+	menu.Side = {Top = "12em", Style = GUI_TextHCenter | GUI_TextVCenter | GUI_IgnoreMouse, Text = "$Alternate$"};
+	GuiOpen(menu);
+}
+
+func TestMeteor(int index)
+{
+	if (!PlanetDefenseTest || index < 0 || index >= GetLength(raiders)) return;
+	// Space successive drops apart so a rapid test volley can hatch on both slopes.
+	var sites = [-184, 184, -224, 224, -261, 261];
+	SpawnThreat(sites[test_drop], false, index);
+	test_drop = (test_drop + 1) % GetLength(sites);
+}
+
+func HatchRaider(int index, int x, int y)
+{
+	var info = raiders[index];
+	var obj;
+	if (info.Icon == WinterSlime)
+	{
+		obj = CreateObject(WinterSlime, x, y - 2);
+		obj->StartRaid(!!info.Graphics);
+	}
+	else if (info.Icon == Wipf)
+	{
+		obj = CreateObject(Wipf, x, y - 7);
+		obj->StartRaid();
+	}
+	else
+		obj = WinterAI->Launch(info, x, y, GetPlayerByIndex(0, C4PT_Script));
+	obj.MeteorRaider = true;
 }
 
 private func FinishDefense(bool won)
