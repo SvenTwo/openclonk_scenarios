@@ -1,17 +1,17 @@
 #appendto Cannon
 
-local next_shot, tracking, zone, speed_ninths, delay_factor;
+local next_shot, tracking, zone, rocket_speed, delay_percent;
 
-public func MountOnRoof(int section, int speed)
+public func MountOnRoof(int section, int speed, int difficulty)
 {
 	zone = section;
-	speed_ninths = speed;
-	delay_factor = 1;
-	if (section == 1) delay_factor = 2;
+	rocket_speed = speed;
+	delay_percent = [100, 80, 60][difficulty - 1];
+	if (section == 1) delay_percent *= 2;
 	SetAction("Idle");
 	SetCategory(C4D_StaticBack);
 	SetObjDrawTransform(1000, 0, 0, 0, -1000, 0);
-	next_shot = FrameCounter() + delay_factor * RandomX(36, 72);
+	next_shot = FrameCounter() + delay_percent * RandomX(36, 72) / 100;
 	AddTimer("TrackRunner", 2);
 }
 
@@ -33,15 +33,15 @@ private func TrackRunner()
 		return;
 	}
 	// Stagger the first volley when spawn protection expires.
-	if (!tracking) next_shot = Max(next_shot, FrameCounter() + delay_factor * Random(54));
+	if (!tracking) next_shot = Max(next_shot, FrameCounter() + delay_percent * Random(54) / 100);
 	tracking = true;
 
 	// Predict in hundredths of a pixel. Gravity is applied after each step.
 	var dx = runner->GetX() - GetX(), dy = runner->GetY() - GetY();
 	var t = BoundBy(Distance(dx, dy) / 9, 20, 36);
 	// Lead for the longer travel time of the slower rockets.
-	var vx = dx * 100 / t + runner->GetXDir(100) * 9 / speed_ninths;
-	var vy = dy * 100 / t + runner->GetYDir(100) * 9 / speed_ninths - GetGravity() * (t - 1) / 2;
+	var vx = dx * 100 / t + runner->GetXDir(100) * 900 / rocket_speed;
+	var vy = dy * 100 / t + runner->GetYDir(100) * 900 / rocket_speed - GetGravity() * (t - 1) / 2;
 	// The inverted barrel cannot fire through the ceiling.
 	if (vy <= 0) return;
 	var angle = Angle(0, 0, vx, -vy);
@@ -61,10 +61,11 @@ private func TrackRunner()
 	if (!shot) return;
 	shot->SetDirectionDeviation(3);
 	shot->Launch(180 - angle, nil, this);
-	shot.race_speed = speed_ninths;
-	shot->SetXDir((vx - mx * 100 / t + RandomX(-26, 26)) * speed_ninths / 9, 100);
-	shot->SetYDir((vy - my * 100 / t + RandomX(-18, 18)) * speed_ninths / 9, 100);
+	shot.race_speed = rocket_speed;
+	shot->SetClrModulation(RGB(34, 255, 54));
+	shot->SetXDir((vx - mx * 100 / t + RandomX(-26, 26)) * rocket_speed / 900, 100);
+	shot->SetYDir((vy - my * 100 / t + RandomX(-18, 18)) * rocket_speed / 900, 100);
 	CreateParticle("Flash", mx, my, 0, 0, 6, Particles_Flash());
 	Sound("Fire::Blast3");
-	next_shot = FrameCounter() + delay_factor * (72 + Random(19));
+	next_shot = FrameCounter() + delay_percent * (72 + Random(19)) / 100;
 }

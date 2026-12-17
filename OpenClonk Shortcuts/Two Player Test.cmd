@@ -1,0 +1,6 @@
+@echo off
+setlocal
+set "scenario=%~dp0..\SlimeWorldRidgeRun.ocs"
+set "devPlayers=2"
+call "%~dp0support\Launch-Development.cmd" %*
+exit /b %ERRORLEVEL%

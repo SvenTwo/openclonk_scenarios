@@ -1,2 +1,10 @@
 RaceIntro=Let's run to the end!
 RaceFinish=Phew, I did it!
+Difficulty=Difficulty
+DescDifficulty=Choose how many slime Wipfs and cannons guard the course and how often the cannons fire.
+Easy=Easy
+DescEasy=The original course with 10 Wipfs, four cannons and two gaps.
+Medium=Medium
+DescMedium=15 Wipfs and six faster-firing cannons on the original course.
+Hard=Hard
+DescHard=20 Wipfs, eight rapid-fire cannons and five gaps. Hold Up as you land on slime to clear the mountains.

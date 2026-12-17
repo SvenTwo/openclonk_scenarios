@@ -3,6 +3,9 @@ protected func Initialize()
 	var goal = CreateObject(Goal_Parkour);
 	var zoom = GetScenarioVal("MapZoom", "Landscape");
 	var mode = PARKOUR_CP_Check | PARKOUR_CP_Ordered | PARKOUR_CP_Respawn;
+	var difficulty = BoundBy(SCENPAR_Difficulty, 1, 3);
+	// Keep spawn sites away from drop edges and mountain faces.
+	var spawns = [[56, 102], [22, 56, 102], [22, 56, 70, 108]][difficulty - 1];
 	var supplies = [Loam, Firestone, WallKit];
 	for (var i = 0; i < GetLength(race_flags); ++i)
 	{
@@ -22,19 +25,19 @@ protected func Initialize()
 
 		var pickup = x + 14 * zoom;
 		ItemSpawn->Create(supplies[i % 3], pickup, RaceSurface(pickup) - 10);
-		for (var offset in [56, 102])
+		for (var offset in spawns)
 		{
 			var wx = x + (offset + RandomX(-2, 2)) * zoom;
 			CreateObject(SlimeMonster, wx, RaceSurface(wx) - 14);
 		}
 	}
-	// Two roof mounts in each armed third, with a little variation in spacing.
+	var per_section = difficulty + 1;
 	var third = LandscapeWidth() / 3;
 	var index = 0;
 	for (var section in [1, 2])
-		for (var slot in [1, 3])
+		for (var slot = 0; slot < per_section; ++slot)
 		{
-			var mount = section * third + slot * third / 4 + RandomX(-8, 8) * zoom;
+			var mount = section * third + (2 * slot + 1) * third / (2 * per_section) + RandomX(-8, 8) * zoom;
 			var roof = 6 * zoom;
 			for (var width in [44, 30])
 			{
@@ -43,8 +46,9 @@ protected func Initialize()
 				support->MakeInvincible();
 				roof += 8;
 			}
-			// Four evenly spaced speeds from one third to full speed, in ninths.
-			CreateObject(Cannon, mount, roof + 8)->MountOnRoof(section, 3 + 2 * index);
+			// Interpolate from 1/3 to full speed across all cannons.
+			var speed = 300 + 600 * index / (2 * per_section - 1);
+			CreateObject(Cannon, mount, roof + 8)->MountOnRoof(section, speed, difficulty);
 			++index;
 		}
 
