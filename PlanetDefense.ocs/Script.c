@@ -103,9 +103,6 @@ private func MakeGate(int x)
 {
 	var y = ground_y - 80;
 	DrawMaterialQuad("Brick", x - 16, y - 5, x + 16, y - 5, x + 16, y, x - 16, y);
-	var inside = 1;
-	if (x < LandscapeWidth() / 2) inside = -1;
-	CreateObject(MetalLadder, x + inside * 19, ground_y - 42)->SetLength(11);
 	var gate = CreateObject(StoneDoor, x, ground_y - 20);
 	gate->SetComDir(COMD_Down);
 	gate->SetAutoControl(1);
