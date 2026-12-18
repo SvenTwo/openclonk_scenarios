@@ -1,6 +1,7 @@
 @echo off
 rem Use the checkout executable and the unpacked assets used by the editor.
 for %%I in ("%~dp0..\..\..\openclonk") do set "repo=%%~fI"
+if defined devRepoOverride set "repo=%devRepoOverride%"
 if not exist "%repo%\openclonk.exe" (
     echo Development executable missing at "%repo%\openclonk.exe".
     echo Use "1 Rebuild OpenClonk Local" to build it.
