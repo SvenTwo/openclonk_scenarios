@@ -54,5 +54,24 @@ func DoFireworks()
 	// Keep the standard object damage and shockwave, without BlastFree or fire.
 	var x = GetX(), y = GetY(), cause = GetController(), layer = GetObjectLayer();
 	RemoveObject();
+	// BlastObjects filters both damage and knockback by object layer.
+	var guards = Boompack->FindObjects(Find_Property("race_ogre"), Find_Distance(30, x, y), Find_Layer(layer));
+	for (var guard in guards) guard->SetObjectLayer(guard);
 	Boompack->BlastObjects(x, y, 30, nil, cause, 30, layer);
+	for (var guard in guards) if (guard) guard->SetObjectLayer(layer);
+}
+
+func Hit()
+{
+	if (race_speed && GetEffect("Flight", this))
+	{
+		// Only a contacting rocket vertex counts, never a nearby splash.
+		for (var wall in FindObjects(Find_ID(RaceWall), Find_Distance(34), Sort_Distance()))
+			if (wall->TouchesRocket(this))
+			{
+				wall->RocketHit();
+				break;
+			}
+	}
+	return inherited(...);
 }

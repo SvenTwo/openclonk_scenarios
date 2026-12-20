@@ -7,6 +7,7 @@ protected func Initialize()
 	// Keep spawn sites away from drop edges and mountain faces.
 	var spawns = [[56, 102], [22, 56, 102], [22, 56, 70, 108]][difficulty - 1];
 	var supplies = [Loam, Firestone, WallKit];
+	if (difficulty == 3) supplies = [WindBag, WallKit];
 	for (var i = 0; i < GetLength(race_flags); ++i)
 	{
 		var x = race_flags[i] * zoom;
@@ -24,12 +25,17 @@ protected func Initialize()
 		else goal->AddCheckpoint(x, y, mode);
 
 		var pickup = x + 14 * zoom;
-		ItemSpawn->Create(supplies[i % 3], pickup, RaceSurface(pickup) - 10);
+		ItemSpawn->Create(supplies[i % GetLength(supplies)], pickup, RaceSurface(pickup) - 10);
 		for (var offset in spawns)
 		{
 			var wx = x + (offset + RandomX(-2, 2)) * zoom;
 			CreateObject(SlimeMonster, wx, RaceSurface(wx) - 14);
 		}
+	}
+	for (var landing in race_landings)
+	{
+		var gx = (landing + 5) * zoom;
+		CreateObjectAbove(Clonk, gx, RaceSurface(gx) - 1, NO_OWNER)->GuardRaceGap();
 	}
 	var per_section = difficulty + 1;
 	var third = LandscapeWidth() / 3;

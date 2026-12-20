@@ -1,6 +1,6 @@
 #include Library_Map
 
-static race_flags;
+static race_flags, race_landings;
 
 protected func InitializeMap(proplist map)
 {
@@ -9,6 +9,7 @@ protected func InitializeMap(proplist map)
 
 	// Each leg has a level landing at either end and two rolling hills.
 	race_flags = [];
+	race_landings = [];
 	var heights = [];
 	var hard = SCENPAR_Difficulty == 3;
 	for (var x = 0; x < map.Wdt; ++x) heights[x] = 62;
@@ -65,7 +66,11 @@ protected func InitializeMap(proplist map)
 			for (var x = edge - 18; x < edge; ++x)
 				Draw("Slime-slime", nil, [x, heights[x], 1, 4]);
 			if (leg == 4 || (hard && leg > 0 && offset == 36))
-				Draw("Sky", nil, [edge, 45, RandomX(8, 12), map.Hgt - 45]);
+			{
+				var width = RandomX(8, 12);
+				Draw("Sky", nil, [edge, 45, width, map.Hgt - 45]);
+				if (hard) PushBack(race_landings, edge + width);
+			}
 		}
 	return true;
 }

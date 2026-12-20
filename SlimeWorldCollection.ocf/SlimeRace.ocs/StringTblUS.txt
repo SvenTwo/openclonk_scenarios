@@ -7,4 +7,4 @@ DescEasy=The original course with 10 Wipfs, four cannons and two gaps.
 Medium=Medium
 DescMedium=15 Wipfs and six faster-firing cannons on the original course.
 Hard=Hard
-DescHard=20 Wipfs, eight rapid-fire cannons and five gaps. Hold Up as you land on slime to clear the mountains.
+DescHard=20 Wipfs, eight rapid-fire cannons and five gaps guarded by club ogres. Pick up Windbags and Wall Kits. Hold Up as you land on slime to clear the mountains.

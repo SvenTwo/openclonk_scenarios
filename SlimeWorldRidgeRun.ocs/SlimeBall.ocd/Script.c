@@ -16,6 +16,7 @@ public func Launch(int xdir, int ydir, object source)
 public func HitObject(object target)
 {
 	if (!target || !target->GetAlive() || FrameCounter() < next_rebound) return;
+	if (target->IsRidgeSpawnProtected()) return;
 	next_rebound = FrameCounter() + 6;
 	var xdir = GetXDir(100), ydir = GetYDir(100);
 	target->Fling(xdir * 3 / 5, Min(ydir * 3 / 5, -240), 100);

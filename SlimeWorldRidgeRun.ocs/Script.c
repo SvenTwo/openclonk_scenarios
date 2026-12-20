@@ -37,10 +37,16 @@ protected func OnPlayerRespawn(int plr, object checkpoint)
 {
 	var clonk = GetCrew(plr);
 	if (!clonk) return;
+	clonk.ridge_spawn_protected_until = FrameCounter() + 3 * 36;
 	var bow = clonk->CreateContents(Bow);
 	if (bow) bow->CreateContents(Arrow);
 	clonk->CreateContents(Sword);
 	clonk->CreateContents(Shovel);
+}
+
+global func IsRidgeSpawnProtected()
+{
+	return FrameCounter() < (this.ridge_spawn_protected_until ?? 0);
 }
 
 protected func InitializePlayer(int plr)

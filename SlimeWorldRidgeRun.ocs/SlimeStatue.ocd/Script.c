@@ -11,7 +11,8 @@ private func LookForRacer()
 	if (FrameCounter() < next_shot) return;
 	var racer = FindObject(Find_Distance(144), Find_OCF(OCF_Alive), Find_OCF(OCF_CrewMember),
 	                       Find_NoContainer(), Find_Layer(GetObjectLayer()),
-	                       Find_PathFree(this), Sort_Distance());
+	                       Find_PathFree(this), Find_Not(Find_Func("IsRidgeSpawnProtected")),
+	                       Sort_Distance());
 	if (!racer) return;
 
 	var frames = Max(0, Distance(GetX(), GetY() - 8, racer->GetX(), racer->GetY() - 8) - 18) / 7;

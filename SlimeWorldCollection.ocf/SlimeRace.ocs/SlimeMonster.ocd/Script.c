@@ -23,7 +23,7 @@ public func FxIntActivityTimer(object target, proplist effect, int time)
 {
 	if (!GetAlive() || Contained() || !(IsWalking() || IsStanding())) return FX_OK;
 	var dir = GetDir() * 2 - 1;
-	var runner = FindObject(Find_OCF(OCF_CrewMember), Find_NoContainer(), Find_Distance(105), Sort_Distance());
+	var runner = FindObject(Find_OCF(OCF_CrewMember), Find_Not(Find_Property("race_ogre")), Find_NoContainer(), Find_Distance(105), Sort_Distance());
 	if (runner && Abs(runner->GetX() - GetX()) > 8)
 		dir = Sign(runner->GetX() - GetX());
 	// A walking Wipf can cover 20 pixels between activity checks.
@@ -58,7 +58,7 @@ private func BounceContacts()
 	for (var obj in FindObjects(Find_AtRect(-15, -8, 31, 17), Find_NoContainer(), Find_Exclude(this),
 	                           Find_Category(C4D_Living | C4D_Object | C4D_Vehicle)))
 	{
-		if (obj->Stuck() || obj.race_rebound_until > FrameCounter()) continue;
+		if (obj.race_ogre || obj->Stuck() || obj.race_rebound_until > FrameCounter()) continue;
 		var dx = obj->GetX() - GetX(), dy = obj->GetY() - GetY();
 		var crew = obj->GetOCF() & OCF_CrewMember;
 		if (!TouchesBody(obj, dx, dy)) continue;
