@@ -8,7 +8,7 @@ NoInitialize=true
 Definition1=Objects.ocd
 
 [Game]
-FoWEnabled=false
+FoWEnabled=true
 
 [Player1]
 Crew=Clonk=1
