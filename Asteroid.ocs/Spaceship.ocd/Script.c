@@ -1,5 +1,6 @@
-// Let the players share the settlement supplies through the cabin menu.
-#appendto WoodenCabin
+#include Library_Structure
+
+local Name = "Mining ship";
 
 public func IsContainer() { return true; }
 

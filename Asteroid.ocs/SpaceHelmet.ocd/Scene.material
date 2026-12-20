@@ -1,0 +1,54 @@
+material AstroPearl
+{
+	technique
+	{
+		pass
+		{
+			ambient 1 1 1 1
+			diffuse 1 1 1 1
+			emissive 0.30 0.32 0.35 1
+			specular 1 1 1 1 30
+		}
+	}
+}
+material AstroSeal
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.08 0.12 0.18 1
+			diffuse 0.08 0.12 0.18 1
+			emissive 0.01 0.02 0.03 1
+			specular 1 1 1 1 30
+		}
+	}
+}
+material AstroLamp
+{
+	technique
+	{
+		pass
+		{
+			ambient 1 0.46 0.05 1
+			diffuse 1 0.46 0.05 1
+			emissive 1 0.4 0.02 1
+			specular 1 1 1 1 30
+		}
+	}
+}
+material AstroVisor
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.24 0.68 0.93 0.32
+			diffuse 0.24 0.68 0.93 0.32
+			emissive 0.04 0.18 0.22 1
+			specular 1 1 1 1 30
+			scene_blend alpha_blend
+			depth_write off
+		}
+	}
+}

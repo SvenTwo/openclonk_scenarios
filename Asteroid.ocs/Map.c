@@ -36,5 +36,19 @@ protected func InitializeMap(proplist map)
 			Draw(["Rock", "Ore", "Ashes", "Coal"][Random(4)],
 			     {Algo = MAPALGO_Ellipse, X = x, Y = y, Wdt = RandomX(2, 6), Hgt = 2});
 	}
+	// Clip the veins to the existing granite so neither the crust nor the
+	// Everrock floor is replaced. A rich seam lies below the landing site.
+	var granite = Duplicate("Granite");
+	Draw("Ruby", {Algo = MAPALGO_And, Op = [granite,
+	     {Algo = MAPALGO_Ellipse, X = 28, Y = base + 54, Wdt = 6, Hgt = 5}]});
+	for (var i = 0; i < 54; ++i)
+	{
+		var x = RandomX(6, map.Wdt - 6);
+		if (Abs(x - 28) < 10) continue;
+		var y = base + RandomX(49, 61);
+		if (i % 6 == 0) y = heights[x] + RandomX(7, 12);
+		var vein = {Algo = MAPALGO_Ellipse, X = x, Y = y, Wdt = RandomX(2, 5), Hgt = RandomX(2, 4)};
+		Draw(["Ruby", "Amethyst"][Random(2)], {Algo = MAPALGO_And, Op = [granite, vein]});
+	}
 	return true;
 }

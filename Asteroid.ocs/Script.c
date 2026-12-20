@@ -12,22 +12,29 @@ func Initialize()
 	// Fixed display pixels, independent of the projected world's camera.
 	CreateObject(Jupiter, 238, 125);
 	CreateObject(DistantSun, 740, 104);
-	var hut = CreateObjectAbove(WoodenCabin, 1960, Ground(1960));
-	hut->CreateContents(Hammer, 2);
-	hut->CreateContents(Axe, 2);
-	hut->CreateContents(GrappleBow, 2);
-	hut->CreateContents(Boompack, 6);
-	hut->CreateContents(Wood, 16);
-	hut->CreateContents(Metal, 8);
-	hut->CreateContents(Rock, 8);
-	hut->CreateContents(Loam, 4);
-	hut->CreateContents(Arrow, 2);
-	hut->CreateContents(LeadBullet, 2);
+	var ship = CreateObjectAbove(MiningShip, 1960, Ground(1960));
+	ship->CreateContents(Dynamite, 24);
+	ship->CreateContents(DynamiteBox, 3);
+	ship->CreateContents(Pickaxe, 2);
+	ship->CreateContents(Hammer, 2);
+	ship->CreateContents(Axe, 2);
+	ship->CreateContents(GrappleBow, 2);
+	ship->CreateContents(Boompack, 6);
+	ship->CreateContents(Wood, 16);
+	ship->CreateContents(Metal, 8);
+	ship->CreateContents(Rock, 8);
+	ship->CreateContents(Loam, 4);
+	ship->CreateContents(Arrow, 2);
+	ship->CreateContents(LeadBullet, 2);
 
 	CreateObjectAbove(Catapult, 52, Ground(52));
 	for (var x in [LandscapeWidth() - 27, LandscapeWidth() - 21, 26, 32, 74, 80])
 		CreateObjectAbove(Rock, x, Ground(x));
-	for (var x in [LandscapeWidth() - 133, LandscapeWidth() - 116, 121, 149])
+	for (var x in [LandscapeWidth() - 105, LandscapeWidth() - 32, 92])
+		CreateObjectAbove(DynamiteBox, x, Ground(x));
+	for (var x in [LandscapeWidth() - 149, LandscapeWidth() - 39, 103, 108])
+		CreateObjectAbove(Dynamite, x, Ground(x));
+	for (var x in [LandscapeWidth() - 164, 80, 121, 149])
 		CreateObjectAbove(Boompack, x, Ground(x) - 6);
 	CreateObjectAbove(Wipf, 136, Ground(136));
 }
@@ -41,11 +48,15 @@ func InitializePlayer(int plr)
 	if (plr != GetPlayerByIndex(0)) x = LandscapeWidth() - 40;
 	crew->SetPosition(x, Ground(x) - 13);
 	crew->MakeInvincible();
+	crew->SetSkin(2); // The alchemist's coat forms the pressure suit.
+	crew->SetColor(0xffffff);
+	crew->AttachMesh(SpaceHelmet, "skeleton_head", "main",
+	                 Trans_Mul(Trans_Translate(900, 0, 0), Trans_Rotate(90, 1, 0, 0), Trans_Rotate(90, 0, 1, 0), Trans_Scale(800)));
+	crew->CreateContents(Pickaxe);
 	crew->CreateContents(Blunderbuss)->CreateContents(LeadBullet);
 	crew->CreateContents(Bow)->CreateContents(Arrow);
 	crew->CreateContents(Shovel);
-	crew->CreateContents(Pickaxe);
-	crew->CreateContents(Rock);
+	crew->CreateContents(DynamiteBox);
 
 	var cannon_x = NormalizeX(x - 18);
 	var cannon = CreateObjectAbove(Cannon, cannon_x, Ground(cannon_x) - 8, plr);

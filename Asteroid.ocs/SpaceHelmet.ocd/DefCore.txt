@@ -1,0 +1,8 @@
+[DefCore]
+id=SpaceHelmet
+Version=9
+Category=C4D_Object
+Width=12
+Height=12
+Offset=-6,-6
+HideInCreator=true

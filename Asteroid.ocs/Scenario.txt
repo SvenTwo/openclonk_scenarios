@@ -1,5 +1,5 @@
 [Head]
-Title=Asteroid
+Title=Mission 7: Asteroid mining
 Version=9
 MaxPlayer=2
 NoInitialize=true
