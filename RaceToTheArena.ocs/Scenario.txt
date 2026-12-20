@@ -1,0 +1,21 @@
+[Head]
+Icon=21
+Title=Race to the Arena
+Version=9
+MinPlayer=2
+MaxPlayer=8
+NoInitialize=true
+
+[Definitions]
+Definition1=Objects.ocd
+
+[Game]
+Mode=Melee
+FoWEnabled=false
+
+[Landscape]
+Sky=Clouds2
+MapWidth=312,0,312,312
+MapHeight=128,0,128,128
+MapZoom=4,0,4,4
+BottomOpen=1

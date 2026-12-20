@@ -1,0 +1,16 @@
+[Teams]
+LastTeamID=2
+TeamColors=true
+TeamDistribution=Random
+
+  [Team]
+  id=1
+  Name=Blue
+  Color=4178687
+  MaxPlayer=4
+
+  [Team]
+  id=2
+  Name=Red
+  Color=15024973
+  MaxPlayer=4
