@@ -1,6 +1,6 @@
 # Windmill Guild
 
-Variant 2 uses the stock Windmill's limewash, exposed timber, red roof and canvas as a reference. The study features ivory limewash between exposed oak beams, red terracotta roofs, striped sails, aged-bronze machinery, and a sail emblem on the flag. The original Windmill serves as a reference inside the collage.
+Variant 2 uses the stock Windmill's limewash, exposed timber, red roof and canvas as a reference. The study features ivory limewash between exposed oak beams, red terracotta roofs, striped sails, aged-bronze machinery, and a cream sail cross over the native player-colored flag. This iteration restores stock machinery on the Chemical Lab, Steam Engine, Elevator and Pump, with local changes to wood or stone on each building. The original Windmill serves as a reference inside the collage.
 
 [Surface swatches](surface-swatches.png) were generated with the built-in ImageGen tool, using the project's `OriginalTextures/Windmill.ocd/Windmill.jpg` as the material reference. The machinery uses a separate [aged-bronze swatch](aged-bronze.png) generated from the same Windmill reference. The recipes in `../../windmill_guild.py` paint selected UV islands and preserve the original mesh and sprite layouts.
 

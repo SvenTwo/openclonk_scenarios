@@ -219,9 +219,17 @@ material V2_FlagBanner
                 texture V2_Flagpole_SettlementFlagBanner.png
                 tex_address_mode wrap
                 filtering trilinear
-
+                colour_op_ex modulate src_texture src_player_colour
                 // take alpha from texture only, ignore player alpha
                 alpha_op_ex source1 src_texture src_player_colour
+            }
+            texture_unit
+            {
+                texture V2_Flagpole_GuildCross.png
+                tex_address_mode wrap
+                filtering trilinear
+                colour_op_ex blend_texture_alpha src_texture src_current
+                alpha_op_ex source1 src_current src_texture
             }
         }
     }

@@ -172,9 +172,16 @@ def main():
         guild = run_path(str(PROJECT / "windmill_guild.py"))
         study = PROJECT / "Studies/WindmillGuild"
         sheet = read_pixels(study / "surface-swatches.png")
-        swatches = guild["material_samples"](sheet, read_pixels(study / "aged-bronze.png"))
+        swatches = guild["material_samples"](
+            sheet,
+            read_pixels(study / "aged-bronze.png"),
+            read_pixels(ARCHIVE / "Windmill.ocd/Windmill.jpg"),
+        )
         prefix = "V2_"
         material_file = "WindmillGuild.material"
+        cloth = read_pixels(ARCHIVE / "Flagpole.ocd/SettlementFlagBanner.png")
+        guild["flag_overlay"](cloth)
+        write_pixels(OUTPUT / "V2_Flagpole_GuildCross.png", cloth)
 
         def repaint(source, destination):
             pixels = read_pixels(source)
@@ -225,12 +232,21 @@ def write_variant(prefix, material_file, repaint):
             header = f"material {prefix}{name}"
             if parent:
                 header += f" : {prefix}{parent}"
+            body = TEXTURE.sub(lambda match: replace_texture(match, material.parent), body)
             if prefix == "V2_" and name == "FlagBanner":
-                # Show the Guild's own dyed sail emblem on the comparison flag.
-                body = re.sub(r"(?m)^\s*colour_op_ex modulate src_texture src_player_colour\n", "\n", body)
-            output_materials.append(header + "\n" + TEXTURE.sub(
-                lambda match: replace_texture(match, material.parent), body
-            ))
+                # Let the native owner tint color the cloth under the uncolored emblem.
+                closing = body.index("}") + 1
+                overlay = """
+            texture_unit
+            {
+                texture V2_Flagpole_GuildCross.png
+                tex_address_mode wrap
+                filtering trilinear
+                colour_op_ex blend_texture_alpha src_texture src_current
+                alpha_op_ex source1 src_current src_texture
+            }"""
+                body = body[:closing] + overlay + body[closing:]
+            output_materials.append(header + "\n" + body)
 
     for original, name in SPRITES.items():
         repaint(ARCHIVE / original, OUTPUT / f"Graphics{prefix}{name}.png")

@@ -12,7 +12,8 @@ func InitializeObjects()
 		[[WindGenerator, 67], [SteamEngine, 86], [Elevator, 71], [Pump, 45], [Compensator, 42], [Flagpole, 33]],
 		[[WoodenBridge, 81], [Hatch, 36], [StoneDoor, 17], [Basement, 50], [MetalLadder, 13], [Idol, 28], [ConstructionSite, 24]]
 	];
-	for (var row = 0; row < GetLength(rows); ++row)
+	var row_count = 3 + SCENPAR_ShowExtraBuildings;
+	for (var row = 0; row < row_count; ++row)
 	{
 		var y = 128 + 132 * row;
 		var label = CreateObject(CatalogLabels, LandscapeWidth() / 2, y + 9, NO_OWNER);

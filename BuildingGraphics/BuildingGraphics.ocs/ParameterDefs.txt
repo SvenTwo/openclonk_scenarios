@@ -35,3 +35,18 @@ Default=1
 		[Option]
 		Name=Windmill Guild
 		Value=2
+
+[ParameterDef]
+ID=ShowExtraBuildings
+Name=Extra buildings
+Description=Show the fourth row with the bridge, hatch, stone door, basement, ladder, idol and construction site.
+Default=0
+
+	[Options]
+		[Option]
+		Name=Hide fourth row
+		Value=0
+
+		[Option]
+		Name=Show fourth row
+		Value=1

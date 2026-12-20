@@ -12,6 +12,6 @@ Keep the unpacked scenario and its original comparison usable. Use the engine re
 
 ## Verify and capture
 
-From the project directory above this scenario, run `python capture.py --left 0 --right 2`, replacing `2` with the new value. Run `python capture.py` to refresh `screenshots/original-vs-windmill.png`. Use `--engine` or `--repo` when the default build is elsewhere. The capture uses `--scenpar=LeftTextures=<number>` and `--scenpar=RightTextures=<number>` and saves one full-landscape screenshot.
+From the project directory above this scenario, run `python capture.py --left 0 --right 2`, replacing `2` with the new value. Run `python capture.py` to refresh `screenshots/original-vs-windmill.png`. Use `--engine` or `--repo` when the default build is elsewhere. The capture uses `--scenpar=LeftTextures=<number>` and `--scenpar=RightTextures=<number>` and saves one full-landscape screenshot. The fourth shelf is hidden by default. Run `python capture.py --left 0 --right 2 --show-extra-buildings` to test the fourth shelf via `ShowExtraBuildings=1`.
 
 Inspect the saved PNG. Check the labels and the spacing within each pair, compare the targeted surfaces with stock, and check for missing meshes, lost transparency and texture seams. If a sample is moved or renamed, update the corresponding row label graphic in `CatalogLabels.ocd`.
