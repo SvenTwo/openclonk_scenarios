@@ -27,6 +27,10 @@ function Invoke-Checked([string]$Command, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Command exited with code $LASTEXITCODE." }
 }
 
+function Get-NativeBuildFile([string]$Name) {
+    if ($Name -eq 'SDL3.dll') { return (Join-Path $bin $Name) }
+    return (Join-Path $native $Name)
+}
 function Get-StagedBuild {
     if (Test-Path -LiteralPath $latest -PathType Leaf) {
         $name = (Get-Content -LiteralPath $latest -Raw).Trim()
@@ -68,16 +72,26 @@ if ($Check) {
 
 if ($Action -eq 'RebuildLocal') {
     Invoke-Checked $cmake @('--build',$native,'--parallel','8','--target','openclonk','groups')
+    $developmentExe = Join-Path $engine 'openclonk.exe'
+    $compiledExe = Get-NativeBuildFile 'openclonk.exe'
+    if (!(Test-Path -LiteralPath $developmentExe -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $compiledExe).Hash -ne (Get-FileHash -LiteralPath $developmentExe).Hash) {
+        if (Get-Process openclonk -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $developmentExe }) {
+            throw 'Close the development OpenClonk game before updating it.'
+        }
+        Copy-Item -LiteralPath $compiledExe -Destination $developmentExe -Force
+        Write-Output "Updated the development executable at $developmentExe."
+    }
     $exe = Join-Path $installed 'openclonk.exe'
     if (Get-Process openclonk -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) {
         throw 'Close the installed OpenClonk game before updating it.'
     }
-    $files = @('openclonk.exe','Arena.ocf','Decoration.ocd','Defense.ocf','Graphics.ocg',
+    $files = @('openclonk.exe','SDL3.dll','Arena.ocf','Decoration.ocd','Defense.ocf','Graphics.ocg',
         'Material.ocg','Missions.ocf','Objects.ocd','Parkour.ocf','Sound.ocg','System.ocg',
         'Tutorials.ocf','Worlds.ocf')
     $backup = Join-Path (Split-Path -Parent $installed) ('OpenClonk-SvenTwo-backup-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
     $changed = foreach ($name in $files) {
-        $source = Join-Path $native $name
+        $source = Get-NativeBuildFile $name
         if (!(Test-Path -LiteralPath $source -PathType Leaf)) { throw "Build output missing: $source." }
         $target = Join-Path $installed $name
         if (!(Test-Path -LiteralPath $target -PathType Leaf) -or
@@ -92,7 +106,7 @@ if ($Action -eq 'RebuildLocal') {
             if (Test-Path -LiteralPath $target) { Copy-Item -LiteralPath $target -Destination $backup }
         }
         foreach ($name in $changed) {
-            Copy-Item -LiteralPath (Join-Path $native $name) -Destination (Join-Path $installed $name) -Force
+            Copy-Item -LiteralPath (Get-NativeBuildFile $name) -Destination (Join-Path $installed $name) -Force
         }
         Write-Output "Updated $installed. Previous files saved in $backup."
     } else {

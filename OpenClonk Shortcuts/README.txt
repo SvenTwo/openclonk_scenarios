@@ -17,3 +17,6 @@ The original shortcuts start Easy. In Hard, hold Up when landing on a slime
 pad to bounce over the steep hills.
 Sky Climb and Ridge Run need a web release containing their maps before
 their online links can launch them.
+
+Update OpenClonk from Git fetches master from openclonk/openclonk and
+fast-forwards the local master. A checked-out feature branch stays in place.
