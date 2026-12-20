@@ -27,7 +27,7 @@ PlanetInnerFade=96
 PlanetStars=Stars.png
 PlanetStarsRotate=1
 PlanetStarsTransform=800,110,0,-110,800,0
-SkyGradient=0:52483D00,84:52483D00,91:79675818,96:96857645,100:66584555
+SkyGradient=0:52483D00,84:52483D00,91:79675858,96:96857680,100:665845FF
 
 [Weather]
 Wind=18,0,-100,100
