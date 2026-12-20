@@ -17,6 +17,7 @@ Crew=Clonk=1
 Crew=Clonk=1
 
 [Landscape]
+Gravity=50,0,10,200
 MapWidth=512,0,64,10000
 MapHeight=572,0,40,10000
 MapZoom=4
