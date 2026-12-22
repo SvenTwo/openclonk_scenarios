@@ -1,2 +1,3 @@
-TestFlight=Launch test flight
+TestFlight=Board and fly shuttle
 LeaveShip=Exit shuttle
+Controls=%s / %s to fly, hold %s to boost|%s to land, then press again to exit

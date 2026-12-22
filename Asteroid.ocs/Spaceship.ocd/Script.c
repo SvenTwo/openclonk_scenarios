@@ -96,9 +96,27 @@ public func Ejection(object obj)
 	return _inherited(obj, ...);
 }
 
+private func PilotControl(object clonk, int ctrl, bool held)
+{
+	if (clonk != pilot) return false;
+	var fx = GetEffect("ShuttleFlight", this);
+	if (!fx || !fx.manual) return false;
+	if (ctrl == CON_Left) fx.left = held;
+	if (ctrl == CON_Right) fx.right = held;
+	if (ctrl == CON_Up) fx.boost = held;
+	if (ctrl == CON_Down && held) fx.returning = true;
+	return true;
+}
+
+public func ContainedLeft(object clonk) { return PilotControl(clonk, CON_Left, true); }
+public func ContainedRight(object clonk) { return PilotControl(clonk, CON_Right, true); }
+public func ContainedUp(object clonk) { return PilotControl(clonk, CON_Up, true); }
+public func ContainedStop(object clonk, int ctrl) { return PilotControl(clonk, ctrl, false); }
+
 public func ContainedDown(object clonk)
 {
-	if (clonk != pilot || GetEffect("ShuttleFlight", this)) return false;
+	if (clonk != pilot) return false;
+	if (GetEffect("ShuttleFlight", this)) return PilotControl(clonk, CON_Down, true);
 	SetHatchOpen(true);
 	ScheduleCall(this, "SetHatchOpen", 60, 1, false);
 	return clonk->Exit(10, 24);
@@ -142,7 +160,7 @@ private func FxBoardShuttleTimer(object target, proplist fx, int time)
 	if (step < 26) return FX_OK;
 	crew->StopAnimation(fx.walk);
 	fx.walk = nil;
-	if (Board(crew)) StartTestFlight(crew);
+	if (Board(crew)) Launch(crew, true);
 	return FX_Execute_Kill;
 }
 
@@ -154,7 +172,9 @@ private func FxBoardShuttleStop(object target, proplist fx, int reason, bool tem
 }
 
 // Fly three laps, returning the supply ship to its original pad.
-public func StartTestFlight(object observer)
+public func StartTestFlight(object observer) { return Launch(observer, false); }
+
+private func Launch(object observer, bool manual)
 {
 	if (GetEffect("ShuttleFlight", this)) return false;
 	SetHatchOpen(false);
@@ -162,6 +182,16 @@ public func StartTestFlight(object observer)
 	fx.pad_x = GetX();
 	fx.pad_y = GetY();
 	fx.observer = observer;
+	fx.manual = manual;
+	fx.speed = 0;
+	if (manual)
+	{
+		var plr = observer->GetOwner();
+		PlayerMessage(plr, "$Controls$", GetPlayerControlAssignment(plr, CON_Left, true, true),
+		              GetPlayerControlAssignment(plr, CON_Right, true, true),
+		              GetPlayerControlAssignment(plr, CON_Up, true, true),
+		              GetPlayerControlAssignment(plr, CON_Down, true, true));
+	}
 	if (observer) SetPlrView(observer->GetOwner(), this);
 	return true;
 }
@@ -197,8 +227,9 @@ private func LandingJets(int power, int height)
 	}
 }
 
-public func FireBoosters(int power, int speed)
+public func FireBoosters(int power, int speed, int facing)
 {
+	if (!facing) facing = 1;
 	power = BoundBy(power, 0, 100);
 	if (!power) return;
 	var wake = {
@@ -209,14 +240,48 @@ public func FireBoosters(int power, int speed)
 	};
 	for (var y in [-3, 14])
 	{
-		Exhaust(-56, y, -58, 0, power);
+		Exhaust(-56 * facing, y, -58 * facing, 0, power);
 		// Fill the gaps between ticks, even at maximum orbital speed.
 		for (var x = 0; x < speed; x += 4)
 		{
-			CreateParticle("Magic", -56 - x, y, -12, PV_Random(-2, 2), 26, wake);
-			CreateParticle("Magic", -56 - x, y, -12, 0, 17, { Prototype = wake, Size = 12, BlitMode = GFX_BLIT_Additive });
+			CreateParticle("Magic", (-56 - x) * facing, y, -12 * facing, PV_Random(-2, 2), 26, wake);
+			CreateParticle("Magic", (-56 - x) * facing, y, -12 * facing, 0, 17, { Prototype = wake, Size = 12, BlitMode = GFX_BLIT_Additive });
 		}
 	}
+}
+
+// Hold a safe altitude while the pilot steers. The landing approach uses
+// the shortest route to the pad, including across the wrap seam.
+private func PilotOrbit(proplist fx)
+{
+	// The structure still receives gravity between script ticks.
+	SetPosition(GetX(), fx.pad_y - 156);
+	SetSpeed(0, 0);
+	var direction = 0;
+	if (fx.left) --direction;
+	if (fx.right) ++direction;
+	var desired = direction * 9;
+	if (fx.boost) desired = direction * 36;
+	var home = WorldDeltaX(GetX(), fx.pad_x);
+	if (fx.returning)
+	{
+		// Brake at one pixel per tick per tick before reaching the pad.
+		var limit = Min(36, Sqrt(2 * Abs(home)));
+		desired = BoundBy(home, -limit, limit);
+		if (!home && !fx.speed)
+		{
+			fx.landing = true;
+			SetObjDrawTransform(1000, 0, 0, 0, 1000, 0);
+			return;
+		}
+	}
+	fx.speed += BoundBy(desired - fx.speed, -1, 1);
+	if (!fx.speed) return;
+	if (Abs(fx.speed) == 1 && desired) Sound("Objects::Boompack::Launch");
+	var facing = fx.speed / Abs(fx.speed);
+	SetObjDrawTransform(facing * 1000, 0, 0, 0, 1000, 0);
+	SetPosition(NormalizeX(GetX() + fx.speed), fx.pad_y - 156);
+	FireBoosters(Min(100, 28 + Abs(fx.speed) * 2), Abs(fx.speed), facing);
 }
 
 private func FxShuttleFlightTimer(object target, proplist fx, int time)
@@ -224,7 +289,17 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 	// Allow the airlock to seal before ignition. Lift clear before stowing.
 	var t = time - 36;
 	if (t < 0) return FX_OK;
-	if (t == 0 || t == 134) Sound("Objects::Boompack::Launch");
+	if (fx.manual && t >= 146 && !fx.landing)
+	{
+		if (!pilot) fx.returning = true;
+		PilotOrbit(fx);
+		if (fx.landing) fx.approach_start = time;
+		if (pilot && GetPlrView(pilot->GetOwner()) == this)
+			SetPlrView(pilot->GetOwner(), this, true);
+		return FX_OK;
+	}
+	if (fx.landing) t = 415 + time - fx.approach_start;
+	if (t == 0 || (t == 134 && !fx.manual)) Sound("Objects::Boompack::Launch");
 	if (t == 56) SetGearStowed(true);
 	if (t == 426) SetGearStowed(false);
 
@@ -240,7 +315,7 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 	if (fx.observer && GetPlrView(fx.observer->GetOwner()) == this)
 		SetPlrView(fx.observer->GetOwner(), this, true);
 	LandingJets(BoundBy(Min(t, 534 - t) * 6, 0, Max(0, 100 - height / 13)), height / 10);
-	FireBoosters(BoundBy(Min((t - 132) * 5, (415 - t) * 4), 0, 100), WorldDeltaX(prev_x, GetX()));
+	if (!fx.manual) FireBoosters(BoundBy(Min((t - 132) * 5, (415 - t) * 4), 0, 100), WorldDeltaX(prev_x, GetX()));
 	if (t >= 534) return FX_Execute_Kill;
 	return FX_OK;
 }
