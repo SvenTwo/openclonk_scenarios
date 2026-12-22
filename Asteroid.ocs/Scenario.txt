@@ -19,7 +19,7 @@ Crew=Clonk=1
 [Landscape]
 Gravity=50,0,10,200
 MapWidth=512,0,64,10000
-MapHeight=572,0,40,10000
+MapHeight=828,0,40,10000
 MapZoom=4
 Planet=1
 PlanetOffset=162
@@ -28,7 +28,7 @@ PlanetInnerFade=96
 PlanetStars=Stars.png
 PlanetStarsRotate=1
 PlanetStarsTransform=800,110,0,-110,800,0
-SkyGradient=0:52483D00,84:52483D00,91:79675858,96:96857680,100:665845FF
+SkyGradient=0:52483D00,89:52483D00,94:79675858,97:96857680,100:665845FF
 
 [Weather]
 Wind=18,0,-100,100

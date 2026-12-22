@@ -184,6 +184,7 @@ private func Launch(object observer, bool manual)
 	fx.observer = observer;
 	fx.manual = manual;
 	fx.speed = 0;
+	fx.climb = 0;
 	if (manual)
 	{
 		var plr = observer->GetOwner();
@@ -250,16 +251,26 @@ public func FireBoosters(int power, int speed, int facing)
 	}
 }
 
-// Hold a safe altitude while the pilot steers. The landing approach uses
+// Keep the pilot above the ridges. The landing approach uses
 // the shortest route to the pad, including across the wrap seam.
 private func PilotOrbit(proplist fx)
 {
 	// The structure still receives gravity between script ticks.
-	SetPosition(GetX(), fx.pad_y - 156);
 	SetSpeed(0, 0);
 	var direction = 0;
 	if (fx.left) --direction;
 	if (fx.right) ++direction;
+	// Up alone climbs. With a horizontal direction it still boosts.
+	// Keep the ship clear of the sky boundary and return to cruise
+	// altitude before the scripted landing approach starts.
+	var cruise_y = fx.pad_y - 156;
+	if (fx.returning)
+		fx.climb = Max(0, fx.climb - 12);
+	else if (fx.boost && !direction && fx.climb < cruise_y - 128)
+	{
+		fx.climb = Min(cruise_y - 128, fx.climb + 8);
+		LandingJets(80, 156 + fx.climb);
+	}
 	var desired = direction * 9;
 	if (fx.boost) desired = direction * 36;
 	var home = WorldDeltaX(GetX(), fx.pad_x);
@@ -268,19 +279,20 @@ private func PilotOrbit(proplist fx)
 		// Brake at one pixel per tick per tick before reaching the pad.
 		var limit = Min(36, Sqrt(2 * Abs(home)));
 		desired = BoundBy(home, -limit, limit);
-		if (!home && !fx.speed)
+		if (!home && !fx.speed && !fx.climb)
 		{
+			SetPosition(fx.pad_x, cruise_y);
 			fx.landing = true;
 			SetObjDrawTransform(1000, 0, 0, 0, 1000, 0);
 			return;
 		}
 	}
 	fx.speed += BoundBy(desired - fx.speed, -1, 1);
+	SetPosition(NormalizeX(GetX() + fx.speed), cruise_y - fx.climb);
 	if (!fx.speed) return;
 	if (Abs(fx.speed) == 1 && desired) Sound("Objects::Boompack::Launch");
 	var facing = fx.speed / Abs(fx.speed);
 	SetObjDrawTransform(facing * 1000, 0, 0, 0, 1000, 0);
-	SetPosition(NormalizeX(GetX() + fx.speed), fx.pad_y - 156);
 	FireBoosters(Min(100, 28 + Abs(fx.speed) * 2), Abs(fx.speed), facing);
 }
 

@@ -1,3 +1,3 @@
 TestFlight=Einsteigen und fliegen
 LeaveShip=Raumschiff verlassen
-Controls=%s / %s fliegen, %s halten fuer Turbo|%s landen, erneut druecken zum Aussteigen
+Controls=%s / %s fliegen|%s allein steigen, mit Richtung Turbo|%s landen, dann aussteigen
