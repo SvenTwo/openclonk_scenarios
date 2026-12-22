@@ -1,0 +1,14 @@
+[DefCore]
+id=Veilfin
+Version=9
+Category=C4D_Object
+Width=30
+Height=17
+Offset=-15,-8
+Mass=6
+Vertices=4
+VertexX=-8,8,0,0
+VertexY=0,0,-4,4
+VertexCNAT=1,2,4,8
+VertexFriction=60,60,60,60
+Float=1

@@ -1,0 +1,15 @@
+# Mission 8 — Pelagos
+
+[Shuttle approach](Screenshots/approach.png) · [Ice camp](Screenshots/base.png) · [Veilfin discharge](Screenshots/dive.png)
+
+The three in-game shots use a staged camera, hidden player HUD and disabled fog of war. The game starts in flight with the building supplies in the shuttle.
+
+## Rebuild the veilfin
+
+Place the OpenClonk checkout beside this repository. With Python 3 and NumPy installed, run `python SourceAssets/Pelagos/build_veilfin.py` from the repository root. The converter reads the original textured GLB, builds the four-joint swim loop and writes the mesh, skeleton and texture into `Pelagos.ocs/Veilfin.ocd`. The material and creature behavior live in the definition.
+
+The Meshy reference task was `01a29bfc-f529-7790-80db-fcaf6eaf9bad`. The textured mesh task was `01a29bfd-e044-7293-be7c-663b95f5c01b`. The source files here suffice to rebuild without spending credits.
+
+## Play
+
+Steer with Left and Right, hover with Up and press Down over either ice cap. The first pilot controls the shuttle. Open the goal for instructions at any time. The walls in this mission form wide ice panels so the captured veilfin can open an escape route with an electrical discharge.
