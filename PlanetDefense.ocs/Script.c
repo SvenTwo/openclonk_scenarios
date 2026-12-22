@@ -1,8 +1,9 @@
 /* Planet Defense. The courtyard spans the wrap seam at longitude zero. */
 
-// Set to false to play the scheduled waves instead of launching test meteors.
+// Test mode exposes the controls and starts with regular waves paused.
 static const PlanetDefenseTest = true;
-static raiders, test_drop, test_menus;
+static raiders, test_drop, test_menus, test_pages;
+static waves_paused, protect_players, protect_castle;
 static const RocketGold = 10;
 
 static statue, west_gate, east_gate, goal, ground_y;
@@ -22,6 +23,8 @@ func Initialize()
 		{Name = "$Ogre$", Gold = 50, Icon = Club, Skin = CSKIN_Alchemist, Material = "Clonk_Ogre", Scale = 1630, Energy = 90}
 	];
 	test_menus = [];
+	test_pages = [];
+	waves_paused = PlanetDefenseTest;
 	test_drop = 0;
 	status_gui = GuiOpen({
 		Style = GUI_Multiple | GUI_IgnoreMouse | GUI_TextHCenter | GUI_TextVCenter,
@@ -87,7 +90,7 @@ func Initialize()
 		{Drops = [[-220, ogre], [218, spitter], [-184, archer], [170, wipf], [-160, jumper], [229, scout], [-206, spitter], [152, ogre]], Interval = 51, Rockets = 3}
 	];
 	wave = 0;
-	pending = 0;
+	pending = [];
 	countdown = 36 * 9;
 	ScheduleCall(nil, Scenario.TickDefense, 6, 999999);
 }
@@ -143,7 +146,7 @@ func TickDefense()
 	if (finished || !GetPlayerCount(C4PT_User)) return;
 	if (!statue || statue->GetDamage() >= 180) return FinishDefense(false);
 	var status;
-	if (PlanetDefenseTest)
+	if (waves_paused)
 		status = "$Testing$";
 	else if (countdown > 0)
 	{
@@ -154,7 +157,7 @@ func TickDefense()
 	else
 	{
 		status = Format("$Wave$", wave, GetLength(waves));
-		if (!pending && !FindObject(Find_Or(Find_ID(PlanetMeteor), Find_ID(DefenseBoomAttack),
+		if (!GetLength(pending) && !FindObject(Find_Or(Find_ID(PlanetMeteor), Find_ID(DefenseBoomAttack),
 		                                   Find_And(Find_Property("MeteorRaider"), Find_OCF(OCF_Alive)))))
 		{
 			if (wave == GetLength(waves)) return FinishDefense(true);
@@ -174,20 +177,41 @@ func TickDefense()
 	}
 }
 
-private func LaunchWave(int index)
+private func LaunchWave(int index, bool manual)
 {
 	var data = waves[index];
-	if (!PlanetDefenseTest) pending = GetLength(data.Drops) + (data.Rockets ?? 0);
 	for (var i = 0; i < GetLength(data.Drops); ++i)
-		ScheduleCall(nil, Scenario.SpawnThreat, 1 + i * data.Interval, 1, data.Drops[i][0], false, data.Drops[i][1]);
+		QueueThreat(manual, 1 + i * data.Interval, data.Drops[i][0], false, data.Drops[i][1]);
 	for (var i = 0; i < (data.Rockets ?? 0); ++i)
-		ScheduleCall(nil, Scenario.SpawnThreat, 36 + i * 108, 1, (-1 + 2 * (i % 2)) * 92, true);
+		QueueThreat(manual, 36 + i * 108, (-1 + 2 * (i % 2)) * 92, true);
+	if (!manual) ScheduleCall(nil, Scenario.TickSpawns, 1, 999999);
+}
+
+private func QueueThreat(bool manual, int delay, int x, bool rocket, int enemy)
+{
+	if (manual)
+		ScheduleCall(nil, Scenario.SpawnThreat, delay, 1, x, rocket, enemy);
+	else
+		PushBack(pending, {Delay = delay, X = x, Rocket = rocket, Enemy = enemy});
+}
+
+// Only regular waves use this clock. Pause preserves the spacing between drops.
+func TickSpawns()
+{
+	if (waves_paused) return;
+	for (var i = GetLength(pending)-1; i >= 0; --i)
+	{
+		var drop = pending[i];
+		if (--drop.Delay > 0) continue;
+		RemoveArrayIndex(pending, i);
+		SpawnThreat(drop.X, drop.Rocket, drop.Enemy);
+	}
+	if (!GetLength(pending)) ClearScheduleCall(nil, Scenario.TickSpawns);
 }
 
 func SpawnThreat(int x, bool rocket, int enemy)
 {
 	if (finished || !statue) return;
-	if (!PlanetDefenseTest) --pending;
 	x = NormalizeX(x);
 	if (rocket)
 	{
@@ -219,7 +243,7 @@ private func TestButton(string title, string action, int value, bool active)
 func ShowTests(int page, int plr)
 {
 	if (!PlanetDefenseTest || finished) return;
-	if (page == 3) return DoWealth(plr, 1000);
+	test_pages[plr] = page;
 	if (test_menus[plr]) GuiClose(test_menus[plr]);
 	var panel = {Player = plr, Style = GUI_Multiple, Left = "0.5em", Right = "5em",
 	             Top = "100%-2.6em", Bottom = "100%-0.5em", BackgroundColor = 0xef101b32};
@@ -227,12 +251,11 @@ func ShowTests(int page, int plr)
 		panel.Toggle = TestButton("$Test$", "ShowTests", 1, false);
 	else
 	{
-		panel.Top = "100%-15em";
 		panel.Right = "24.5em";
 		panel.Close = TestButton("X", "ShowTests", 0, false);
 		panel.Close.Left = "90%";
 		panel.Close.Bottom = "2em";
-		var titles = ["$Enemies$", "$Waves$", "$Gold$"];
+		var titles = ["$Enemies$", "$Waves$", "$Control$"];
 		for (var i = 0; i < 3; ++i)
 		{
 			var tab = TestButton(titles[i], "ShowTests", i+1, page == i+1);
@@ -241,9 +264,11 @@ func ShowTests(int page, int plr)
 			tab.Bottom = "2em";
 			panel[Format("Tab%d", i)] = tab;
 		}
-		var rows = raiders;
-		if (page == 2) rows = waves;
-		for (var i = 0; i < GetLength(rows); ++i)
+		var count = GetLength(raiders);
+		if (page == 2) count = GetLength(waves);
+		if (page == 3) count = 4;
+		panel.Top = Format("100%%-%dem", 3 + 2*count);
+		for (var i = 0; i < count; ++i)
 		{
 			var row;
 			if (page == 1)
@@ -252,14 +277,53 @@ func ShowTests(int page, int plr)
 				AddThreatIcon(row, raiders[i], 1, 0);
 				AddReward(row, raiders[i].Gold);
 			}
-			else row = WaveButton(i);
+			else if (page == 2) row = WaveButton(i);
+			else row = ControlButton(i);
 			row.Top = Format("%dem+0.3em", 2*i+2);
 			row.Bottom = Format("%dem+0.2em", 2*i+4);
 			panel[Format("Row%d", i)] = row;
 		}
-		if (page == 2) panel.Top = "100%-13em";
 	}
 	test_menus[plr] = GuiOpen(panel);
+}
+
+private func ControlButton(int index)
+{
+	var players = "$Off$", castle = "$Off$", action = "$PlayWaves$";
+	if (protect_players) players = "$On$";
+	if (protect_castle) castle = "$On$";
+	if (!waves_paused) action = "$PauseWaves$";
+	var labels = ["$Gold$", Format("$ProtectPlayers$", players), Format("$ProtectCastle$", castle), action];
+	var active = [false, protect_players, protect_castle, !waves_paused];
+	return TestButton(labels[index], "TestControl", index, active[index]);
+}
+
+func TestControl(int index, int plr)
+{
+	if (!PlanetDefenseTest || finished) return;
+	if (index == 0) return DoWealth(plr, 1000);
+	if (index == 1)
+	{
+		protect_players = !protect_players;
+		for (var user in GetPlayers(C4PT_User))
+			for (var i = 0; i < GetCrewCount(user); ++i)
+				GetCrew(user, i)->SetInvincibility(protect_players);
+	}
+	if (index == 2)
+	{
+		protect_castle = !protect_castle;
+		for (var part in [statue, west_gate, east_gate])
+			if (part) part->SetInvincibility(protect_castle);
+	}
+	if (index == 3) waves_paused = !waves_paused;
+	for (var user in GetPlayers(C4PT_User))
+		if (test_pages[user] == 3) ShowTests(3, user);
+}
+
+func OnClonkRecruitment(object clonk, int plr)
+{
+	if (protect_players && GetPlayerType(plr) == C4PT_User && !clonk->IsInvincible())
+		clonk->SetInvincibility(true);
 }
 
 private func AddThreatIcon(proplist row, proplist info, int count, int slot)
@@ -301,7 +365,7 @@ private func WaveButton(int index)
 
 func TestWave(int index)
 {
-	if (PlanetDefenseTest && !finished && index >= 0 && index < GetLength(waves)) LaunchWave(index);
+	if (PlanetDefenseTest && !finished && index >= 0 && index < GetLength(waves)) LaunchWave(index, true);
 }
 
 func TestMeteor(int index)
@@ -363,6 +427,7 @@ private func FinishDefense(bool won)
 	finished = true;
 	GuiClose(status_gui);
 	ClearScheduleCall(nil, Scenario.TickDefense);
+	ClearScheduleCall(nil, Scenario.TickSpawns);
 	ClearScheduleCall(nil, Scenario.SpawnThreat);
 	if (won)
 	{
