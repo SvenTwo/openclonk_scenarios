@@ -51,6 +51,7 @@ private func Charge()
 
 protected func Death(int killer)
 {
+	GameCall("RewardRaider", this);
 	RemoveTimer("Charge");
 	ScheduleCall(this, "RemoveObject", 45);
 	return _inherited(killer, ...);

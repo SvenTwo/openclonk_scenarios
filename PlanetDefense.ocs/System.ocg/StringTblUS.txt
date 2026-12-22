@@ -1,1 +1,2 @@
 Unavailable=Cannot buy this now. Check your gold, free pads and current supplies.
+ShopHint=Hover over an item for details.

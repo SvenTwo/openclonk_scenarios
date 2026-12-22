@@ -53,6 +53,7 @@ private func Hunt()
 
 protected func Death(int killer)
 {
+	GameCall("RewardRaider", this);
 	SlimeSplat(0, 0);
 	RemoveObject();
 }

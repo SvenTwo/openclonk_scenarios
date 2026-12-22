@@ -32,6 +32,7 @@ private func Burst(bool landed)
 			CreateObject(MeteorShard, 0, 0)->Split(i);
 		GameCall("HatchRaider", Passenger, GetX(), GetY());
 	}
+	else GameCall("RewardMeteor", Passenger);
 	RemoveObject();
 }
 

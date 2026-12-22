@@ -1,10 +1,10 @@
 #appendto Homebase
 
-// Keep the Windmill menu and upgrades. Castle purchases never sell the held item.
+// Castle purchases never sell the held item.
 public func OnBuySelection(int index)
 {
 	var entry = base_material[index];
-	if (!entry) return false;
+	if (!entry || entry.hidden) return false;
 	if (entry.tech) return _inherited(index, ...);
 	var plr = GetOwner();
 	if (GetWealth(plr) < entry.cost || !GameCall("BuyDefenseItem", plr, entry.item))

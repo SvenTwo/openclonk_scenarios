@@ -1,0 +1,8 @@
+[DefCore]
+id=ElfShop
+Version=8,0
+Category=C4D_StaticBack
+Width=192
+Height=192
+Offset=-96,-96
+HideInCreator=true

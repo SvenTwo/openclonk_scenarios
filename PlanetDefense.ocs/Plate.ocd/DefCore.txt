@@ -1,0 +1,8 @@
+[DefCore]
+id=ElfPlate
+Version=8,0
+Category=C4D_StaticBack
+Width=48
+Height=48
+Offset=-24,-24
+HideInCreator=true

@@ -2,7 +2,8 @@
 
 // Set to false to play the scheduled waves instead of launching test meteors.
 static const PlanetDefenseTest = true;
-static raiders, test_drop;
+static raiders, test_drop, test_menus;
+static const RocketGold = 10;
 
 static statue, west_gate, east_gate, goal, ground_y;
 static emplacements, status_gui, last_status;
@@ -13,14 +14,15 @@ func Initialize()
 	goal = CreateObject(Goal_PlanetDefense);
 	CreateScriptPlayer("$Raiders$", RGB(64, 198, 28), 2, CSPF_NoEliminationCheck | CSPF_NoScenarioInit | CSPF_NoScenarioSave | CSPF_Invisible, Goal_PlanetDefense);
 	raiders = [
-		{Name = "$Blob$", Icon = WinterSlime},
-		{Name = "$Spitter$", Icon = WinterSlime, Graphics = "Red"},
-		{Name = "$Wipf$", Icon = Wipf},
-		{Name = "$Scout$", Icon = Sword, Skin = CSKIN_Alchemist, Scale = 720, Energy = 30},
-		{Name = "$Archer$", Icon = Bow, Skin = CSKIN_Farmer, Scale = 1150, Energy = 45},
-		{Name = "$Ogre$", Icon = Club, Skin = CSKIN_Alchemist, Material = "Clonk_Ogre", Scale = 1630, Energy = 90}
+		{Name = "$Blob$", Gold = 10, Icon = WinterSlime},
+		{Name = "$Spitter$", Gold = 15, Icon = WinterSlime, Graphics = "Red"},
+		{Name = "$Wipf$", Gold = 20, Icon = Wipf},
+		{Name = "$Scout$", Gold = 20, Icon = Sword, Skin = CSKIN_Alchemist, Scale = 720, Energy = 30},
+		{Name = "$Archer$", Gold = 30, Icon = Bow, Skin = CSKIN_Farmer, Scale = 1150, Energy = 45},
+		{Name = "$Ogre$", Gold = 50, Icon = Club, Skin = CSKIN_Alchemist, Material = "Clonk_Ogre", Scale = 1630, Energy = 90}
 	];
-	if (PlanetDefenseTest) OpenMeteorPanel();
+	test_menus = [];
+	test_drop = 0;
 	status_gui = GuiOpen({
 		Style = GUI_Multiple | GUI_IgnoreMouse | GUI_TextHCenter | GUI_TextVCenter,
 		Left = "50% - 10em", Right = "50% + 10em", Top = "6.5em", Bottom = "9.1em",
@@ -40,7 +42,7 @@ func Initialize()
 	statue = CreateObjectAbove(Idol, 0, ground_y);
 	statue->SetMeshMaterial("SantaMarble");
 	statue.Touchable = 0;
-	CreateObject(SantaCap, 0, ground_y - 35);
+	CreateObject(SantaCap, 1, ground_y - 34);
 	emplacements = [];
 	GUI_Controller->ShowWealth();
 	for (var side in [-1, 1])
@@ -103,6 +105,10 @@ private func MakeGate(int x)
 {
 	var y = ground_y - 80;
 	DrawMaterialQuad("Brick", x - 16, y - 5, x + 16, y - 5, x + 16, y, x - 16, y);
+	// A split walkway at the closed door's lintel. Keep its travel path clear.
+	y = ground_y - 40;
+	for (var left in [x - 18, x + 5])
+		DrawMaterialQuad("Brick", left, y, left + 13, y, left + 13, y + 4, left, y + 4);
 	var gate = CreateObject(StoneDoor, x, ground_y - 20);
 	gate->SetComDir(COMD_Down);
 	gate->SetAutoControl(1);
@@ -119,6 +125,7 @@ func InitializePlayer(int plr)
 	crew->CreateContents(Bow)->CreateContents(Arrow);
 	DoWealth(plr, 100);
 	CreateObject(Homebase, 0, 0, plr);
+	if (PlanetDefenseTest) ShowTests(0, plr);
 	SetPlayerZoomByViewRange(plr, 620, 0, PLRZOOM_Direct | PLRZOOM_Set);
 	crew->PlayerMessage(plr, "$Hint$");
 }
@@ -142,7 +149,7 @@ func TickDefense()
 	{
 		countdown -= 6;
 		status = Format("$Prepare$", wave + 1, GetLength(waves), (countdown + 35) / 36);
-		if (!countdown) LaunchWave();
+		if (!countdown) LaunchWave(wave++);
 	}
 	else
 	{
@@ -167,11 +174,10 @@ func TickDefense()
 	}
 }
 
-private func LaunchWave()
+private func LaunchWave(int index)
 {
-	var data = waves[wave];
-	++wave;
-	pending = GetLength(data.Drops) + (data.Rockets ?? 0);
+	var data = waves[index];
+	if (!PlanetDefenseTest) pending = GetLength(data.Drops) + (data.Rockets ?? 0);
 	for (var i = 0; i < GetLength(data.Drops); ++i)
 		ScheduleCall(nil, Scenario.SpawnThreat, 1 + i * data.Interval, 1, data.Drops[i][0], false, data.Drops[i][1]);
 	for (var i = 0; i < (data.Rockets ?? 0); ++i)
@@ -198,24 +204,104 @@ func SpawnThreat(int x, bool rocket, int enemy)
 	}
 }
 
-private func OpenMeteorPanel()
+private func TestButton(string title, string action, int value, bool active)
 {
-	test_drop = 0;
-	var menu = {Style = GUI_Multiple, Left = "0.5em", Right = "8.6em", Top = "100%-15em", Bottom = "100%-0.5em", BackgroundColor = 0xb5101b32};
-	for (var i = 0; i < GetLength(raiders); ++i)
+	var color = 0xf1243953;
+	if (active) color = 0xff186458;
+	return {
+		Style = GUI_TextHCenter | GUI_TextVCenter, Text = title,
+		BackgroundColor = {Std = color, Hover = 0xff416988},
+		OnMouseIn = GuiAction_SetTag("Hover"), OnMouseOut = GuiAction_SetTag("Std"),
+		OnClick = GuiAction_Call(Scenario, action, value)
+	};
+}
+
+func ShowTests(int page, int plr)
+{
+	if (!PlanetDefenseTest || finished) return;
+	if (page == 3) return DoWealth(plr, 1000);
+	if (test_menus[plr]) GuiClose(test_menus[plr]);
+	var panel = {Player = plr, Style = GUI_Multiple, Left = "0.5em", Right = "5em",
+	             Top = "100%-2.6em", Bottom = "100%-0.5em", BackgroundColor = 0xef101b32};
+	if (!page)
+		panel.Toggle = TestButton("$Test$", "ShowTests", 1, false);
+	else
 	{
-		var info = raiders[i];
-		menu[Format("Drop%d", i)] = {
-			Top = Format("%dem", 2*i), Bottom = Format("%dem-0.1em", 2*i+2),
-			BackgroundColor = {Std = 0xc5273c56, Hover = 0xff426990},
-			OnMouseIn = GuiAction_SetTag("Hover"), OnMouseOut = GuiAction_SetTag("Std"),
-			OnClick = GuiAction_Call(Scenario, "TestMeteor", i),
-			Icon = {Style = GUI_IgnoreMouse, Right = "2em", Symbol = info.Icon, GraphicsName = info.Graphics},
-			Label = {Style = GUI_IgnoreMouse | GUI_TextVCenter, Left = "2.2em", Text = info.Name}
-		};
+		panel.Top = "100%-15em";
+		panel.Right = "24.5em";
+		panel.Close = TestButton("X", "ShowTests", 0, false);
+		panel.Close.Left = "90%";
+		panel.Close.Bottom = "2em";
+		var titles = ["$Enemies$", "$Waves$", "$Gold$"];
+		for (var i = 0; i < 3; ++i)
+		{
+			var tab = TestButton(titles[i], "ShowTests", i+1, page == i+1);
+			tab.Left = Format("%d%%", i*30);
+			tab.Right = Format("%d%%-0.1em", i*30+30);
+			tab.Bottom = "2em";
+			panel[Format("Tab%d", i)] = tab;
+		}
+		var rows = raiders;
+		if (page == 2) rows = waves;
+		for (var i = 0; i < GetLength(rows); ++i)
+		{
+			var row;
+			if (page == 1)
+			{
+				row = TestButton(raiders[i].Name, "TestMeteor", i, false);
+				AddThreatIcon(row, raiders[i], 1, 0);
+				AddReward(row, raiders[i].Gold);
+			}
+			else row = WaveButton(i);
+			row.Top = Format("%dem+0.3em", 2*i+2);
+			row.Bottom = Format("%dem+0.2em", 2*i+4);
+			panel[Format("Row%d", i)] = row;
+		}
+		if (page == 2) panel.Top = "100%-13em";
 	}
-	menu.Side = {Top = "12em", Style = GUI_TextHCenter | GUI_TextVCenter | GUI_IgnoreMouse, Text = "$Alternate$"};
-	GuiOpen(menu);
+	test_menus[plr] = GuiOpen(panel);
+}
+
+private func AddThreatIcon(proplist row, proplist info, int count, int slot)
+{
+	var x = 20 + slot*24;
+	row[Format("Icon%d", slot)] = {
+		Left = Format("%d.%dem", x/10, x%10), Right = Format("%d.%dem", (x+23)/10, (x+23)%10),
+		Style = GUI_IgnoreMouse,
+		Image = {Style = GUI_IgnoreMouse, Right = "78%", BackgroundColor = 0xffbad7e3, Symbol = info.Icon, GraphicsName = info.Graphics},
+		Count = {Priority = 1, Left = "61%", Top = "33%", BackgroundColor = 0xff13253c,
+		         Style = GUI_IgnoreMouse | GUI_TextHCenter | GUI_TextVCenter, Text = Format("%d", count)}
+	};
+}
+
+private func AddReward(proplist row, int amount)
+{
+	row.Reward = {Style = GUI_IgnoreMouse | GUI_TextRight | GUI_TextVCenter,
+	              Right = "100%-0.3em", Text = Format("<c ffd36b>%d</c>{{Icon_Wealth}}", amount)};
+}
+
+private func WaveButton(int index)
+{
+	var data = waves[index], counts = [], rockets = data.Rockets ?? 0;
+	var row = TestButton("", "TestWave", index, false);
+	row.Number = {Right = "2em", Style = GUI_IgnoreMouse | GUI_TextHCenter | GUI_TextVCenter, Text = Format("%d", index+1)};
+	var amount = rockets * RocketGold, slot = 0;
+	for (var drop in data.Drops)
+	{
+		var enemy = drop[1];
+		counts[enemy] = (counts[enemy] ?? 0) + 1;
+		amount += raiders[enemy].Gold;
+	}
+	for (var i = 0; i < GetLength(raiders); ++i)
+		if (counts[i]) AddThreatIcon(row, raiders[i], counts[i], slot++);
+	if (rockets) AddThreatIcon(row, {Icon = Boompack}, rockets, slot);
+	AddReward(row, amount);
+	return row;
+}
+
+func TestWave(int index)
+{
+	if (PlanetDefenseTest && !finished && index >= 0 && index < GetLength(waves)) LaunchWave(index);
 }
 
 func TestMeteor(int index)
@@ -244,6 +330,32 @@ func HatchRaider(int index, int x, int y)
 	else
 		obj = WinterAI->Launch(info, x, y, GetPlayerByIndex(0, C4PT_Script));
 	obj.MeteorRaider = true;
+	obj.KillGold = info.Gold;
+}
+
+func RewardMeteor(int index) { RewardDefenders(raiders[index].Gold); }
+func RewardRocket() { RewardDefenders(RocketGold); }
+
+func RewardRaider(object enemy)
+{
+	if (!enemy.KillGold) return;
+	var amount = enemy.KillGold;
+	enemy.KillGold = nil;
+	RewardDefenders(amount);
+}
+
+func OnClonkDeath(object clonk) { RewardRaider(clonk); }
+
+private func RewardDefenders(int amount)
+{
+	if (!finished)
+		for (var plr in GetPlayers(C4PT_User)) DoWealth(plr, amount);
+}
+
+func OnWealthChanged(int plr)
+{
+	var shop = FindObject(Find_ID(GUI_BuyMenu), Find_Owner(plr));
+	if (shop) shop->RefreshPrices();
 }
 
 private func FinishDefense(bool won)
@@ -281,18 +393,16 @@ func DefenseBlast(object source, int radius)
 func FillHomebase(object base)
 {
 	base->SetQuickbuyItems([Bow, Cannon, Catapult, Rock, Bread, Hammer, Sword, Blunderbuss, nil, nil]);
-	base->AddCaption("$Courtyard$");
-	base->AddHomebaseItem({ extra_width = 2, item = Cannon, cost = 80, desc = "$CannonDesc$" });
-	base->AddHomebaseItem({ extra_width = 2, item = Catapult, cost = 55, desc = "$CatapultDesc$" });
-	base->AddHomebaseItem({ extra_width = 2, item = Rock, name = "$Reload$", cost = 15, desc = "$ReloadDesc$" });
-	base->AddHomebaseItem({ extra_width = 2, item = Hammer, name = "$Repair$", cost = 30, desc = "$RepairDesc$" });
-	base->AddCaption("$Supplies$");
-	base->AddHomebaseItem({ extra_width = 2, item = Bread, cost = 10, desc = "$HealDesc$" });
-	base->AddHomebaseItem({ extra_width = 2, item = Sword, cost = 20 });
-	base->AddHomebaseItem({ extra_width = 2, item = Blunderbuss, cost = 45 });
-	base->AddHomebaseItem({ extra_width = 2, item = Bow, cost = 5 });
+	base->AddHomebaseItem({ item = Cannon, cost = 80, desc = "$CannonDesc$" });
+	base->AddHomebaseItem({ item = Catapult, cost = 55, desc = "$CatapultDesc$" });
+	base->AddHomebaseItem({ item = Rock, name = "$Reload$", cost = 15, desc = "$ReloadDesc$" });
+	base->AddHomebaseItem({ item = Hammer, name = "$Repair$", cost = 30, desc = "$RepairDesc$" });
+	base->AddHomebaseItem({ item = Bread, cost = 10, desc = "$HealDesc$" });
+	base->AddHomebaseItem({ item = Sword, cost = 20 });
+	base->AddHomebaseItem({ item = Blunderbuss, cost = 45 });
+	base->AddHomebaseItem({ item = Bow, cost = 5 });
 	base->AddHomebaseItem(new Homebase.ITEMTYPE_Technology {
-		extra_width = 2, name = "$Faster$", item = Homebase_Icon, graphics = "LoadSpeed%d", costs = [40, 75],
+		name = "$Faster$", item = Homebase_Icon, graphics = "LoadSpeed%d", costs = [40, 75],
 		desc = "$FasterDesc$", tech = "LoadSpeed", tiers = 2 });
 }
 
