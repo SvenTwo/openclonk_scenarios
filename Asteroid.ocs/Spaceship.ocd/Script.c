@@ -6,7 +6,7 @@ public func IsContainer() { return true; }
 
 protected func RejectCollect(id objid, object obj)
 {
-	return obj && !(obj->GetOCF() & OCF_Collectible);
+	return obj && !(obj->GetOCF() & (OCF_Collectible | OCF_CrewMember));
 }
 
 local hatch_open = false;
@@ -52,25 +52,108 @@ public func OnShownInInteractionMenuStart(bool first)
 
 public func OnShownInInteractionMenuStop(bool last)
 {
-	if (last) SetHatchOpen(false);
+	if (last && !GetEffect("BoardShuttle", this)) SetHatchOpen(false);
 }
 
 public func IsInteractable(object clonk)
 {
-	return !GetEffect("ShuttleFlight", this);
+	return (!pilot || pilot == clonk) && !GetEffect("BoardShuttle", this) && !GetEffect("ShuttleFlight", this);
 }
 
 public func GetInteractionMetaInfo(object clonk)
 {
+	if (pilot) return { Description = "$LeaveShip$", IconID = Icon_Exit };
 	return { Description = "$TestFlight$", IconID = Boompack };
+}
+
+local pilot, pilot_mesh, pilot_pose;
+
+public func GetPilot() { return pilot; }
+
+private func Board(object clonk)
+{
+	if (!clonk || pilot || clonk->Contained() || !clonk->GetAlive()) return false;
+	if (!clonk->Enter(this)) return false;
+	pilot = clonk;
+	clonk->SetCommand("None");
+	clonk->SetAction("Walk");
+	clonk->SetDir(DIR_Right);
+	pilot_pose = clonk->PlayAnimation("Drive", 15, Anim_Const(10), Anim_Const(1000));
+	var seat = Trans_Mul(Trans_Translate(-1800, -550, 0), Trans_Rotate(140, 0, 1, 0),
+	                     Trans_Rotate(-90, 0, 0, 1), Trans_Scale(890));
+	pilot_mesh = AttachMesh(clonk, "Pilot", "skeleton_body", seat, AM_DrawBefore);
+	return true;
+}
+
+public func Ejection(object obj)
+{
+	if (obj == pilot)
+	{
+		DetachMesh(pilot_mesh);
+		obj->StopAnimation(pilot_pose);
+		pilot = pilot_mesh = pilot_pose = nil;
+	}
+	return _inherited(obj, ...);
+}
+
+public func ContainedDown(object clonk)
+{
+	if (clonk != pilot || GetEffect("ShuttleFlight", this)) return false;
+	SetHatchOpen(true);
+	ScheduleCall(this, "SetHatchOpen", 60, 1, false);
+	return clonk->Exit(10, 24);
 }
 
 public func Interact(object clonk)
 {
-	return StartTestFlight(clonk);
+	if (!clonk || !IsInteractable(clonk)) return false;
+	if (pilot) return ContainedDown(clonk);
+	if (clonk->Contained() || !clonk->GetAlive()) return false;
+	SetHatchOpen(true);
+	var fx = AddEffect("BoardShuttle", this, 1, 1, this);
+	fx.crew = clonk;
+	clonk->SetCommand("MoveTo", nil, NormalizeX(GetX() + 13), GetY() + 23);
+	return true;
 }
 
-// Fly one lap, returning the supply ship to its original pad.
+private func FxBoardShuttleTimer(object target, proplist fx, int time)
+{
+	var crew = fx.crew;
+	if (!crew || !crew->GetAlive() || crew->Contained() || time > 150) return FX_Execute_Kill;
+	if (!fx.step)
+	{
+		if (Abs(WorldDeltaX(GetX() + 13, crew->GetX())) > 6 || Abs(crew->GetY() - GetY() - 23) > 12)
+			return FX_OK;
+		crew->SetCommand("None");
+		crew->SetComDir(COMD_Stop);
+		crew->SetSpeed(0, 0);
+		if (time < 34) return FX_OK;
+		crew->SetDir(DIR_Left);
+		fx.walk = crew->PlayAnimation("Walk", 15, Anim_Linear(0, 0, crew->GetAnimationLength("Walk"), 15, ANIM_Loop), Anim_Const(1000));
+		fx.start_x = WorldDeltaX(GetX(), crew->GetX());
+		fx.start_y = crew->GetY() - GetY();
+	}
+	// Keep the feet on the steps while approaching the recessed airlock.
+	var step = ++fx.step;
+	crew->SetSpeed(0, 0);
+	var x = fx.start_x + (9 - fx.start_x) * step / 26;
+	var y = fx.start_y - (fx.start_y - 8) * step / 26;
+	crew->SetPosition(NormalizeX(GetX() + x), GetY() + y);
+	if (step < 26) return FX_OK;
+	crew->StopAnimation(fx.walk);
+	fx.walk = nil;
+	if (Board(crew)) StartTestFlight(crew);
+	return FX_Execute_Kill;
+}
+
+private func FxBoardShuttleStop(object target, proplist fx, int reason, bool temp)
+{
+	if (temp) return;
+	if (fx.walk && fx.crew) fx.crew->StopAnimation(fx.walk);
+	SetHatchOpen(false);
+}
+
+// Fly three laps, returning the supply ship to its original pad.
 public func StartTestFlight(object observer)
 {
 	if (GetEffect("ShuttleFlight", this)) return false;
@@ -83,14 +166,17 @@ public func StartTestFlight(object observer)
 	return true;
 }
 
+// The core follows the nozzle, while the fading wake stays at the longitude
+// where it was emitted. The planet renderer bends that trail with the world.
 private func Exhaust(int x, int y, int dx, int dy, int power)
 {
 	if (power <= 0) return;
-	var size = 3 + power / 12;
+	var size = 3 + power / 10;
 	var plume = {
-		Attach = ATTACH_MoveRelative, BlitMode = GFX_BLIT_Additive, Alpha = PV_Linear(144, 0),
-		Size = PV_Linear(size, 2), Rotation = PV_Random(0, 360),
-		R = PV_Linear(60, 25), G = PV_Linear(220, 54), B = 255
+		Attach = ATTACH_MoveRelative | ATTACH_Back, BlitMode = GFX_BLIT_Additive,
+		Alpha = PV_Linear(156, 0), Size = PV_Linear(size, 3),
+		R = 255, G = PV_KeyFrames(0, 0, 217, 320, 99, 1000, 8),
+		B = PV_Linear(36, 0)
 	};
 	var vx = dx * power / 100, vy = dy * power / 100;
 	for (var step = 0; step < 3; ++step)
@@ -103,18 +189,34 @@ private func LandingJets(int power, int height)
 {
 	for (var side in [-1, 1])
 	{
-		Exhaust(side * 23, 26, side * 7, 38, power);
+		// Start inside the lift nozzle so the hull occludes the engine core.
+		Exhaust(side * 23, 27, side * 5, 44, power);
 		if (height < 23 && power > 15)
 			CreateParticle("Smoke", side * 23, 36 + height, side * RandomX(6, 24), -RandomX(1, 7), 22,
 			               { Prototype = Particles_Dust(), Size = PV_Linear(5, 23), R = 160, G = 139, B = 120 }, 2);
 	}
 }
 
-public func FireBoosters(int power)
+public func FireBoosters(int power, int speed)
 {
 	power = BoundBy(power, 0, 100);
+	if (!power) return;
+	var wake = {
+		Size = PV_KeyFrames(0, 0, 16, 300, 24, 1000, 5),
+		R = 255, G = PV_KeyFrames(0, 0, 175, 220, 82, 650, 16, 1000, 0), B = 3,
+		Alpha = PV_KeyFrames(0, 0, 230, 400, 165, 1000, 0),
+		Rotation = PV_Random(0, 360)
+	};
 	for (var y in [-3, 14])
+	{
 		Exhaust(-56, y, -58, 0, power);
+		// Fill the gaps between ticks, even at maximum orbital speed.
+		for (var x = 0; x < speed; x += 4)
+		{
+			CreateParticle("Magic", -56 - x, y, -12, PV_Random(-2, 2), 26, wake);
+			CreateParticle("Magic", -56 - x, y, -12, 0, 17, { Prototype = wake, Size = 12, BlitMode = GFX_BLIT_Additive });
+		}
+	}
 }
 
 private func FxShuttleFlightTimer(object target, proplist fx, int time)
@@ -124,21 +226,22 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 	if (t < 0) return FX_OK;
 	if (t == 0 || t == 134) Sound("Objects::Boompack::Launch");
 	if (t == 56) SetGearStowed(true);
-	if (t == 332) SetGearStowed(false);
+	if (t == 426) SetGearStowed(false);
 
 	// Ease into and out of the orbit without jumping at the horizontal seam.
 	// Rise 156 pixels to clear the tallest ridges. Positions use tenths of a pixel.
-	var lift = BoundBy(Min(t - 12, 426 - t), 0, 90);
+	var lift = BoundBy(Min(t - 12, 520 - t), 0, 90);
 	var height = 780 - Cos(2 * lift, 780);
-	var travel = BoundBy(t - 146, 0, 176);
-	var distance = LandscapeWidth() * (10000 - Cos(18000 * travel / 176, 10000, 100)) / 2000;
+	var travel = BoundBy(t - 146, 0, 270);
+	var distance = LandscapeWidth() * 3 * (10000 - Cos(18000 * travel / 270, 10000, 100)) / 2000;
+	var prev_x = GetX();
 	SetPosition(10 * NormalizeX(fx.pad_x + distance / 10) + distance % 10, 10 * fx.pad_y - height, false, 10);
 	// The regular following camera falls behind at orbital speed.
 	if (fx.observer && GetPlrView(fx.observer->GetOwner()) == this)
 		SetPlrView(fx.observer->GetOwner(), this, true);
-	LandingJets(BoundBy(Min(t, 440 - t) * 6, 0, Max(0, 100 - height / 13)), height / 10);
-	FireBoosters(BoundBy(Min((t - 132) * 5, (302 - t) * 4), 0, 100));
-	if (t >= 440) return FX_Execute_Kill;
+	LandingJets(BoundBy(Min(t, 534 - t) * 6, 0, Max(0, 100 - height / 13)), height / 10);
+	FireBoosters(BoundBy(Min((t - 132) * 5, (415 - t) * 4), 0, 100), WorldDeltaX(prev_x, GetX()));
+	if (t >= 534) return FX_Execute_Kill;
 	return FX_OK;
 }
 

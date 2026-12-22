@@ -1,1 +1,2 @@
 TestFlight=Launch test flight
+LeaveShip=Exit shuttle

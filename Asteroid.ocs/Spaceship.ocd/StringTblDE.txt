@@ -1,1 +1,2 @@
 TestFlight=Testflug starten
+LeaveShip=Raumschiff verlassen

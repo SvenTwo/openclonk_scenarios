@@ -55,8 +55,31 @@ cuts = {
     "Stairs": [(0, 0, 1), (0, 24, -1), (1, -14.6, -1), (2, 15.5, 1)],
     "Jack": [(1, -23.6, -1)],
 }
+# Clip just the front glazing out of the hull, keeping its original UVs.
+# The clockwise outline follows the metal rim in side view.
+window = [(24,9), (26,12), (29,14), (37,12), (44,9), (49,5), (53,-1),
+          (54,-5), (32,-2), (27,2)]
+def separate_glass(face):
+    poly = list(vertices[face])
+    if max(v[0] for v in poly) < 24 or max(v[2] for v in poly) < 2:
+        return [poly]
+    scraps = []
+    poly, back = split(poly, 2, 2, 1)
+    if len(back) >= 3:
+        scraps.append(back)
+    for (x,y), (u,v) in zip(window, window[1:] + window[:1]):
+        if len(poly) < 3:
+            break
+        poly = [np.append(p[:8], (p[0]-x)*(v-y) - (p[1]-y)*(u-x)) for p in poly]
+        poly, outside = split(poly, 8, 0, 1)
+        if len(outside) >= 3:
+            scraps.append([p[:8] for p in outside])
+    emit([p[:8] for p in poly], "Hull", "ShuttleGlass")
+    return scraps
+
+
 for face in faces:
-    remaining = [list(vertices[face])]
+    remaining = separate_glass(face)
     for bone, planes in cuts.items():
         scraps = []
         for poly in remaining:
@@ -104,6 +127,12 @@ for y in (7.6,-14.5):
 box("Hatch", "ShuttleSteel", [8.75,-3.45,12.5], [17.4,22.1,1])
 box("Hatch", "ShuttleLight", [8.75,1,11.9], [6,3,0.4])
 
+# Short recessed lift nozzles. The rim masks the top of the particle jet.
+for x in (-23, 23):
+    box("Hull", "ShuttleSeal", [x,-20,0], [10,5,10])
+    box("Hull", "ShuttleSteel", [x,-22.3,0], [11,1.4,11])
+    box("Hull", "ShuttleSeal", [x,-23.5,0], [10,1,10])
+
 # Cut fixed hinge caps from the original textured surface. These cover the
 # joints even while the struts are folding into the underside.
 for x in (-35.6, 33.5):
@@ -124,7 +153,8 @@ for x in (-35.6, 33.5):
         emit([v[:8] for v in poly], "Hull")
 
 bones = {"Hull": (0,0,0), "Hatch": (0,0,18), "Aft": (-35,-19,0),
-         "Fore": (35,-19,0), "Stairs": (10,-15,16), "Jack": (-11,-24,0)}
+         "Fore": (35,-19,0), "Stairs": (10,-15,16), "Jack": (-11,-24,0),
+         "Pilot": (38,1,2)}
 ids = {name: i for i, name in enumerate(bones)}
 
 
@@ -172,7 +202,7 @@ skeleton += animation("StowGear", {
 (ship / "Shuttle.skeleton").write_bytes(skeleton)
 
 mesh = pack("<B", 1)
-for material, triangles in parts.items():
+for material, triangles in sorted(parts.items(), key=lambda item: item[0] == "ShuttleGlass"):
     unique = {}
     indices = []
     for bone, triangle in triangles:
