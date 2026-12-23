@@ -1,9 +1,9 @@
 #include Library_Structure
 
 local Name = "Lunar lander";
-local Description = "Up fires both engines. Left or Right fires that engine alone. Down cuts thrust. Land slowly and upright.";
+local Description = "Hold Up for both engines, Left for the right engine or Right for the left. Release to cut thrust. Land slowly and upright.";
 local pilot, landed, outbound, pad_x, pad_y, ocean;
-local px, py, vx, vy, tilt, spin, left_jet, right_jet;
+local px, py, vx, vy, tilt, spin, hold_left, hold_right, hold_up;
 
 public func IsContainer() { return true; }
 protected func RejectCollect(id type, object obj)
@@ -40,7 +40,6 @@ private func Approach()
 	vx = 1450;
 	vy = 350;
 	tilt = spin = 0;
-	left_jet = right_jet = false;
 	SetPosition(px / 1000, py / 1000);
 	this.MeshTransformation = nil;
 }
@@ -56,19 +55,25 @@ public func Board(object crew)
 private func SetPilot(object crew)
 {
 	pilot = crew;
+	hold_left = hold_right = hold_up = false;
 	if (crew) SetColor(GetPlayer(crew->GetOwner())->GetColor());
 }
 
-private func Thrust(object crew, bool left, bool right)
+// Track each control separately so releasing Up preserves any held turn.
+private func SetThrust(object crew, int ctrl, bool held)
 {
 	if (crew != pilot || outbound || landed) return true;
-	left_jet = left;
-	right_jet = right;
+	if (ctrl == CON_Left) hold_left = held;
+	if (ctrl == CON_Right) hold_right = held;
+	if (ctrl == CON_Up) hold_up = held;
 	return true;
 }
 
-// Latch each command so the pilot can switch directly between jets.
-public func ContainedUp(object crew) { return Thrust(crew, true, true); }
+public func ContainedLeft(object crew) { return SetThrust(crew, CON_Left, true); }
+public func ContainedRight(object crew) { return SetThrust(crew, CON_Right, true); }
+public func ContainedUp(object crew) { return SetThrust(crew, CON_Up, true); }
+public func ContainedStop(object crew, int ctrl) { return SetThrust(crew, ctrl, false); }
+
 public func ContainedDown(object crew)
 {
 	if (landed)
@@ -78,11 +83,8 @@ public func ContainedDown(object crew)
 		GetPlayer(crew->GetOwner())->ResetCursorView(true);
 		return crew->Exit(0, 18);
 	}
-	return Thrust(crew, false, false);
+	return true;
 }
-public func ContainedLeft(object crew) { return Thrust(crew, true, false); }
-public func ContainedRight(object crew) { return Thrust(crew, false, true); }
-public func ContainedStop(object crew, int ctrl) { return true; }
 
 private func Jet(int side)
 {
@@ -127,8 +129,8 @@ private func Flight()
 	// A single nozzle gives half thrust and a moment about the cabin.
 	var thrust = 0;
 	spin = spin * 9 / 10;
-	if (left_jet) { spin += 95; thrust += 21; Jet(-1); }
-	if (right_jet) { spin -= 95; thrust += 21; Jet(1); }
+	if (hold_up || hold_right) { spin += 95; thrust += 21; Jet(-1); }
+	if (hold_up || hold_left) { spin -= 95; thrust += 21; Jet(1); }
 	tilt = BoundBy(tilt + spin, -65000, 65000);
 	this.MeshTransformation = Trans_Rotate(tilt / 1000, 0, 0, 1);
 	vx += Sin(tilt, thrust, 1000);
@@ -183,7 +185,7 @@ private func TouchDown()
 	RemoveTimer(this.Flight);
 	SetLightRange(34, 16);
 	landed = true;
-	left_jet = right_jet = false;
+	hold_left = hold_right = hold_up = false;
 	tilt = spin = 0;
 	this.MeshTransformation = nil;
 	var y = 20;
@@ -238,7 +240,6 @@ public func Interact(object crew)
 		px = GetX() * 1000;
 		py = GetY() * 1000;
 		vx = 0; vy = -850;
-		left_jet = right_jet = true;
 	}
 	AddTimer(this.Flight, 1);
 	return true;
