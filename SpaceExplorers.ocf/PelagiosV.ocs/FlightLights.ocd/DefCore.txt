@@ -1,0 +1,8 @@
+[DefCore]
+id=PelagoLights
+Version=9
+Category=C4D_StaticBack
+Width=140
+Height=90
+Offset=-70,-45
+HideInCreator=1

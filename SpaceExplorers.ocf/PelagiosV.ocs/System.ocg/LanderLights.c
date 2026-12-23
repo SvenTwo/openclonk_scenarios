@@ -1,0 +1,23 @@
+#appendto LunarLander
+
+local flight_lights;
+
+private func Flight()
+{
+	if (flight_lights) flight_lights->ClearFlares();
+	return _inherited(...);
+}
+
+private func Jet(int side)
+{
+	var a = tilt / 1000;
+	if (flight_lights)
+		flight_lights->Flare(side, Cos(a, side * 8) - Sin(a, nozzle), Cos(a, nozzle) + Sin(a, side * 8), 100);
+	return _inherited(side, ...);
+}
+
+private func TouchDown()
+{
+	if (flight_lights) flight_lights->ClearFlares();
+	return _inherited(...);
+}

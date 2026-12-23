@@ -1,5 +1,5 @@
 [Head]
-Title=Mission 8: Pelagos
+Title=Mission 8: Pelagios V
 Version=9
 MaxPlayer=2
 NoInitialize=true

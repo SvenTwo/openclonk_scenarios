@@ -1,22 +1,22 @@
 # Space Explorers
 
-The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagos adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Both missions open Mission Control.
+The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagios V adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Both missions open Mission Control.
 
 ## Mission Control
 
 Choose the assisted shuttle (1200 kg), compact V1 (650 kg), wide V2 (900 kg) or Base (1200 kg). Click supplies to load a batch or cargo to unload one. The gauge counts the definition mass of every item in the hold. Personal gear travels separately. Switching craft keeps the manifest, so unload any excess before launching.
 
-The crew shares one manifest. Launch locks it for a three-second countdown, then the first player pilots the craft. For Pelagos, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
+The crew shares one manifest. Launch locks it for a three-second countdown, then the first player pilots the craft. For Pelagios V, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
 
-Base skips the flight. The crew starts at a habitat with the selected cargo. On the asteroid the deck sits at the 80th percentile of surface elevation across its footprint. Repeating steel trusses extend behind the rock. On Pelagos the habitat sits on the ice beside the shuttle that takes the specimen home.
+Base skips the flight. The crew starts at a habitat with the selected cargo. On the asteroid the deck sits at the 80th percentile of surface elevation across its footprint. Repeating steel trusses extend behind the rock. On Pelagios V the habitat sits on the ice beside the shuttle that takes the specimen home.
 
-[Asteroid mining](asteroid-menu.png) and [Pelagos](pelagos-menu.png)
+[Asteroid mining](asteroid-menu.png) and [Pelagios V](pelagos-menu.png)
 
 ## Rotating previews
 
 Meshy image-to-3D task `01a2a0ea-e0cc-7651-9e42-52832a721ce5` used [the original menu illustration](Asteroid-reference.png) to make [Asteroid.glb](Asteroid.glb) with 1,970 triangles and a base color texture. Run `python SourceAssets/SpaceExplorers/build_asteroid.py` with the same dependencies as the landers. Mission Control rotates the object picture once every 360 game frames.
 
-The same command builds Pelagos. Meshy task `01a2a438-3854-776a-b986-050d5a41b33a` turned [the ocean illustration](Pelagos-reference.png) into [Pelagos.glb](Pelagos.glb) with 1,668 triangles. The exporter assigns the two polar regions to the ice material. The menu tilts the globe toward the viewer so the northern cap stays visible.
+The same command builds Pelagios V. Meshy task `01a2a438-3854-776a-b986-050d5a41b33a` turned [the ocean illustration](Pelagos-reference.png) into [Pelagos.glb](Pelagos.glb) with 1,668 triangles. The exporter assigns the two polar regions to the ice material. The menu tilts the globe toward the viewer so the northern cap stays visible.
 
 ## Lunar lander
 
@@ -28,7 +28,7 @@ With OpenClonk checked out beside this repository and Python 3, NumPy and Pillow
 
 ## Flying
 
-Engine commands stay active until replaced. W fires both, A fires the left engine, D fires the right engine and S cuts thrust. Use the right engine to tip left and brake a rightward drift. Use the left engine to level out. Green readings indicate safe speed and angle. Both feet still need a level surface. On Pelagos, aim for either ice cap and watch the wind streaks.
+Hold W for both engines, A for the right engine or D for the left engine. Release to cut thrust. Use the right engine to tip left and brake a rightward drift. Use the left engine to level out. Green readings indicate safe speed and angle. Both feet still need a level surface. On Pelagios V, aim for either ice cap and watch the wind streaks.
 
 ## Veilfins
 

@@ -1,0 +1,9 @@
+[DefCore]
+id=PelagoMist
+Version=9
+Category=C4D_StaticBack
+Width=362
+Height=120
+Offset=-181,-60
+HideInCreator=1
+Oversize=1

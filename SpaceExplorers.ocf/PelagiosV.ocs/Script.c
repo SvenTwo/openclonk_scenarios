@@ -12,6 +12,7 @@ func Initialize()
 	control->Prepare(true, [[Hammer, 1, 1], [Pipe, 2, 4], [Wood, 5, 10], [Metal, 6, 12], [Rock, 4, 4], [WallKit, 4, 12],
 	                        [Loam, 2, 4], [Shovel, 1, 0], [Pickaxe, 1, 0], [GrappleBow, 1, 1], [Bread, 4, 4], [Lantern, 2, 2]]);
 	var sea = LandscapeHeight() - 66 * 4;
+	PelagoMist->Cover(sea);
 	// Spread the school around the planet, clear of the undersides of the caps.
 	for (var x = 96; x < LandscapeWidth(); x += 192)
 		CreateObject(Veilfin, x, sea + RandomX(65, 150))->SetPattern((x / 192) % 4);
@@ -41,6 +42,7 @@ func LaunchMission(int selection)
 		var pad = SpaceBase->Site(pole + 60);
 		lander = CreateObjectAbove(MiningShip, pad.x, pad.level);
 		lander.landed = true;
+		CreateObject(PelagoLights)->Follow(lander);
 		lander->SetHatchOpen(true);
 		survey_goal->SetOverlayPicture(SpaceBase);
 		OnIce();
@@ -51,7 +53,7 @@ func LaunchMission(int selection)
 	survey_goal->SetOverlayPicture(craft);
 
 	var sea = LandscapeHeight() - 66 * 4;
-	lander = CreateObject(craft, LandscapeWidth() / 4 - 465, sea - 152);
+	lander = CreateObject(craft, LandscapeWidth() / 4 - 465, sea - 290);
 	if (craft == LunarLander)
 	{
 		if (selection == 1) lander->UseV1();
@@ -59,6 +61,7 @@ func LaunchMission(int selection)
 		lander->BeginApproach(LandscapeWidth() / 4, sea - 24, true);
 	}
 	else lander->BeginApproach(sea);
+	CreateObject(PelagoLights)->Follow(lander);
 	Briefing(0);
 	return lander;
 }
@@ -92,7 +95,7 @@ private func Briefing(int stage)
 		"Veilfins shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
 		"Collect the stranded veilfin on the dry floor. Return to the spacecraft with it.",
 		"Use the veilfin to open the ice roof. Swim back to the spacecraft and interact to launch.",
-		"Specimen secure. Leaving Pelagos for home."
+		"Specimen secure. Leaving Pelagios V for home."
 	];
 	var approach = "Approach: fly over either polar ice shelf. Press Down to land.";
 	if (habitat)

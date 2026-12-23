@@ -131,7 +131,7 @@ private func Display()
 	frame.globe.Symbol = this;
 	if (ocean)
 	{
-		title = "08    /    Pelagos";
+		title = "08    /    Pelagios V";
 		goal = "Land on a polar ice cap and bring home a live veilfin.";
 		danger = "Avoid electric shocks. Seal a pit and pump it dry to catch the fish.";
 	}

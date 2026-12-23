@@ -1,6 +1,7 @@
 #appendto MiningShip
 
 local Name = "Survey shuttle";
+local flight_lights;
 local landed, sea_y, speed, destination, descent, depart;
 
 public func BeginApproach(int sea)
@@ -49,8 +50,17 @@ public func ContainedDown(object crew)
 	return true;
 }
 
+private func Exhaust(int x, int y, int dx, int dy, int power)
+{
+	var side = x;
+	if (!dy) side = y; // Rear boosters are stacked vertically.
+	if (flight_lights) flight_lights->Flare(side, x, y, power);
+	return _inherited(x, y, dx, dy, power, ...);
+}
+
 private func Flight()
 {
+	if (flight_lights) flight_lights->ClearFlares();
 	if (depart)
 	{
 		++depart;
@@ -80,6 +90,7 @@ private func Flight()
 		if (remaining <= 0 && !delta)
 		{
 			landed = true;
+			if (flight_lights) flight_lights->ClearFlares();
 			RemoveTimer(this.Flight);
 			SetHatchOpen(true);
 			Sound("Structures::Elevator::Stop");
@@ -95,7 +106,9 @@ private func Flight()
 		return;
 	}
 	if (!pilot) SeatPilot(FindObject(Find_Container(this), Find_OCF(OCF_CrewMember)));
-	SetPosition(NormalizeX(GetX() + speed), sea_y - 152 + Sin(FrameCounter() * 3, 3));
+	// Enter from clear air and settle into the middle of the cloud deck.
+	var cruise = sea_y - 152 + Sin(FrameCounter() * 3, 3);
+	SetPosition(NormalizeX(GetX() + speed), Min(GetY() + 2, cruise));
 	if (speed > 0) FireBoosters(80, speed);
 	else LandingJets(25, 100);
 	if (!(FrameCounter() % 12))
