@@ -4,9 +4,11 @@ The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.o
 
 ## Mission Control
 
-Choose the assisted shuttle (1200 kg), compact V1 (650 kg) or wide V2 (900 kg). Click supplies to load a batch or cargo to unload one. The gauge counts the definition mass of every item in the hold. Personal gear travels separately. Switching craft keeps the manifest, so unload any excess before launching.
+Choose the assisted shuttle (1200 kg), compact V1 (650 kg), wide V2 (900 kg) or Base (1200 kg). Click supplies to load a batch or cargo to unload one. The gauge counts the definition mass of every item in the hold. Personal gear travels separately. Switching craft keeps the manifest, so unload any excess before launching.
 
 The crew shares one manifest. Launch locks it for a three-second countdown, then the first player pilots the craft. For Pelagos, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
+
+Base skips the flight. The crew starts at a habitat with the selected cargo. On the asteroid the deck sits at the 80th percentile of surface elevation across its footprint. Repeating steel trusses extend behind the rock. On Pelagos the habitat sits on the ice beside the shuttle that takes the specimen home.
 
 [Asteroid mining](asteroid-menu.png) and [Pelagos](pelagos-menu.png)
 

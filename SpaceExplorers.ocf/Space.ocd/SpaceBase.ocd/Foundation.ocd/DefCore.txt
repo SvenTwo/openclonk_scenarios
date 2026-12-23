@@ -1,0 +1,8 @@
+[DefCore]
+id=SpaceFoundation
+Version=9
+Category=C4D_StaticBack
+Width=120
+Height=5
+Offset=-60,0
+HideInCreator=1

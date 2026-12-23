@@ -33,6 +33,18 @@ func Initialize()
 
 func LaunchMission(int selection)
 {
+	if (selection == 3)
+	{
+		// Pick a ridge close to the landing shelf with a walkable approach.
+		var site = SpaceBase->Site(300);
+		for (var x = 340; x <= 580; x += 40)
+		{
+			var candidate = SpaceBase->Site(x);
+			if (candidate.access < site.access) site = candidate;
+		}
+		ship = SpaceBase->Deploy(site);
+		return ship;
+	}
 	if (selection)
 	{
 		ship = CreateObject(LunarLander, 1960, Ground(1960) - 247);
@@ -68,6 +80,7 @@ func InitializePlayer(int plr)
 	                  SteamEngine, Elevator, Chest, WoodenBridge, Metal, Loam, Hammer, Axe, Shovel, Pickaxe])
 		SetPlrKnowledge(plr, plan);
 	if (control) control->WaitForLaunch(crew);
+	else if (ship->GetID() == SpaceBase) ship->Board(crew);
 	else if (ship->GetID() == LunarLander && !ship.landed)
 	{
 		ship->Board(crew);

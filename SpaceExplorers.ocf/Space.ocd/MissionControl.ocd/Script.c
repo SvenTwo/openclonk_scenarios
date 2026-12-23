@@ -1,7 +1,7 @@
 // One shared manifest and countdown for the whole crew.
 // Each supply specifies an item, the size of one shipment and the initial quantity.
 local supplies, ocean, selection, panel, countdown;
-local capacities = [1200, 650, 900];
+local capacities = [1200, 650, 900, 1200];
 local Name = "Mission Control";
 
 public func Prepare(bool water, array cargo)
@@ -66,15 +66,16 @@ private func Button(proplist box, string callback, int data, int hover)
 
 private func Craft(int i)
 {
-	var x = 3 + 32 * i, color = 0xff182e44;
+	var x = 3 + 24 * i, color = 0xff182e44;
 	if (i == selection) color = 0xff15525c;
-	var card = Button(Box(x, 32, x + 30, 51, color), "SelectCraft", i, 0xff25445b);
+	var card = Button(Box(x, 32, x + 22, 51, color), "SelectCraft", i, 0xff25445b);
 	card.preview = Box(2, 6, 44, 94, 0);
 	card.preview.Symbol = LunarLander;
 	if (!i) card.preview.Symbol = ShuttleIcon;
+	if (i == 3) card.preview.Symbol = SpaceBase;
 	if (i == 1) card.preview.GraphicsName = "V1";
-	card.title = Label(46, 10, 99, 42, ["Shuttle", "Lander V1", "Lander V2"][i]);
-	card.mode = Label(46, 38, 99, 64, Format("<c 9addec>%s</c>", ["Assisted", "Manual", "Manual"][i]));
+	card.title = Label(46, 10, 99, 42, ["Shuttle", "Lander V1", "Lander V2", "Base"][i]);
+	card.mode = Label(46, 38, 99, 64, Format("<c 9addec>%s</c>", ["Assisted", "Manual", "Manual", "On site"][i]));
 	card.limit = Label(46, 64, 99, 90, Format("%d kg", capacities[i]));
 	if (i == selection) card.edge = Box(0, 96, 100, 100, 0xff4affe2);
 	return card;
@@ -134,11 +135,12 @@ private func Display()
 		goal = "Land on a polar ice cap and bring home a live veilfin.";
 		danger = "Avoid electric shocks. Seal a pit and pump it dry to catch the fish.";
 	}
+	if (ocean && selection == 3) goal = "Start on the ice and return a live veilfin to the parked shuttle.";
 	frame.title = Label(3, 9, 76, 15, title);
 	frame.goal = Label(3, 15, 77, 20, goal);
 	frame.risk = Label(3, 20, 77, 26, Format("<c fdc384>%s</c>", danger));
-	frame.choose = Label(3, 26, 70, 32, "<c 60ebdf>01    SELECT SPACECRAFT</c>");
-	for (var i = 0; i < 3; ++i) frame[Format("craft%d", i)] = Craft(i);
+	frame.choose = Label(3, 26, 70, 32, "<c 60ebdf>01    SELECT START</c>");
+	for (var i = 0; i < GetLength(capacities); ++i) frame[Format("craft%d", i)] = Craft(i);
 	frame.stock = Label(3, 52, 47, 59, "<c 60ebdf>02    SUPPLIES</c>     + Load");
 	frame.hold = Label(50, 52, 95, 59, "<c 60ebdf>03    CARGO</c>     - Unload");
 	frame.store = Box(3, 59, 47, 84, 0);
@@ -161,14 +163,15 @@ private func Display()
 	}
 	frame.weight = Label(50, 86, 71, 98, Format("%d / %d kg", mass, limit));
 	var caption = "L A U N C H", bg = 0xff087765;
+	if (selection == 3) caption = "D E P L O Y";
 	if (mass > limit) { caption = "OVER LIMIT"; bg = 0xff923c39; }
 	if (countdown) { caption = Format("T  -  %d", countdown); bg = 0xff996120; }
 	frame.launch = Box(71, 87, 97, 97, bg);
 	if (!countdown && mass <= limit) Button(frame.launch, "Launch", 0, 0xff10977a);
 	frame.launch.text = Label(0, 0, 100, 100, caption, true);
 	var note = SupplyHint();
-	if (mass > limit) note = Format("<c ffaa75>Unload %d kg or choose a larger craft.</c>", mass - limit);
-	if (countdown) note = "<c 60ebdf>Cargo locked. Stand by for launch.</c>";
+	if (mass > limit) note = Format("<c ffaa75>Unload %d kg or select more capacity.</c>", mass - limit);
+	if (countdown) note = "<c 60ebdf>Cargo locked. Stand by.</c>";
 	frame.note = Label(3, 86, 48, 98, note);
 	if (panel) GuiClose(panel);
 	panel = GuiOpen(menu);
@@ -176,7 +179,7 @@ private func Display()
 
 public func SelectCraft(int index)
 {
-	if (countdown || index < 0 || index > 2) return;
+	if (countdown || index < 0 || index >= GetLength(capacities)) return;
 	selection = index;
 	Display();
 }

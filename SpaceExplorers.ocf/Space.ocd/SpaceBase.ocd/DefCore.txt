@@ -1,0 +1,12 @@
+[DefCore]
+id=SpaceBase
+Version=9
+Category=C4D_Structure
+Width=110
+Height=55
+Offset=-55,-27
+Vertices=2
+VertexX=-42,42
+VertexY=21,21
+VertexFriction=100,100
+Mass=5000

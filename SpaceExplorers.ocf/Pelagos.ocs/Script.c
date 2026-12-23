@@ -1,5 +1,5 @@
 static control;
-static lander, survey_goal, survey_stage;
+static habitat, lander, survey_goal, survey_stage;
 
 func Initialize()
 {
@@ -22,8 +22,10 @@ func Initialize()
 		if (Abs(x % 192 - 96) < 22) continue;
 		var y = LandscapeHeight() - 1;
 		while (y > sea && !GBackLiquid(x, y)) --y;
-		if (y > sea + 64 && GBackLiquid(x, y - 60))
-			CreateObject(GlassCoral, x, y - 28)->Grow(Random(3));
+		// Embed the root line eight pixels below the local floor, including on steep lips.
+		while (y < LandscapeHeight() - 9 && !GBackSolid(x, y + 8)) ++y;
+		if (y > sea + 64 && GBackSolid(x, y + 8) && GBackLiquid(x, y - 60))
+			CreateObject(GlassCoral, x, y - 22)->Grow(Random(3));
 	}
 }
 
@@ -31,6 +33,19 @@ func LaunchMission(int selection)
 {
 	survey_goal = CreateObject(Goal_Script);
 	survey_goal->SetName("A spark in the deep");
+	if (selection == 3)
+	{
+		// Leave room for the recovery shuttle on the same ice shelf.
+		var pole = LandscapeWidth() / 4;
+		habitat = SpaceBase->Deploy(SpaceBase->Site(pole - 62));
+		var pad = SpaceBase->Site(pole + 60);
+		lander = CreateObjectAbove(MiningShip, pad.x, pad.level);
+		lander.landed = true;
+		lander->SetHatchOpen(true);
+		survey_goal->SetOverlayPicture(SpaceBase);
+		OnIce();
+		return habitat;
+	}
 	var craft = MiningShip;
 	if (selection) craft = LunarLander;
 	survey_goal->SetOverlayPicture(craft);
@@ -61,6 +76,7 @@ func InitializePlayer(int plr)
 	for (var plan in [Pump, Flagpole, Basement, WindGenerator, Chest, Compensator, ToolsWorkshop])
 		SetPlrKnowledge(plr, plan);
 	if (control) control->WaitForLaunch(crew);
+	else if (habitat) habitat->Board(crew);
 	else if (!survey_stage) lander->Board(crew);
 	else crew->SetPosition(lander->GetX(), lander->GetY() + 16);
 	SetPlayerZoomByViewRange(plr, 490, 0, PLRZOOM_Direct | PLRZOOM_Set);
@@ -79,6 +95,11 @@ private func Briefing(int stage)
 		"Specimen secure. Leaving Pelagos for home."
 	];
 	var approach = "Approach: fly over either polar ice shelf. Press Down to land.";
+	if (habitat)
+	{
+		approach = "Your supplies are in the base. The return shuttle is parked beside it.";
+		hints[3] = "Carry the stranded veilfin to the parked shuttle.";
+	}
 	if (lander->GetID() == LunarLander)
 	{
 		hints[0] = LunarLander.Description;
@@ -88,7 +109,7 @@ private func Briefing(int stage)
 		approach,
 		"Survey: approach from above to herd a veilfin down into a pit. Stay back to avoid its shock.",
 		"Capture: build a pump on the cap with a hammer, 1 wood and 3 metal. It needs no generator. Connect a source pipe, drop its end in the low center of a pit, and discharge outside it. Stay inside and aim a wall kit straight up between the two rims to seal the pit.",
-		"Recovery: pick up the fish and use it beneath the ice roof to open a passage. Swim back and interact with the spacecraft. All supplies are in its hold.");
+		"Recovery: pick up the fish and use it beneath the ice roof to open a passage. Swim back and interact with the spacecraft. Collect supplies from your starting location.");
 	survey_goal.hint = hints[stage];
 	for (var i = 0; i < GetPlayerCount(); ++i) ShowBriefing(GetPlayerByIndex(i));
 }
