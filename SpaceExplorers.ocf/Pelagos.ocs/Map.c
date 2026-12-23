@@ -3,9 +3,9 @@
 protected func InitializeMap(proplist map)
 {
 	var sea = map.Hgt - 66;
-	// Only the surface row has open sky behind the water.
-	Draw("^Water", nil, [0, sea, map.Wdt, 1]);
-	Draw("Water", nil, [0, sea + 1, map.Wdt, 65]);
+	// Only the top four rows have open sky behind the water.
+	Draw("^Water", nil, [0, sea, map.Wdt, 4]);
+	Draw("Water", nil, [0, sea + 4, map.Wdt, 62]);
 	// Sixteen trenches. A pair of high lips makes each one easy to seal.
 	var phase = Random(360);
 	for (var x = 0; x < map.Wdt; ++x)
