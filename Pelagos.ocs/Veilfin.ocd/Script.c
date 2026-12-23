@@ -1,6 +1,7 @@
 local Name = "Electric veilfin";
 local Description = "Use under a trench roof to discharge through the ice.";
-local heading, phase, flee, swim, beached;
+local heading, phase, flee, swim, beached, recharge;
+local depth, change_course, partner, part_at, resting;
 
 func Initialize()
 {
@@ -11,7 +12,8 @@ func Initialize()
 	SetComDir(COMD_None);
 	SetLightRange(23, 12);
 	SetLightColor(RGB(49, 142, 188));
-	AddTimer(this.SwimDeep, 2);
+	Roam();
+	AddTimer(this.Swim, 2);
 }
 
 private func Discharge(object diver)
@@ -19,7 +21,7 @@ private func Discharge(object diver)
 	var dx = WorldDeltaX(GetX(), diver->GetX()), dy = diver->GetY() - GetY();
 	heading = 1;
 	if (dx >= 0) heading = -1;
-	flee = 50;
+	recharge = 50;
 	// Trace a bright, broken arc before recoil separates the two swimmers.
 	var arc = {Prototype = Particles_Magic(), R = 130, G = 222, B = 255, Size = PV_Linear(4, 1), BlitMode = GFX_BLIT_Additive};
 	for (var i = 0; i <= 48; ++i)
@@ -36,13 +38,78 @@ private func Discharge(object diver)
 	GameCall("LifeDetected");
 }
 
-private func SwimDeep()
+private func Roam()
+{
+	partner = nil;
+	resting = false;
+	depth = LandscapeHeight() - RandomX(75, 205);
+	change_course = FrameCounter() + RandomX(110, 290);
+}
+
+private func Separate()
+{
+	if (!partner) return;
+	var other = partner;
+	heading = 1;
+	if (WorldDeltaX(GetX(), other->GetX()) > 0) heading = -1;
+	other.heading = -heading;
+	other->Roam();
+	Roam();
+}
+
+private func ChooseCourse()
+{
+	Roam();
+	if (Random(2))
+	{
+		heading = Random(2) * 2 - 1;
+		return;
+	}
+	for (var fish in FindObjects(Find_ID(Veilfin), Find_Exclude(this), Find_NoContainer(), Find_Distance(245), Find_PathFree(), Sort_Distance()))
+	{
+		if (fish.partner || fish.beached || fish.flee) continue;
+		partner = fish;
+		fish.partner = this;
+		// Give the pair time to meet, but abandon a blocked approach.
+		part_at = fish.part_at = FrameCounter() + 360;
+		return;
+	}
+}
+
+private func Cruise()
+{
+	if (partner && FrameCounter() >= part_at) Separate();
+	if (!partner && FrameCounter() >= change_course) ChooseCourse();
+	if (!partner) return 4;
+
+	var dx = WorldDeltaX(GetX(), partner->GetX());
+	depth = partner->GetY();
+	if (!resting && ObjectDistance(partner) <= 32)
+	{
+		resting = partner.resting = true;
+		part_at = partner.part_at = FrameCounter() + RandomX(90, 180);
+	}
+	if (!dx) return 0;
+	if (Abs(dx) > 2)
+	{
+		heading = 1;
+		if (dx < 0) heading = -1;
+	}
+	// Back off without flipping the mesh on every small correction.
+	if (resting && Abs(dx) < 19) return -1;
+	if (resting) return 1;
+	if (Abs(dx) < 20) return 0;
+	return 5;
+}
+
+private func Swim()
 {
 	if (Contained()) return;
 	if (!GBackLiquid())
 	{
 		if (!beached)
 		{
+			Separate();
 			beached = true;
 			SetAction("Idle");
 			SetClrModulation(0xffffffff);
@@ -58,27 +125,49 @@ private func SwimDeep()
 		SetComDir(COMD_None);
 	}
 	phase = (phase + 8) % 360;
+	if (recharge) --recharge;
 	if (flee) --flee;
-	else
+	var diver = FindObject(Find_OCF(OCF_CrewMember), Find_NoContainer(), Find_Distance(80), Find_Action("Swim"), Find_PathFree(), Sort_Distance());
+	if (diver)
 	{
-		var diver = FindObject(Find_OCF(OCF_CrewMember), Find_NoContainer(), Find_Distance(40), Find_Action("Swim"), Find_PathFree(), Sort_Distance());
-		if (diver) Discharge(diver);
+		Separate();
+		var dx = WorldDeltaX(GetX(), diver->GetX());
+		if (Abs(dx) > 4)
+		{
+			heading = 1;
+			if (dx > 0) heading = -1;
+		}
+		flee = 40;
+		if (!recharge && ObjectDistance(diver) <= 40) Discharge(diver);
 	}
-	var speed = 4, duration = 74;
-	if (flee > 1) { speed = 16; duration = 23; }
-	if (!GBackLiquid(heading * 12, 0) || GetContact(-1, CNAT_Left | CNAT_Right)) heading = -heading;
-	var dy = Sin(phase, 3);
-	if (!GBackLiquid(0, 9)) dy = -5;
-	else if (GBackLiquid(0, 21) && GBackLiquid(0, 11)) dy = 4;
+
+	var speed = 8, dy = 14;
+	if (!flee)
+	{
+		speed = Cruise();
+		dy = BoundBy((depth - GetY()) / 4, -5, 5) + Sin(phase, 2);
+	}
+	else if (flee == 1) Roam();
+
+	// Follow the floor when diving and stay below ice or open air.
+	if (!GBackLiquid(heading * 12, 0))
+	{
+		heading = -heading;
+		if (flee) speed = 3;
+	}
+	if (dy > 0 && !GBackLiquid(0, 10)) dy = -2;
+	if (dy < 0 && !GBackLiquid(0, -10)) dy = 3;
 	SetXDir(heading * speed);
 	SetYDir(dy);
 	var turn = 0;
 	if (heading < 0) turn = 180;
 	this.MeshTransformation = Trans_Mul(Trans_Rotate(Sin(phase, 7), 0, 0, 1), Trans_Rotate(turn, 0, 1, 0));
 	var alpha = 62 + Sin(phase, 20);
-	if (flee > 42) alpha = 222;
+	if (recharge > 42) alpha = 222;
 	SetClrModulation(RGBa(255, 255, 255, alpha));
-	if (flee == 50 || flee == 1)
+	var duration = 74;
+	if (recharge == 50) duration = 23;
+	if (recharge == 50 || recharge == 1)
 		SetAnimationPosition(swim, Anim_Linear(GetAnimationPosition(swim), 0, GetAnimationLength("Swim"), duration, ANIM_Loop));
 }
 

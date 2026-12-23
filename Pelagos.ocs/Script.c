@@ -20,13 +20,9 @@ func Initialize()
 	                    [DynamiteBox, 2], [Bread, 12], [Lantern, 6]])
 		lander->CreateContents(supply[0], supply[1]);
 
-	// Each trench has a resident. Two lie directly under each cap.
+	// Spread the school around the planet, clear of the undersides of the caps.
 	for (var x = 96; x < LandscapeWidth(); x += 192)
-	{
-		var y = sea + 80;
-		while (y < LandscapeHeight() && GBackLiquid(x, y)) ++y;
-		CreateObject(Veilfin, x, y - 18);
-	}
+		CreateObject(Veilfin, x, sea + RandomX(65, 150));
 }
 
 func InitializePlayer(int plr)
@@ -55,7 +51,7 @@ private func Briefing(int stage)
 	survey_stage = stage;
 	var hints = [
 		"Land on an ice cap. Steer left or right, Up to hover. Press Down over the ice to deploy the landing gear.",
-		"Dive off the ice and search the seabed for faint blue light. Your suit has two minutes of air.",
+		"Dive off the ice and look underwater for faint blue light. Your suit has two minutes of air.",
 		"Veilfins shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
 		"Collect the stranded veilfin on the dry floor. Return to the shuttle with it.",
 		"Use the veilfin to open the ice roof. Swim back to the shuttle and interact to launch.",
@@ -63,7 +59,7 @@ private func Briefing(int stage)
 	];
 	survey_goal.Description = Format("<c 8deaff>%s</c>||%s||%s||%s||%s", hints[stage],
 		"Approach: fly over either polar ice shelf. Press Down to land.",
-		"Survey: look in the pits near the seabed. Watch your air and avoid electrical discharges.",
+		"Survey: approach from above to herd a veilfin down into a pit. Stay back to avoid its shock.",
 		"Capture: build a pump on the cap with a hammer, 1 wood and 3 metal. It needs no generator. Connect a source pipe, drop its end in the low center of a pit, and discharge outside it. Stay inside and aim a wall kit straight up between the two rims to seal the pit.",
 		"Recovery: pick up the fish and use it beneath the ice roof to open a passage. Swim back and interact with the shuttle. All supplies are in its hold.");
 	survey_goal.hint = hints[stage];
