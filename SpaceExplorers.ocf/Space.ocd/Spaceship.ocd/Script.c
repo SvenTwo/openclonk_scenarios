@@ -72,6 +72,12 @@ public func GetPilot() { return pilot; }
 
 public func Board(object clonk)
 {
+	if (pilot && clonk && !clonk->Contained())
+	{
+		if (!clonk->Enter(this)) return false;
+		GetPlayer(clonk->GetOwner())->SetViewTarget(this, true);
+		return true;
+	}
 	if (!clonk || pilot || clonk->Contained() || !clonk->GetAlive()) return false;
 	if (!clonk->Enter(this)) return false;
 	SeatPilot(clonk);
@@ -180,7 +186,7 @@ private func FxBoardShuttleStop(object target, proplist fx, int reason, bool tem
 // Fly three laps, returning the supply ship to its original pad.
 public func StartTestFlight(object observer) { return Launch(observer, false); }
 
-private func Launch(object observer, bool manual)
+public func Launch(object observer, bool manual)
 {
 	if (GetEffect("ShuttleFlight", this)) return false;
 	SetHatchOpen(false);
@@ -342,6 +348,12 @@ private func FxShuttleFlightStop(object target, proplist fx, int reason, bool te
 {
 	if (temp) return;
 	SetPosition(fx.pad_x, fx.pad_y);
+	for (var crew in FindObjects(Find_Container(this), Find_OCF(OCF_CrewMember)))
+		if (crew != pilot)
+		{
+			crew->Exit(-10, 24);
+			GetPlayer(crew->GetOwner())->ResetCursorView();
+		}
 	SetGearStowed(false);
 	if (fx.observer && GetPlayer(fx.observer->GetOwner())->GetViewTarget() == this)
 		GetPlayer(fx.observer->GetOwner())->ResetCursorView();

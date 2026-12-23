@@ -2,7 +2,7 @@
 
 [Shuttle approach](Screenshots/approach.png) · [Ice camp](Screenshots/base.png) · [Veilfin discharge](Screenshots/dive.png)
 
-The three in-game shots use a staged camera, hidden player HUD and disabled fog of war. The game starts in flight with the building supplies in the shuttle.
+The three in-game shots use a staged camera, hidden player HUD and disabled fog of war. Choose a craft and supplies in Mission Control before starting the approach.
 
 ## Rebuild the veilfin
 
@@ -12,4 +12,4 @@ The Meshy reference task was `01a29bfc-f529-7790-80db-fcaf6eaf9bad`. The texture
 
 ## Play
 
-On Easy, steer with Left and Right, hover with Up and press Down over either ice cap. The first pilot controls the shuttle. Open the goal for instructions at any time. The walls in this mission form wide ice panels so the captured veilfin can open an escape route with an electrical discharge.
+In the shuttle, steer with Left and Right, hover with Up and press Down over either ice cap. The first pilot controls the shuttle. Open the goal for instructions at any time. The walls in this mission form wide ice panels so the captured veilfin can open an escape route with an electrical discharge.

@@ -1,3 +1,4 @@
+static control;
 static lander, survey_goal, survey_stage;
 
 func Initialize()
@@ -7,29 +8,34 @@ func Initialize()
 	CreateObject(DistantSun, 740, 104);
 	CreateObject(Rule_NoPowerNeed);
 	CreateObject(Rule_FastPump)->SetPumpSpeed(160);
+	control = CreateObject(MissionControl, LandscapeWidth() / 4, LandscapeHeight() - 440);
+	control->Prepare(true, [[Hammer, 1, 1], [Pipe, 2, 4], [Wood, 5, 10], [Metal, 6, 12], [Rock, 4, 4], [WallKit, 4, 12],
+	                        [Loam, 2, 4], [Shovel, 1, 0], [Pickaxe, 1, 0], [GrappleBow, 1, 1], [Bread, 4, 4], [Lantern, 2, 2]]);
+	var sea = LandscapeHeight() - 66 * 4;
+	// Spread the school around the planet, clear of the undersides of the caps.
+	for (var x = 96; x < LandscapeWidth(); x += 192)
+		CreateObject(Veilfin, x, sea + RandomX(65, 150))->SetPattern((x / 192) % 4);
+}
+
+func LaunchMission(int selection)
+{
 	survey_goal = CreateObject(Goal_Script);
 	survey_goal->SetName("A spark in the deep");
 	var craft = MiningShip;
-	if (SCENPAR_Difficulty == 2) craft = LunarLander;
+	if (selection) craft = LunarLander;
 	survey_goal->SetOverlayPicture(craft);
-	Briefing(0);
 
 	var sea = LandscapeHeight() - 66 * 4;
 	lander = CreateObject(craft, LandscapeWidth() / 4 - 465, sea - 152);
 	if (craft == LunarLander)
 	{
+		if (selection == 1) lander->UseV1();
 		SetWind(26);
 		lander->BeginApproach(LandscapeWidth() / 4, sea - 24, true);
 	}
 	else lander->BeginApproach(sea);
-	for (var supply in [[Hammer, 4], [Pipe, 16], [Wood, 30], [Metal, 48], [Rock, 24],
-	                    [WallKit, 24], [Loam, 16], [Shovel, 4], [Pickaxe, 4], [GrappleBow, 3],
-	                    [DynamiteBox, 2], [Bread, 12], [Lantern, 6]])
-		lander->CreateContents(supply[0], supply[1]);
-
-	// Spread the school around the planet, clear of the undersides of the caps.
-	for (var x = 96; x < LandscapeWidth(); x += 192)
-		CreateObject(Veilfin, x, sea + RandomX(65, 150))->SetPattern((x / 192) % 4);
+	Briefing(0);
+	return lander;
 }
 
 func InitializePlayer(int plr)
@@ -44,10 +50,11 @@ func InitializePlayer(int plr)
 	crew->CreateContents(Pickaxe);
 	for (var plan in [Pump, Flagpole, Basement, WindGenerator, Chest, Compensator, ToolsWorkshop])
 		SetPlrKnowledge(plr, plan);
-	if (!survey_stage) lander->Board(crew);
+	if (control) control->WaitForLaunch(crew);
+	else if (!survey_stage) lander->Board(crew);
 	else crew->SetPosition(lander->GetX(), lander->GetY() + 16);
 	SetPlayerZoomByViewRange(plr, 490, 0, PLRZOOM_Direct | PLRZOOM_Set);
-	ScheduleCall(nil, Scenario.ShowBriefing, 24, 1, plr);
+	if (lander) ScheduleCall(nil, Scenario.ShowBriefing, 24, 1, plr);
 }
 
 private func Briefing(int stage)
@@ -62,7 +69,7 @@ private func Briefing(int stage)
 		"Specimen secure. Leaving Pelagos for home."
 	];
 	var approach = "Approach: fly over either polar ice shelf. Press Down to land.";
-	if (SCENPAR_Difficulty == 2)
+	if (lander->GetID() == LunarLander)
 	{
 		hints[0] = LunarLander.Description;
 		approach = "Land on ice. Tilt against the wind to slow down, then level out. Green readings mean a safe approach. Keep drift within 8, fall within 10 and tilt within 11 degrees.";

@@ -1,3 +1,4 @@
+static control;
 static ship;
 
 private func Ground(int x)
@@ -14,25 +15,9 @@ func Initialize()
 	// Fixed display pixels, independent of the projected world's camera.
 	CreateObject(Jupiter, 238, 125);
 	CreateObject(DistantSun, 740, 104);
-	if (SCENPAR_Difficulty == 2)
-	{
-		ship = CreateObject(LunarLander, 1960, Ground(1960) - 247);
-		ship->BeginApproach(1960, Ground(1960), false);
-	}
-	else ship = CreateObjectAbove(MiningShip, 1960, Ground(1960));
-	ship->CreateContents(Dynamite, 24);
-	ship->CreateContents(DynamiteBox, 3);
-	ship->CreateContents(Pickaxe, 2);
-	ship->CreateContents(Hammer, 2);
-	ship->CreateContents(Axe, 2);
-	ship->CreateContents(GrappleBow, 2);
-	ship->CreateContents(Boompack, 6);
-	ship->CreateContents(Wood, 16);
-	ship->CreateContents(Metal, 8);
-	ship->CreateContents(Rock, 8);
-	ship->CreateContents(Loam, 4);
-	ship->CreateContents(Arrow, 2);
-	ship->CreateContents(LeadBullet, 2);
+	control = CreateObject(MissionControl, 1960, Ground(1960) - 130);
+	control->Prepare(false, [[Dynamite, 4, 12], [DynamiteBox, 1, 2], [Pickaxe, 1, 1], [Hammer, 1, 1], [Axe, 1, 0], [GrappleBow, 1, 1],
+	                         [Boompack, 2, 4], [Wood, 4, 8], [Metal, 4, 8], [Rock, 4, 0], [Loam, 2, 4], [Arrow, 2, 0]]);
 
 	CreateObjectAbove(Catapult, 52, Ground(52));
 	for (var x in [LandscapeWidth() - 27, LandscapeWidth() - 21, 26, 32, 74, 80])
@@ -44,6 +29,19 @@ func Initialize()
 	for (var x in [LandscapeWidth() - 164, 80, 121, 149])
 		CreateObjectAbove(Boompack, x, Ground(x) - 6);
 	CreateObjectAbove(Wipf, 136, Ground(136));
+}
+
+func LaunchMission(int selection)
+{
+	if (selection)
+	{
+		ship = CreateObject(LunarLander, 1960, Ground(1960) - 247);
+		if (selection == 1) ship->UseV1();
+		ship->BeginApproach(1960, Ground(1960), false);
+		CustomMessage(Format("%s|Land on the flat shelf with green readings.", ship.Description), nil, NO_OWNER, 0, 108, 0xc2f7ff, nil, nil, MSG_Top | MSG_HCenter, 450);
+	}
+	else ship = CreateObjectAbove(MiningShip, 1960, Ground(1960));
+	return ship;
 }
 
 func InitializePlayer(int plr)
@@ -69,7 +67,8 @@ func InitializePlayer(int plr)
 	for (var plan in [Flagpole, Basement, Sawmill, ToolsWorkshop, Foundry, WindGenerator,
 	                  SteamEngine, Elevator, Chest, WoodenBridge, Metal, Loam, Hammer, Axe, Shovel, Pickaxe])
 		SetPlrKnowledge(plr, plan);
-	if (ship->GetID() == LunarLander && !ship.landed)
+	if (control) control->WaitForLaunch(crew);
+	else if (ship->GetID() == LunarLander && !ship.landed)
 	{
 		ship->Board(crew);
 		CustomMessage(Format("%s|Land on the flat shelf with green readings.", ship.Description), nil, plr);

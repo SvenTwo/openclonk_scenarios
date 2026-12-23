@@ -11,6 +11,16 @@ protected func RejectCollect(id type, object obj)
 	return obj && !(obj->GetOCF() & (OCF_Collectible | OCF_CrewMember));
 }
 
+local stance = 34, nozzle = 25;
+public func UseV1()
+{
+	SetGraphics("V1");
+	stance = 12;
+	nozzle = 19;
+	SetVertex(0, VTX_X, -stance, VTX_SetPermanent);
+	SetVertex(1, VTX_X, stance, VTX_SetPermanent);
+}
+
 public func BeginApproach(int x, int y, bool water)
 {
 	SetLightRange(245, 65);
@@ -77,8 +87,8 @@ public func ContainedStop(object crew, int ctrl) { return true; }
 private func Jet(int side)
 {
 	var a = tilt / 1000;
-	var x = Cos(a, side * 8) - Sin(a, 25);
-	var y = Cos(a, 25) + Sin(a, side * 8);
+	var x = Cos(a, side * 8) - Sin(a, nozzle);
+	var y = Cos(a, nozzle) + Sin(a, side * 8);
 	CreateParticle("Magic", x, y, -Sin(a, 46) + RandomX(-4, 4), Cos(a, 46), 8,
 		{R = 255, G = PV_Linear(242, 69), B = PV_Linear(144, 8), Alpha = PV_Linear(255, 0),
 		 Size = PV_Linear(9, 2), BlitMode = GFX_BLIT_Additive}, 2);
@@ -139,14 +149,14 @@ private func Flight()
 		Message("Pad %d px|<c %s>Tilt %d   Drift %d   Fall %d</c>", target, color, tilt / 1000, vx / 100, vy / 100);
 	}
 
-	for (var x in [-34, 0, 34])
+	for (var x in [-stance, 0, stance])
 	{
 		var foot = Cos(tilt, 31, 1000) + Sin(tilt, x, 1000);
 		x = Cos(tilt, x, 1000) - Sin(tilt, 31, 1000);
 		if (GBackLiquid(x, foot)) return Retry("Open water");
 		if (!GBackSolid(x, foot)) continue;
 		if (!SafeSpeed()) return Retry("Too fast or tilted");
-		for (var leg in [-34, 34])
+		for (var leg in [-stance, stance])
 		{
 			if (!GBackSolid(leg, 36) || GBackSolid(leg, 24)) return Retry("Uneven surface");
 			if (ocean && GetMaterial(leg, 36) != Material("Ice")) return Retry("Find the ice cap");

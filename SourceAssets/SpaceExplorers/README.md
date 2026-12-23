@@ -1,12 +1,20 @@
 # Space Explorers
 
-The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagos adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Stars and difficulty options stay in each scenario so direct launches can resolve them.
+The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagos adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Both missions open Mission Control, including when launched with the former Easy and Hard shortcuts.
+
+## Mission Control
+
+Choose the assisted shuttle (1200 kg), compact V1 (650 kg) or wide V2 (900 kg). Click supplies to load a batch or cargo to unload one. The gauge counts the definition mass of every item in the hold. Personal gear travels separately. Switching craft keeps the manifest, so unload any excess before launching.
+
+The crew shares one manifest. Launch locks it for a three-second countdown, then the first player pilots the craft. For Pelagos, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
+
+[Asteroid mining](asteroid-menu.png) and [Pelagos](pelagos-menu.png)
 
 ## Lunar lander
 
-The active model is V2. Its [front](front.png) and [three-quarter](side.png) references went into Meshy multi-image task `01a2a0d9-6f72-7029-aa30-f402cf1e4e3a`. The converter extracts the magenta bands into an OpenClonk player-color overlay. [See it in flight](lander.png).
+V2 is the wide lander. Its [front](front.png) and [three-quarter](side.png) references went into Meshy multi-image task `01a2a0d9-6f72-7029-aa30-f402cf1e4e3a`. The converter extracts the magenta bands into an OpenClonk player-color overlay. [See it in flight](lander.png).
 
-V1 is the compact module from Meshy tasks `01a2a0c4-0e79-72a0-ae0f-415398e790ec` and `01a2a0c4-d4a6-76b5-b386-fdd6e2396333`. Both GLBs are here. Use `SetGraphics("V1")` on a lander to preview the old artwork. Flight and footprint are tuned for V2.
+V1 is the compact module from Meshy tasks `01a2a0c4-0e79-72a0-ae0f-415398e790ec` and `01a2a0c4-d4a6-76b5-b386-fdd6e2396333`. Both GLBs are here. The V1 option uses `UseV1()` to change the graphics, foot spacing and nozzle height together.
 
 With OpenClonk checked out beside this repository and Python 3, NumPy and Pillow installed, run `python SourceAssets/SpaceExplorers/build_lander.py` from the repository root. Rebuilding uses local files only.
 

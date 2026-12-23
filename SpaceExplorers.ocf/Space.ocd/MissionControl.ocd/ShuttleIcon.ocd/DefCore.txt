@@ -1,0 +1,8 @@
+[DefCore]
+id=ShuttleIcon
+Version=9
+Category=C4D_StaticBack
+Width=793
+Height=496
+Offset=-396,-248
+HideInCreator=1
