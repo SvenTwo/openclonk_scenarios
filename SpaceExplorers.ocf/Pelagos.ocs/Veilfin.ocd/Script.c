@@ -15,10 +15,13 @@ func Initialize()
 	swim = PlayAnimation("Swim", 5, Anim_Linear(0, 0, GetAnimationLength("Swim"), 74, ANIM_Loop));
 	SetAction("Swim");
 	SetComDir(COMD_None);
-	SetLightRange(23, 12);
-	SetLightColor(RGB(49, 142, 188));
 	Roam();
 	AddTimer(this.Swim, 2);
+}
+
+private func JoltLight(object source)
+{
+	source->CreateLight(0, 0, 88, Fx_Light.LGT_Temp, NO_OWNER, 34, 14)->SetLightColor(RGB(85, 190, 255));
 }
 
 private func Discharge(object diver)
@@ -27,6 +30,7 @@ private func Discharge(object diver)
 	heading = 1;
 	if (dx >= 0) heading = -1;
 	recharge = 50;
+	JoltLight(this);
 	// Trace a bright, broken arc before recoil separates the two swimmers.
 	var arc = {Prototype = Particles_Magic(), R = 130, G = 222, B = 255, Size = PV_Linear(4, 1), BlitMode = GFX_BLIT_Additive};
 	for (var i = 0; i <= 48; ++i)
@@ -185,6 +189,7 @@ public func ControlUse(object crew, int x, int y)
 		if (crew->GetY() - h < LandscapeHeight() - 120 || crew->GetMaterial(0, -h) != Material("Ice")) break;
 		for (var i = 0; i < h; i += 2)
 			crew->CreateParticle("ElectroSpark", 0, -i, 0, 0, 12, Particles_ElectroSpark1());
+		JoltLight(crew);
 		crew->Sound("Animals::Zap::Zap*");
 		DigFree(crew->GetX(), crew->GetY() - h, 14);
 		return true;
@@ -197,14 +202,8 @@ public func RejectEntrance(object container) { return !this.Collectible; }
 
 func Entrance(object container)
 {
-	SetLightRange(0);
 	SetClrModulation(0xffffffff);
 	GameCall("SampleSecured");
-}
-
-func Departure(object container)
-{
-	SetLightRange(23, 12);
 }
 
 local ActMap = {

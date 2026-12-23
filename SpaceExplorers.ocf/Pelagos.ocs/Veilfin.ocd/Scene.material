@@ -6,7 +6,6 @@ material PelagosVeilfin
 		{
 			ambient 1 1 1 1
 			diffuse 1 1 1 1
-			emissive 0.35 0.52 0.65 1
 			texture_unit
 			{
 				texture Veilfin.png
@@ -23,7 +22,6 @@ material PelagosLightning
 		{
 			ambient 1 1 1 1
 			diffuse 1 1 1 1
-			emissive 0.35 0.52 0.65 1
 			texture_unit
 			{
 				texture Lightning.png
@@ -40,7 +38,6 @@ material PelagosRed
 		{
 			ambient 1 1 1 1
 			diffuse 1 1 1 1
-			emissive 0.35 0.52 0.65 1
 			texture_unit
 			{
 				texture Red.png
@@ -57,7 +54,6 @@ material PelagosDark
 		{
 			ambient 1 1 1 1
 			diffuse 1 1 1 1
-			emissive 0.35 0.52 0.65 1
 			texture_unit
 			{
 				texture Dark.png

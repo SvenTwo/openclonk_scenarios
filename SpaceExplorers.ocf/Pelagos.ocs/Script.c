@@ -15,6 +15,16 @@ func Initialize()
 	// Spread the school around the planet, clear of the undersides of the caps.
 	for (var x = 96; x < LandscapeWidth(); x += 192)
 		CreateObject(Veilfin, x, sea + RandomX(65, 150))->SetPattern((x / 192) % 4);
+
+	// Grow from the seabed upward, ignoring the ice overhead and leaving the pump sumps clear.
+	for (var x = 15; x < LandscapeWidth(); x += RandomX(36, 72))
+	{
+		if (Abs(x % 192 - 96) < 22) continue;
+		var y = LandscapeHeight() - 1;
+		while (y > sea && !GBackLiquid(x, y)) --y;
+		if (y > sea + 64 && GBackLiquid(x, y - 60))
+			CreateObject(GlassCoral, x, y - 28)->Grow(Random(3));
+	}
 }
 
 func LaunchMission(int selection)
@@ -62,7 +72,7 @@ private func Briefing(int stage)
 	survey_stage = stage;
 	var hints = [
 		"Land on an ice cap. Steer left or right, Up to hover. Press Down over the ice to deploy the landing gear.",
-		"Dive off the ice and look underwater for faint blue light. Your suit has two minutes of air.",
+		"Dive off the ice and watch for translucent fish. Your suit has two minutes of air.",
 		"Veilfins shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
 		"Collect the stranded veilfin on the dry floor. Return to the spacecraft with it.",
 		"Use the veilfin to open the ice roof. Swim back to the spacecraft and interact to launch.",

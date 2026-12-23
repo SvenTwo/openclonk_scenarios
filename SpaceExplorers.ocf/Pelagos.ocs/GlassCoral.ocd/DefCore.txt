@@ -1,0 +1,7 @@
+[DefCore]
+id=GlassCoral
+Version=9
+Category=C4D_StaticBack
+Width=32
+Height=64
+Offset=-16,-32
