@@ -1,8 +1,0 @@
-[DefCore]
-id=ExplorerOceanIcon
-Version=9
-Category=C4D_StaticBack
-Width=209
-Height=209
-Offset=-104,-104
-HideInCreator=1

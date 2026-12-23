@@ -1,6 +1,6 @@
 # Space Explorers
 
-The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagos adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Both missions open Mission Control, including when launched with the former Easy and Hard shortcuts.
+The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagos adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Both missions open Mission Control.
 
 ## Mission Control
 
@@ -10,9 +10,11 @@ The crew shares one manifest. Launch locks it for a three-second countdown, then
 
 [Asteroid mining](asteroid-menu.png) and [Pelagos](pelagos-menu.png)
 
-## Asteroid preview
+## Rotating previews
 
 Meshy image-to-3D task `01a2a0ea-e0cc-7651-9e42-52832a721ce5` used [the original menu illustration](Asteroid-reference.png) to make [Asteroid.glb](Asteroid.glb) with 1,970 triangles and a base color texture. Run `python SourceAssets/SpaceExplorers/build_asteroid.py` with the same dependencies as the landers. Mission Control rotates the object picture once every 360 game frames.
+
+The same command builds Pelagos. Meshy task `01a2a438-3854-776a-b986-050d5a41b33a` turned [the ocean illustration](Pelagos-reference.png) into [Pelagos.glb](Pelagos.glb) with 1,668 triangles. The exporter assigns the two polar regions to the ice material. The menu tilts the globe toward the viewer so the northern cap stays visible.
 
 ## Lunar lander
 
