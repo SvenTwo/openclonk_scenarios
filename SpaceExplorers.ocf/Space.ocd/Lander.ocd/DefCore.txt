@@ -1,0 +1,13 @@
+[DefCore]
+id=LunarLander
+Version=9
+Category=C4D_Structure
+ColorByOwner=1
+Width=82
+Height=62
+Offset=-41,-31
+Vertices=2
+VertexX=-34,34
+VertexY=30,30
+VertexFriction=100,100
+Mass=3000

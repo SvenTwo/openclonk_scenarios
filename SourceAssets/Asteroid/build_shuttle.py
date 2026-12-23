@@ -11,7 +11,7 @@ source = Path(__file__).resolve().parent
 sys.path.insert(0, str(source.parents[2] / "openclonk/tools/mesh"))
 from glb_to_ogre import build_geometry_chunk, load_glb, pack_chunk as chunk, pack_str, read_accessor
 
-ship = source.parents[1] / "Asteroid.ocs/Spaceship.ocd"
+ship = source.parents[1] / "SpaceExplorers.ocf/Space.ocd/Spaceship.ocd"
 gltf, data = load_glb(source / "MiningShip.glb")
 primitive = gltf["meshes"][0]["primitives"][0]
 

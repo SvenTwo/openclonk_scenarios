@@ -1,0 +1,46 @@
+material ExplorerLander
+{
+	technique
+	{
+		pass
+		{
+			ambient 1 1 1 1
+			diffuse 1 1 1 1
+			emissive 0.24 0.22 0.19 1
+			texture_unit
+			{
+				texture Lander.jpg
+			}
+		}
+	}
+}
+
+material ExplorerLanderV2
+{
+	technique
+	{
+		pass
+		{
+			ambient 1 1 1 1
+			diffuse 1 1 1 1
+			emissive 0.17 0.16 0.13 1
+			texture_unit Overlay
+			{
+				texture Stripes.png
+				colour_op_ex modulate src_texture src_player_colour
+				alpha_op_ex source1 src_texture src_player_colour
+			}
+			texture_unit Hull
+			{
+				texture LanderV2.jpg
+				colour_op_ex blend_current_alpha src_current src_texture
+				alpha_op_ex add src_current src_texture
+			}
+			texture_unit Light
+			{
+				colour_op_ex modulate src_current src_diffuse
+				alpha_op_ex modulate src_current src_diffuse
+			}
+		}
+	}
+}

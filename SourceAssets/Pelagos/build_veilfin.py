@@ -1,16 +1,17 @@
-"""Build the Meshy Veilfin for OpenClonk. Run with Python 3 and numpy."""
+"""Build the Meshy Veilfin for OpenClonk. Run with Python 3 with NumPy and Pillow."""
 import math
 from pathlib import Path
 from struct import pack
 import sys
 
 import numpy as np
+from skins import bake
 
 src = Path(__file__).resolve().parent
 sys.path.insert(0, str(src.parents[2] / "openclonk/tools/mesh"))
 from glb_to_ogre import build_geometry_chunk, load_glb, pack_chunk as chunk, pack_str, read_accessor
 
-dest = src.parents[1] / "Pelagos.ocs/Veilfin.ocd"
+dest = src.parents[1] / "SpaceExplorers.ocf/Pelagos.ocs/Veilfin.ocd"
 dest.mkdir(exist_ok=True)
 gltf, data = load_glb(src / "Veilfin.glb")
 prim = gltf["meshes"][0]["primitives"][0]
@@ -29,6 +30,7 @@ pos = attribute("POSITION") * 30
 normals = attribute("NORMAL")
 uv = attribute("TEXCOORD_0")
 indices = np.array(read_accessor(gltf, data, prim["indices"]), dtype="<u2")
+bake(dest, pos, uv, indices)
 view = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
 start = view.get("byteOffset", 0)
 (dest / "Veilfin.png").write_bytes(data[start:start + view["byteLength"]])

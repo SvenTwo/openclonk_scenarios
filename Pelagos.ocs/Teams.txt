@@ -1,8 +1,0 @@
-[Teams]
-TeamColors=true
-
-	[Team]
-	id=1
-	Name=Expedition
-	Color=16777215
-	MaxPlayer=2
