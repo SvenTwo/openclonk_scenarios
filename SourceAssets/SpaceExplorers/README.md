@@ -10,6 +10,10 @@ The crew shares one manifest. Launch locks it for a three-second countdown, then
 
 [Asteroid mining](asteroid-menu.png) and [Pelagos](pelagos-menu.png)
 
+## Asteroid preview
+
+Meshy image-to-3D task `01a2a0ea-e0cc-7651-9e42-52832a721ce5` used [the original menu illustration](Asteroid-reference.png) to make [Asteroid.glb](Asteroid.glb) with 1,970 triangles and a base color texture. Run `python SourceAssets/SpaceExplorers/build_asteroid.py` with the same dependencies as the landers. Mission Control rotates the object picture once every 360 game frames.
+
 ## Lunar lander
 
 V2 is the wide lander. Its [front](front.png) and [three-quarter](side.png) references went into Meshy multi-image task `01a2a0d9-6f72-7029-aa30-f402cf1e4e3a`. The converter extracts the magenta bands into an OpenClonk player-color overlay. [See it in flight](lander.png).

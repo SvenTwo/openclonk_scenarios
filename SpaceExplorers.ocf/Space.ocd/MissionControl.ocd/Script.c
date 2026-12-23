@@ -8,8 +8,15 @@ public func Prepare(bool water, array cargo)
 {
 	this.Visibility = VIS_None;
 	ocean = water;
+	if (!ocean) AddTimer(this.RotatePreview, 1);
 	supplies = cargo;
 	selection = 0;
+}
+
+// Rotate the picture only. The GUI keeps the same object through cargo edits.
+private func RotatePreview()
+{
+	this.PictureTransformation = Trans_Mul(Trans_Scale(1260), Trans_Rotate(-16, 0, 0, 1), Trans_Rotate(FrameCounter() % 360, 0, 1, 0));
 }
 
 public func WaitForLaunch(object crew)
@@ -116,10 +123,10 @@ private func Display()
 	var title = "07    /    Asteroid mining", goal = "Reach the ruby deposits beneath the rocky crust.";
 	var danger = "Blast a path through granite. Watch your footing in low gravity.";
 	frame.globe = Box(77, 2, 98, 30, 0);
-	frame.globe.Symbol = MissionControl;
+	frame.globe.Symbol = this;
 	if (ocean)
 	{
-		frame.globe.GraphicsName = "Ocean";
+		frame.globe.Symbol = ExplorerOceanIcon;
 		title = "08    /    Pelagos";
 		goal = "Land on a polar ice cap and bring home a live veilfin.";
 		danger = "Avoid electric shocks. Seal a pit and pump it dry to catch the fish.";
