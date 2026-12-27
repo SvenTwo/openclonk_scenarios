@@ -4,6 +4,8 @@ The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.o
 
 ## Mission Control
 
+Launch from the briefing with the shuttle on Asteroid mining or Lander V2 on Pelagios V. Customize Lander opens a shared draft. OK applies it and Cancel discards it.
+
 Choose the assisted shuttle (1200 kg), compact V1 (650 kg), wide V2 (900 kg) or Base (1200 kg). Click supplies to load a batch or cargo to unload one. The gauge counts the definition mass of every item in the hold. Personal gear travels separately. Switching craft keeps the manifest, so unload any excess before launching.
 
 The crew shares one manifest. Launch locks it for a three-second countdown, then the first player pilots the craft. For Pelagios V, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
