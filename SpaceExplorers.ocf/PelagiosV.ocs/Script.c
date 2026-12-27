@@ -92,16 +92,16 @@ private func Briefing(int stage)
 	var hints = [
 		"Land on an ice cap. Steer left or right, Up to hover. Press Down over the ice to deploy the landing gear.",
 		"Dive off the ice and watch for translucent fish. Your suit has two minutes of air.",
-		"Veilfins shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
-		"Collect the stranded veilfin on the dry floor. Return to the spacecraft with it.",
-		"Use the veilfin to open the ice roof. Swim back to the spacecraft and interact to launch.",
+		"Mysterious Fish shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
+		"Pick up the stranded Mysterious Fish with both hands before it flops back into water.",
+		"Use the Mysterious Fish to open the ice roof. Swim back to the spacecraft and interact to launch.",
 		"Specimen secure. Leaving Pelagios V for home."
 	];
 	var approach = "Approach: fly over either polar ice shelf. Press Down to land.";
 	if (habitat)
 	{
 		approach = "Your supplies are in the base. The return shuttle is parked beside it.";
-		hints[3] = "Carry the stranded veilfin to the parked shuttle.";
+		hints[3] = "Carry the stranded Mysterious Fish to the parked shuttle.";
 	}
 	if (lander->GetID() == LunarLander)
 	{
@@ -110,7 +110,7 @@ private func Briefing(int stage)
 	}
 	survey_goal.Description = Format("<c 8deaff>%s</c>||%s||%s||%s||%s", hints[stage],
 		approach,
-		"Survey: approach from above to herd a veilfin down into a pit. Stay back to avoid its shock.",
+		"Survey: approach from above to herd a Mysterious Fish down into a pit. Stay back to avoid its shock.",
 		"Capture: build a pump on the cap with a hammer, 1 wood and 3 metal. It needs no generator. Connect a source pipe, drop its end in the low center of a pit, and discharge outside it. Stay inside and aim a wall kit straight up between the two rims to seal the pit.",
 		"Recovery: pick up the fish and use it beneath the ice roof to open a passage. Swim back and interact with the spacecraft. Collect supplies from your starting location.");
 	survey_goal.hint = hints[stage];

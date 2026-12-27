@@ -1,5 +1,6 @@
 local Name = "Glass coral";
 local lights, scale, facing, phase, amplitude;
+local height = 1000, offset;
 local root = 30; // Height of the root below the sprite center.
 
 public func Grow(int variant)
@@ -31,29 +32,68 @@ public func Grow(int variant)
 		PushBack(lights, {x = facing * (tip[0] - 256), y = tip[1] - 512 - 16 * root,
 		                  color = colors[Random(GetLength(colors))], start = Random(3600), layer = layer});
 	}
-	Sway();
+	offset = ObjectNumber() % 12;
+	Sway(true);
 	AddTimer(this.Sway, 1);
 }
 
-private func Sway()
+private func Crumble()
+{
+	var fragments = {
+		Prototype = Particles_Material(RGB(146, 222, 255)),
+		Alpha = PV_Linear(190, 0), Size = PV_Linear(3, 0),
+		ForceY = PV_Gravity(14), OnCollision = nil
+	};
+	CreateParticle("Dust", PV_Random(-10, 10), root - 12, PV_Random(-10, 10), PV_Random(-13, -4), PV_Random(22, 50), fragments, 24);
+	RemoveObject();
+}
+
+private func Sway(bool initial)
 {
 	var time = FrameCounter();
-	var shear = Sin(phase - (time % 432) * 3600 / 432, amplitude, 10);
+	// Stagger plants. Move every third frame and sample water and brightness every twelfth.
+	var tick = (time + offset) % 12;
+	if (!initial && tick % 3) return;
+	var sample = initial || !tick;
+	var wet = false;
+	var vertical = scale * height / 1000;
+	var shear = Sin(phase - (time % 432) * 3600 / 432, amplitude * height / 1000, 10);
 	// Translate back to the root after scaling and shearing around it.
-	SetObjDrawTransform(facing * scale, shear, -root * shear, 0, scale, root * (1000 - scale));
+	SetObjDrawTransform(facing * scale, shear, -root * shear, 0, vertical, root * (1000 - vertical));
 	var pulse = (time % 2160) * 3600 / 2160;
 	for (var tip in lights)
 	{
 		var x = (tip.x * scale + tip.y * shear) / 16;
-		var y = root * 1000 + tip.y * scale / 16;
-		var strength = Sin(tip.start + pulse, 100, 10);
-		var halo = scale * (900 + 5 * strength) / 3200;
-		var core = scale / 8;
-		var rgb = tip.color;
-		SetObjDrawTransform(halo, 0, x, 0, halo, y, tip.layer);
-		SetObjDrawTransform(core, 0, x, 0, core, y, tip.layer + 1);
-		SetClrModulation(RGBa(rgb[0], rgb[1], rgb[2], 110 + strength), tip.layer);
-		SetClrModulation(RGBa(rgb[0], rgb[1], rgb[2], 155 + strength), tip.layer + 1);
+		var y = root * 1000 + tip.y * vertical / 16;
+		if (sample)
+		{
+			if (GBackLiquid(x / 1000, y / 1000))
+			{
+				wet = true;
+				var strength = Sin(tip.start + pulse, 100, 10);
+				tip.halo = scale * (900 + 5 * strength) / 3200;
+				var rgb = tip.color;
+				SetClrModulation(RGBa(rgb[0], rgb[1], rgb[2], 110 + strength), tip.layer);
+				SetClrModulation(RGBa(rgb[0], rgb[1], rgb[2], 155 + strength), tip.layer + 1);
+			}
+			else if (initial || tip.halo)
+			{
+				// A zero modulation resets the overlay. Keep one invisible color bit.
+				SetClrModulation(0x00000001, tip.layer);
+				SetClrModulation(0x00000001, tip.layer + 1);
+				tip.halo = 0;
+			}
+		}
+		if (!tip.halo) continue;
+		SetObjDrawTransform(tip.halo, 0, x, 0, tip.halo, y, tip.layer);
+		SetObjDrawTransform(scale / 8, 0, x, 0, scale / 8, y, tip.layer + 1);
+	}
+	if (sample)
+	{
+		// Check the exposed stem only if all tips are out of water.
+		if (wet || GBackLiquid(0, root - 14) || GBackLiquid(0, 0)) height = Min(1000, height + 24);
+		else height -= 12;
+		if (height <= 240) return Crumble();
 	}
 }
 

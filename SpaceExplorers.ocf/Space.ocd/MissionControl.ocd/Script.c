@@ -132,10 +132,10 @@ private func Display()
 	if (ocean)
 	{
 		title = "08    /    Pelagios V";
-		goal = "Land on a polar ice cap and bring home a live veilfin.";
+		goal = "Land on a polar ice cap and bring home a live Mysterious Fish.";
 		danger = "Avoid electric shocks. Seal a pit and pump it dry to catch the fish.";
 	}
-	if (ocean && selection == 3) goal = "Start on the ice and return a live veilfin to the parked shuttle.";
+	if (ocean && selection == 3) goal = "Start on the ice and return a live Mysterious Fish to the parked shuttle.";
 	frame.title = Label(3, 9, 76, 15, title);
 	frame.goal = Label(3, 15, 77, 20, goal);
 	frame.risk = Label(3, 20, 77, 26, Format("<c fdc384>%s</c>", danger));

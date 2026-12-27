@@ -224,7 +224,7 @@ public func Interact(object crew)
 	Sound("Structures::DoorClose*");
 	if (ocean && !GameCall("CanDepart", crew, this))
 	{
-		Message("Down to exit. Bring a veilfin to launch.");
+		Message("Down to exit. Bring a Mysterious Fish to launch.");
 		return true;
 	}
 	SetLightRange(245, 65);
