@@ -8,7 +8,23 @@ src = Path(__file__).resolve().parent
 sys.path.insert(0, str(src.parents[2] / "openclonk/tools/mesh"))
 from glb_to_ogre import build_geometry_chunk, load_glb, pack_chunk, pack_str, read_accessor
 
-def export(source, dest, material, height, mesh_file, texture_file, polar_material=None):
+def cloud_shell(pos, indices):
+    # Map longitude and latitude independently of the surface texture atlas.
+    normals = pos / np.linalg.norm(pos, axis=1, keepdims=True)
+    u = np.arctan2(normals[:, 2], normals[:, 0]) / (2*np.pi) + 0.5
+    v = np.arccos(normals[:, 1]) / np.pi
+    # Triangles crossing the date line need a second copy of their low-U vertices.
+    faces = indices.reshape(-1, 3).copy()
+    seam = (np.ptp(u[faces], axis=1) > 0.5)[:, None] & (u[faces] < 0.5)
+    extra, remap = np.unique(faces[seam], return_inverse=True)
+    faces[seam] = len(pos) + remap
+    verts = np.r_[np.arange(len(pos)), extra]
+    uv = np.column_stack((u[verts], v[verts]))
+    uv[len(pos):, 0] += 1
+    return faces.ravel(), build_geometry_chunk(pos[verts] * 1.012, normals[verts], uv)
+
+
+def export(source, dest, material, height, mesh_file, texture_file, polar_material=None, cloud_material=None):
     gltf, data = load_glb(source)
     prim = gltf["meshes"][0]["primitives"][0]
 
@@ -30,8 +46,12 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
         ice = np.abs(pos[faces, 1]).min(axis=1) > height * 0.45
         groups = [(material, faces[~ice].ravel()), (polar_material, faces[ice].ravel())]
     geometry = build_geometry_chunk(pos, front(attr("NORMAL")), attr("TEXCOORD_0"))
+    parts = [(name, group, geometry) for name, group in groups]
+    if cloud_material:
+        parts.append((cloud_material, *cloud_shell(pos, indices)))
+        pos *= 1.012
     mesh = bytes([0])
-    for name, group in groups:
+    for name, group, geometry in parts:
         sub = pack_str(name) + pack("<BIB", 0, len(group), 0) + group.tobytes()
         sub += geometry + pack_chunk(0x4010, pack("<H", 4))
         mesh += pack_chunk(0x4000, sub)

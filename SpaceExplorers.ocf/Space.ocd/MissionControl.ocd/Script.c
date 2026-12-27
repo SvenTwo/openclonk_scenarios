@@ -19,7 +19,10 @@ public func Prepare(bool water, array cargo)
 // Rotate the picture only. The GUI keeps the same object through cargo edits.
 private func RotatePreview()
 {
-	var spin = Trans_Rotate(FrameCounter() % 360, 0, 1, 0);
+	// One turn in 30 seconds. Use thirds of a degree to keep each frame moving.
+	var angle = FrameCounter() % 1080;
+	var c = Cos(angle, 1000, 3), sn = Sin(angle, 1000, 3);
+	var spin = [c, 0, sn, 0, 0, 1000, 0, 0, -sn, 0, c, 0];
 	// Incline the polar axis toward the camera so the near ice cap clears the horizon.
 	if (ocean) spin = Trans_Mul(Trans_Rotate(-30, 1, 0, 0), spin);
 	this.PictureTransformation = Trans_Mul(Trans_Scale(1260), Trans_Rotate(-16, 0, 0, 1), spin);

@@ -16,9 +16,9 @@ Base skips the flight. The crew starts at a habitat with the selected cargo. On 
 
 ## Rotating previews
 
-Meshy image-to-3D task `01a2a0ea-e0cc-7651-9e42-52832a721ce5` used [the original menu illustration](Asteroid-reference.png) to make [Asteroid.glb](Asteroid.glb) with 1,970 triangles and a base color texture. Run `python SourceAssets/SpaceExplorers/build_asteroid.py` with the same dependencies as the landers. Mission Control rotates the object picture once every 360 game frames.
+Meshy image-to-3D task `01a2a0ea-e0cc-7651-9e42-52832a721ce5` used [the original menu illustration](Asteroid-reference.png) to make [Asteroid.glb](Asteroid.glb) with 1,970 triangles and a base color texture. Run `python SourceAssets/SpaceExplorers/build_asteroid.py` with the same dependencies as the landers. Mission Control rotates the object picture once every 1,080 game frames (30 seconds).
 
-The same command builds Pelagios V. Meshy task `01a2a438-3854-776a-b986-050d5a41b33a` turned [the ocean illustration](Pelagos-reference.png) into [Pelagos.glb](Pelagos.glb) with 1,668 triangles. The exporter assigns the two polar regions to the ice material. The menu tilts the globe toward the viewer so the northern cap stays visible.
+The same command builds Pelagios V. Meshy task `01a2a438-3854-776a-b986-050d5a41b33a` turned [the ocean illustration](Pelagos-reference.png) into [Pelagos.glb](Pelagos.glb) with 1,668 triangles. The exporter assigns the two polar regions to the ice material. A second shell with longitude and latitude UVs carries the drifting cloud texture. The menu tilts the globe toward the viewer so the northern cap stays visible.
 
 ## Lunar lander
 

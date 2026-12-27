@@ -46,3 +46,31 @@ material ExplorerIce
 		}
 	}
 }
+
+material ExplorerClouds
+{
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			depth_write off
+			ambient 0.8 0.9 1 1
+			diffuse 0.6 0.7 0.85 1
+			emissive 0.7 0.8 0.92 1
+			texture_unit
+			{
+				texture Clouds.png
+				tex_address_mode wrap
+				scroll_anim 0.007 0
+				// Remove the thin haze over the clearest half of the globe.
+				alpha_op_ex subtract src_texture src_manual 0.60
+			}
+			texture_unit
+			{
+				colour_op_ex source1 src_current src_current
+				alpha_op_ex add src_current src_current
+			}
+		}
+	}
+}
