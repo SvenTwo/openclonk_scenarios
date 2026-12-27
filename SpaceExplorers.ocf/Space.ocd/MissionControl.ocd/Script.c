@@ -32,7 +32,7 @@ public func WaitForLaunch(object crew)
 {
 	crew->Enter(this);
 	if (countdown)
-		MissionCamera->Orbit(craft, 116 - countdown, 72, CloseRange());
+		MissionCamera->Orbit(craft, 116 - countdown, 72);
 	else if (!panel) Display();
 }
 
@@ -256,7 +256,7 @@ public func Launch()
 	for (var entry in supplies)
 		if (entry[2]) craft->CreateContents(entry[0], entry[2]);
 	SetPosition(craft->GetX(), craft->GetY());
-	MissionCamera->Orbit(craft, 72, 72, CloseRange());
+	MissionCamera->Orbit(craft, 72, 72);
 	AddTimer(this.Tick, 1);
 }
 
@@ -297,12 +297,6 @@ private func Glyph(proplist display, array bars, array segments, int x, int colo
 		}
 }
 
-private func CloseRange()
-{
-	if (selection == 3) return 200;
-	return 400;
-}
-
 private func Tick()
 {
 	var t = countdown++ - 8;
@@ -324,7 +318,7 @@ private func Tick()
 		RemoveTimer(this.RotatePreview);
 	}
 	if (t <= 108 && !(t % 36)) Count(3 - t / 36);
-	if (t >= 36 && t <= 108) MissionCamera->Orbit(craft, 108 - t, 72, CloseRange());
+	if (t >= 36 && t <= 108) MissionCamera->Orbit(craft, 108 - t, 72);
 	if (t == 108)
 	{
 		for (var i = 0; i < GetPlayerCount(); ++i)

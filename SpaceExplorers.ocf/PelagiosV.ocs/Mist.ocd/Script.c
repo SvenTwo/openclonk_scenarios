@@ -62,11 +62,12 @@ public func TrackFlight(object craft, bool departing)
 	{
 		if (!craft.orbit_start && above_sea >= 95) craft.orbit_start = FrameCounter();
 		if (craft.orbit_start)
-			MissionCamera->Orbit(craft, FrameCounter() - craft.orbit_start, 72, 200);
+			MissionCamera->Orbit(craft, FrameCounter() - craft.orbit_start, 72);
 		else
-			MissionCamera->Flight(craft, 200);
+			MissionCamera->Flight(craft);
 		return;
 	}
 	var edge = BoundBy(Min(above_sea - 75, 255 - above_sea), 0, 30);
-	MissionCamera->Flight(craft, 275 + Cos(edge * 6, 125));
+	var half_range = (MissionCamera.ClearRange - MissionCamera.CloudRange) / 2;
+	MissionCamera->Flight(craft, MissionCamera.CloudRange + half_range + Cos(edge * 6, half_range));
 }

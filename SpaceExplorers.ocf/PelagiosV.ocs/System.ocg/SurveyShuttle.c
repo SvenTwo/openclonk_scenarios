@@ -13,7 +13,7 @@ public func BeginApproach(int sea)
 
 public func StartFlight()
 {
-	MissionCamera->Flight(this, 400);
+	MissionCamera->Flight(this);
 	AddTimer(this.Flight, 1);
 }
 

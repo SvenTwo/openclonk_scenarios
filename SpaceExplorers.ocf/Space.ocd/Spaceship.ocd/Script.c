@@ -190,7 +190,7 @@ public func Launch(object observer, bool manual)
 {
 	if (GetEffect("ShuttleFlight", this)) return false;
 	SetHatchOpen(false);
-	MissionCamera->Flight(this, 400);
+	MissionCamera->Flight(this);
 	var fx = AddEffect("ShuttleFlight", this, 1, 1, this);
 	fx.pad_x = GetX();
 	fx.pad_y = GetY();

@@ -32,7 +32,7 @@ public func BeginApproach(int x, int y, bool water)
 
 public func StartFlight()
 {
-	MissionCamera->Flight(this, 400);
+	MissionCamera->Flight(this);
 	AddTimer(this.Flight, 1);
 }
 
@@ -246,7 +246,7 @@ public func Interact(object crew)
 		px = GetX() * 1000;
 		py = GetY() * 1000;
 		vx = 0; vy = -850;
-		MissionCamera->Flight(this, 400);
+		MissionCamera->Flight(this);
 	}
 	AddTimer(this.Flight, 1);
 	return true;
