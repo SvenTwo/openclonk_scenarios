@@ -17,6 +17,10 @@ func Initialize()
 	for (var x = 96; x < LandscapeWidth(); x += 192)
 		CreateObject(Veilfin, x, sea + RandomX(65, 150))->SetPattern((x / 192) % 4);
 
+	// One patrol every other trench, with all four sizes represented.
+	for (var i = 0; i < 8; ++i)
+		CreateObject(ExplosiveFish, 192 + 384 * i, sea + RandomX(60, 120))->SetSize(i % 4);
+
 	// Grow from the seabed upward, ignoring the ice overhead and leaving the pump sumps clear.
 	for (var x = 15; x < LandscapeWidth(); x += RandomX(36, 72))
 	{
@@ -94,14 +98,16 @@ private func Briefing(int stage)
 		"Dive off the ice and watch for translucent fish. Your suit has two minutes of air.",
 		"Mysterious Fish shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
 		"Pick up the stranded Mysterious Fish with both hands before it flops back into water.",
-		"Use the Mysterious Fish to open the ice roof. Swim back to the spacecraft and interact to launch.",
+		"Carry the fish back to your spacecraft and press Interact to return home.",
 		"Specimen secure. Leaving Pelagios V for home."
 	];
 	var approach = "Approach: fly over either polar ice shelf. Press Down to land.";
 	if (habitat)
 	{
 		approach = "Your supplies are in the base. The return shuttle is parked beside it.";
-		hints[3] = "Carry the stranded Mysterious Fish to the parked shuttle.";
+		hints[3] = "Pick up the stranded Mysterious Fish before it escapes.";
+		hints[4] = "Carry the fish to the habitat or parked shuttle and press Interact to deliver it.";
+		if (lander->FindContents(Veilfin)) hints[4] = "Fish delivered. Interact with the parked shuttle to fly home.";
 	}
 	if (lander->GetID() == LunarLander)
 	{
@@ -110,9 +116,9 @@ private func Briefing(int stage)
 	}
 	survey_goal.Description = Format("<c 8deaff>%s</c>||%s||%s||%s||%s", hints[stage],
 		approach,
-		"Survey: approach from above to herd a Mysterious Fish down into a pit. Stay back to avoid its shock.",
+		"Survey: approach from above to herd a Mysterious Fish down into a pit. Stay back to avoid its shock. Red spiky fish chase divers and explode.",
 		"Capture: build a pump on the cap with a hammer, 1 wood and 3 metal. It needs no generator. Connect a source pipe, drop its end in the low center of a pit, and discharge outside it. Stay inside and aim a wall kit straight up between the two rims to seal the pit.",
-		"Recovery: pick up the fish and use it beneath the ice roof to open a passage. Swim back and interact with the spacecraft. Collect supplies from your starting location.");
+		"Recovery: plan a way out before picking up the fish. You need both hands to carry it. Return to your spacecraft and press Interact.");
 	survey_goal.hint = hints[stage];
 	for (var i = 0; i < GetPlayerCount(); ++i) ShowBriefing(GetPlayerByIndex(i));
 }
@@ -150,6 +156,15 @@ func CheckSurvey()
 	}
 	if (dry && survey_stage != 3) Briefing(3);
 	if (!dry && survey_stage >= 3) Briefing(2);
+}
+
+func DeliverToHabitat(object crew)
+{
+	var fish = crew->GetCarryHeavy();
+	if (!fish || fish->GetID() != Veilfin || !habitat || !lander || !lander.landed) return false;
+	if (!fish->Enter(lander)) return false;
+	Briefing(4);
+	return true;
 }
 
 func CanDepart(object crew, object ship)

@@ -1,8 +1,9 @@
 #include Library_CarryHeavy
+#include Library_CoralFeeding
 
 local Name = "Mysterious Fish";
-local Description = "Use under a trench roof to discharge through the ice.";
-local heading, phase, flee, swim, beached, recharge;
+local Description = "Shocks nearby swimmers. Carry it with both hands once it is stranded.";
+local phase, flee, swim, beached, recharge;
 local next_flop;
 local depth, change_course, partner, part_at, resting;
 
@@ -24,6 +25,7 @@ func Initialize()
 	SetAction("Swim");
 	SetComDir(COMD_None);
 	Roam();
+	StopFeeding();
 	AddTimer(this.Swim, 2);
 }
 
@@ -84,7 +86,7 @@ private func ChooseCourse()
 	}
 	for (var fish in FindObjects(Find_ID(Veilfin), Find_Exclude(this), Find_NoContainer(), Find_Distance(245), Find_PathFree(), Sort_Distance()))
 	{
-		if (fish.partner || fish.beached || fish.flee) continue;
+		if (fish.partner || fish.food_tip || fish.chewing_until > FrameCounter() || fish.beached || fish.flee) continue;
 		partner = fish;
 		fish.partner = this;
 		// Give the pair time to meet, but abandon a blocked approach.
@@ -144,6 +146,7 @@ private func Flop()
 	if (!beached)
 	{
 		Separate();
+		StopFeeding();
 		beached = true;
 		flee = recharge = 0;
 		SetAction("Idle");
@@ -196,10 +199,24 @@ private func Swim()
 			heading = 1;
 			if (dx > 0) heading = -1;
 		}
+		if (!flee) StopFeeding();
 		flee = 40;
 		if (!recharge && ObjectDistance(diver) <= 40) Discharge(diver);
 	}
 
+	if (flee || partner || !Feed()) MoveThroughWater();
+	var turn = 0;
+	if (heading < 0) turn = 180;
+	this.MeshTransformation = Trans_Mul(Trans_Rotate(Sin(phase, 7), 0, 0, 1), Trans_Rotate(turn, 0, 1, 0));
+	var alpha = 62 + Sin(phase, 20);
+	if (recharge > 42) alpha = 222;
+	SetClrModulation(RGBa(255, 255, 255, alpha));
+	if (recharge == 50) TailBeat(23);
+	if (recharge == 1) TailBeat(74);
+}
+
+private func MoveThroughWater()
+{
 	var speed = 8, dy = 14;
 	if (!flee)
 	{
@@ -218,14 +235,6 @@ private func Swim()
 	if (dy < 0 && !GBackLiquid(0, -10)) dy = 3;
 	SetXDir(heading * speed);
 	SetYDir(dy);
-	var turn = 0;
-	if (heading < 0) turn = 180;
-	this.MeshTransformation = Trans_Mul(Trans_Rotate(Sin(phase, 7), 0, 0, 1), Trans_Rotate(turn, 0, 1, 0));
-	var alpha = 62 + Sin(phase, 20);
-	if (recharge > 42) alpha = 222;
-	SetClrModulation(RGBa(255, 255, 255, alpha));
-	if (recharge == 50) TailBeat(23);
-	if (recharge == 1) TailBeat(74);
 }
 
 public func GetCarryBone() { return "Spine"; }
@@ -235,24 +244,6 @@ public func GetCarryTransform(object crew)
 {
 	if (GetCarrySpecial(crew)) return Trans_Translate(1000, 6500, 0);
 	return Trans_Mul(Trans_Translate(1500, 0, -1500), Trans_Rotate(90, 0, 0, 1), Trans_Scale(780));
-}
-
-// A diver on the pit floor cannot reach the ceiling with a pickaxe.
-public func ControlUse(object crew, int x, int y)
-{
-	for (var h = 1; h <= 80; ++h)
-	{
-		if (!crew->GBackSolid(0, -h)) continue;
-		if (crew->GetY() - h < LandscapeHeight() - 120 || crew->GetMaterial(0, -h) != Material("Ice")) break;
-		for (var i = 0; i < h; i += 2)
-			crew->CreateParticle("ElectroSpark", 0, -i, 0, 0, 12, Particles_ElectroSpark1());
-		JoltLight(crew);
-		crew->Sound("Animals::Zap::Zap*");
-		DigFree(crew->GetX(), crew->GetY() - h, 14);
-		return true;
-	}
-	crew->Message("Stand beneath the ice panel.");
-	return true;
 }
 
 public func RejectEntrance(object container) { return !this.Collectible || (!Contained() && GBackLiquid()); }

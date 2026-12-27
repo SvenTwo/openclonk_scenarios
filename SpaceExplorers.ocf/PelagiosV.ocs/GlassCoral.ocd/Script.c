@@ -1,6 +1,6 @@
 local Name = "Glass coral";
 local lights, scale, facing, phase, amplitude;
-local height = 1000, offset;
+local height = 1000, offset, waterline;
 local root = 30; // Height of the root below the sprite center.
 
 public func Grow(int variant)
@@ -10,6 +10,8 @@ public func Grow(int variant)
 	SetClrModulation(RGBa(146, 222, 255, 124));
 	facing = Random(2) * 2 - 1;
 	scale = RandomX(875, 1125);
+	// Fixed centerline at 80% of the full 60 px stem. Shrinking must not move the probe.
+	waterline = root - 48 * scale / 1000;
 	amplitude = RandomX(65, 95) * scale / 1000;
 	// Three complete waves around the equator, in tenths of a degree.
 	phase = 10800 * GetX() / LandscapeWidth() + RandomX(-80, 80);
@@ -37,6 +39,22 @@ public func Grow(int variant)
 	AddTimer(this.Sway, 1);
 }
 
+private func Darken(proplist tip)
+{
+	// Zero modulation would reset the overlay. Keep one invisible color bit.
+	SetClrModulation(0x00000001, tip.layer);
+	SetClrModulation(0x00000001, tip.layer + 1);
+	tip.halo = 0;
+}
+
+public func EatSeed(proplist tip)
+{
+	if (!tip.halo || !GBackLiquid(tip.dx, tip.dy)) return false;
+	Darken(tip);
+	tip.regrow = FrameCounter() + 36 * 60;
+	return true;
+}
+
 private func Crumble()
 {
 	var fragments = {
@@ -55,7 +73,12 @@ private func Sway(bool initial)
 	var tick = (time + offset) % 12;
 	if (!initial && tick % 3) return;
 	var sample = initial || !tick;
-	var wet = false;
+	if (sample)
+	{
+		if (!GBackLiquid(0, waterline)) height -= 12;
+		else if (height < 1000 && GBackLiquid(0, waterline - 5)) height = Min(1000, height + 24);
+		if (height <= 240) return Crumble();
+	}
 	var vertical = scale * height / 1000;
 	var shear = Sin(phase - (time % 432) * 3600 / 432, amplitude * height / 1000, 10);
 	// Translate back to the root after scaling and shearing around it.
@@ -65,35 +88,23 @@ private func Sway(bool initial)
 	{
 		var x = (tip.x * scale + tip.y * shear) / 16;
 		var y = root * 1000 + tip.y * vertical / 16;
+		tip.dx = x / 1000;
+		tip.dy = y / 1000;
 		if (sample)
 		{
-			if (GBackLiquid(x / 1000, y / 1000))
+			if (time >= (tip.regrow ?? 0) && GBackLiquid(tip.dx, tip.dy))
 			{
-				wet = true;
 				var strength = Sin(tip.start + pulse, 100, 10);
 				tip.halo = scale * (900 + 5 * strength) / 3200;
 				var rgb = tip.color;
 				SetClrModulation(RGBa(rgb[0], rgb[1], rgb[2], 110 + strength), tip.layer);
 				SetClrModulation(RGBa(rgb[0], rgb[1], rgb[2], 155 + strength), tip.layer + 1);
 			}
-			else if (initial || tip.halo)
-			{
-				// A zero modulation resets the overlay. Keep one invisible color bit.
-				SetClrModulation(0x00000001, tip.layer);
-				SetClrModulation(0x00000001, tip.layer + 1);
-				tip.halo = 0;
-			}
+			else if (initial || tip.halo) Darken(tip);
 		}
 		if (!tip.halo) continue;
 		SetObjDrawTransform(tip.halo, 0, x, 0, tip.halo, y, tip.layer);
 		SetObjDrawTransform(scale / 8, 0, x, 0, scale / 8, y, tip.layer + 1);
-	}
-	if (sample)
-	{
-		// Check the exposed stem only if all tips are out of water.
-		if (wet || GBackLiquid(0, root - 14) || GBackLiquid(0, 0)) height = Min(1000, height + 24);
-		else height -= 12;
-		if (height <= 240) return Crumble();
 	}
 }
 

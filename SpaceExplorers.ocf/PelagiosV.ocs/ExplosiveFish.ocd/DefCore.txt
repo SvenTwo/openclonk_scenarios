@@ -1,0 +1,13 @@
+[DefCore]
+id=ExplosiveFish
+Version=9
+Category=C4D_Object
+Width=24
+Height=22
+Offset=-12,-11
+Mass=5
+Vertices=4
+VertexX=-5,5,0,0
+VertexY=0,0,-5,5
+VertexCNAT=1,2,4,8
+Float=1
