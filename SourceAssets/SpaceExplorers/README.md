@@ -8,7 +8,7 @@ Launch from the briefing with the shuttle on Asteroid mining or Lander V2 on Pel
 
 Choose the assisted shuttle (1200 kg), compact V1 (650 kg), wide V2 (900 kg) or Base (1200 kg). Click supplies to load a batch or cargo to unload one. The gauge counts the definition mass of every item in the hold. Personal gear travels separately. Switching craft keeps the manifest, so unload any excess before launching.
 
-The crew shares one manifest. Launch locks it for a three-second countdown, then the first player pilots the craft. For Pelagios V, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
+The crew shares one manifest. Launch holds the planet in view for one second, then zooms toward the craft over two seconds. The first player takes control at GO. Flight uses a 400 px view, tightening to 150 px in the mist. On landing, the view starts at 200 px and can widen to 300 px. For Pelagios V, keep a hammer, wood, metal, pipes and wall kits to drain a pit.
 
 Base skips the flight. The crew starts at a habitat with the selected cargo. On the asteroid the deck sits at the 80th percentile of surface elevation across its footprint. Repeating steel trusses extend behind the rock. On Pelagios V the habitat sits on the ice beside the shuttle that takes the specimen home.
 

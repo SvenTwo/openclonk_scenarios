@@ -5,7 +5,8 @@ local flight_lights;
 private func Flight()
 {
 	if (flight_lights) flight_lights->ClearFlares();
-	return _inherited(...);
+	_inherited(...);
+	if (!landed) PelagoMist->TrackFlight(this, !!outbound);
 }
 
 private func Jet(int side)

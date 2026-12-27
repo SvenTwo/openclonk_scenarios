@@ -28,6 +28,11 @@ public func BeginApproach(int x, int y, bool water)
 	pad_y = y;
 	ocean = water;
 	Approach();
+}
+
+public func StartFlight()
+{
+	MissionCamera->Flight(this, 400);
 	AddTimer(this.Flight, 1);
 }
 
@@ -185,6 +190,7 @@ private func TouchDown()
 	RemoveTimer(this.Flight);
 	SetLightRange(34, 16);
 	landed = true;
+	MissionCamera->TouchDown(this);
 	hold_left = hold_right = hold_up = false;
 	tilt = spin = 0;
 	this.MeshTransformation = nil;
@@ -240,6 +246,7 @@ public func Interact(object crew)
 		px = GetX() * 1000;
 		py = GetY() * 1000;
 		vx = 0; vy = -850;
+		MissionCamera->Flight(this, 400);
 	}
 	AddTimer(this.Flight, 1);
 	return true;

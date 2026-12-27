@@ -190,6 +190,7 @@ public func Launch(object observer, bool manual)
 {
 	if (GetEffect("ShuttleFlight", this)) return false;
 	SetHatchOpen(false);
+	MissionCamera->Flight(this, 400);
 	var fx = AddEffect("ShuttleFlight", this, 1, 1, this);
 	fx.pad_x = GetX();
 	fx.pad_y = GetY();
@@ -347,6 +348,7 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 private func FxShuttleFlightStop(object target, proplist fx, int reason, bool temp)
 {
 	if (temp) return;
+	MissionCamera->TouchDown(this);
 	SetPosition(fx.pad_x, fx.pad_y);
 	for (var crew in FindObjects(Find_Container(this), Find_OCF(OCF_CrewMember)))
 		if (crew != pilot)

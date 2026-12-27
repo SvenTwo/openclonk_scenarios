@@ -50,10 +50,18 @@ func LaunchMission(int selection)
 		ship = CreateObject(LunarLander, 1960, Ground(1960) - 247);
 		if (selection == 1) ship->UseV1();
 		ship->BeginApproach(1960, Ground(1960), false);
-		CustomMessage(Format("%s|Land on the flat shelf with green readings.", ship.Description), nil, NO_OWNER, 0, 108, 0xc2f7ff, nil, nil, MSG_Top | MSG_HCenter, 450);
 	}
 	else ship = CreateObjectAbove(MiningShip, 1960, Ground(1960));
 	return ship;
+}
+
+func StartMission(int selection)
+{
+	control = nil;
+	if (selection == 3) return;
+	if (!selection) return ship->Launch(ship->GetPilot(), true);
+	ship->StartFlight();
+	CustomMessage(Format("%s|Land on the flat shelf with green readings.", ship.Description), nil, NO_OWNER, 0, 108, 0xc2f7ff, nil, nil, MSG_Top | MSG_HCenter, 450);
 }
 
 func InitializePlayer(int plr)
@@ -86,5 +94,6 @@ func InitializePlayer(int plr)
 		ship->Board(crew);
 		CustomMessage(Format("%s|Land on the flat shelf with green readings.", ship.Description), nil, plr);
 	}
-	SetPlayerZoomByViewRange(plr, 560, 0, PLRZOOM_Direct | PLRZOOM_Set);
+	if (!control && ship.camera_range) MissionCamera->Lock(plr, ship.camera_range, 0);
+	else if (!control) MissionCamera->Surface(plr);
 }

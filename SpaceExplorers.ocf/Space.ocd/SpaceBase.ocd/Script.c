@@ -44,8 +44,6 @@ public func Board(object crew)
 	crew->SetPosition(GetX() + offset, GetY() + 9);
 	crew->SetXDir(0);
 	crew->SetYDir(0);
+	MissionCamera->Surface(crew->GetOwner());
 	GetPlayer(crew->GetOwner())->ResetCursorView(true);
-	var range = 460;
-	if (FindObject(Find_ID(MiningShip))) range = 610; // Include the parked recovery shuttle.
-	SetPlayerZoomByViewRange(crew->GetOwner(), range, 0, PLRZOOM_Direct | PLRZOOM_Set);
 }

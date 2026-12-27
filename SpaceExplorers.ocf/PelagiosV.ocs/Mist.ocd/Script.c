@@ -52,3 +52,21 @@ private func Drift()
 	var opacity = (density + Sin(angle * 2, 18)) * BoundBy(76 - Cos(gap, 102), 6, 100) / 100;
 	SetClrModulation(tint | (opacity << 24));
 }
+
+// The foreground mist occupies roughly 90 to 240 pixels above the sea.
+// Ease through its edges so crossing a boundary does not snap the camera.
+public func TrackFlight(object craft, bool departing)
+{
+	var above_sea = LandscapeHeight() - 66 * 4 - craft->GetY();
+	if (departing)
+	{
+		if (!craft.orbit_start && above_sea >= 95) craft.orbit_start = FrameCounter();
+		if (craft.orbit_start)
+			MissionCamera->Orbit(craft, FrameCounter() - craft.orbit_start, 72, 200);
+		else
+			MissionCamera->Flight(craft, 200);
+		return;
+	}
+	var edge = BoundBy(Min(above_sea - 75, 255 - above_sea), 0, 30);
+	MissionCamera->Flight(craft, 275 + Cos(edge * 6, 125));
+}

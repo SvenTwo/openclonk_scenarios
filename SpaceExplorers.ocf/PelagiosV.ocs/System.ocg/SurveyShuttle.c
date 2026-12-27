@@ -9,6 +9,11 @@ public func BeginApproach(int sea)
 	sea_y = sea;
 	speed = 3;
 	SetGearStowed(true);
+}
+
+public func StartFlight()
+{
+	MissionCamera->Flight(this, 400);
 	AddTimer(this.Flight, 1);
 }
 
@@ -60,6 +65,14 @@ private func Exhaust(int x, int y, int dx, int dy, int power)
 
 private func Flight()
 {
+	// Scripted motion controls both axes, including the climb back to orbit.
+	SetSpeed(0, 0);
+	MoveShuttle();
+	if (!landed) PelagoMist->TrackFlight(this, !!depart);
+}
+
+private func MoveShuttle()
+{
 	if (flight_lights) flight_lights->ClearFlares();
 	if (depart)
 	{
@@ -90,6 +103,7 @@ private func Flight()
 		if (remaining <= 0 && !delta)
 		{
 			landed = true;
+			MissionCamera->TouchDown(this);
 			if (flight_lights) flight_lights->ClearFlares();
 			RemoveTimer(this.Flight);
 			SetHatchOpen(true);

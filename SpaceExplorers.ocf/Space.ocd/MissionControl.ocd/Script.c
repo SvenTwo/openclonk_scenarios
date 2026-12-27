@@ -1,7 +1,7 @@
 // One shared manifest and countdown for the whole crew.
 // Each supply specifies an item, the size of one shipment and the initial quantity.
 local supplies, ocean, selection, panel, countdown;
-local draft;
+local draft, craft, counter;
 local capacities = [1200, 650, 900, 1200];
 local Name = "Mission Control";
 
@@ -31,7 +31,9 @@ private func RotatePreview()
 public func WaitForLaunch(object crew)
 {
 	crew->Enter(this);
-	if (!panel) Display();
+	if (countdown)
+		MissionCamera->Orbit(craft, 116 - countdown, 72, CloseRange());
+	else if (!panel) Display();
 }
 
 public func ContainedDown() { return true; }
@@ -179,20 +181,10 @@ private func DisplayBriefing(proplist frame)
 	frame.title = Label(5, 19, 55, 27, Format("<c 60ebdf>%s</c>", title));
 	frame.report = Label(5, 26, 53, 54, report);
 	frame.objective = Label(5, 53, 53, 68, Format("<c fdc384>%s</c>", objective));
-	frame.launch = Box(5, 78, 62, 94, 0xff087765);
-	var caption = "L A U N C H";
-	if (countdown)
-	{
-		caption = Format("T  -  %d", countdown);
-		frame.launch.BackgroundColor = 0xff996120;
-	}
-	else
-	{
-		Button(frame.launch, "Launch", 0, 0xff10977a);
-		frame.customize = Button(Box(65, 80, 95, 92, 0xff203c56), "Customize", 0, 0xff306079);
-		frame.customize.text = Label(0, 0, 100, 100, "Customize Lander", true);
-	}
-	frame.launch.text = Label(0, 0, 100, 100, caption, true);
+	frame.launch = Button(Box(5, 78, 62, 94, 0xff087765), "Launch", 0, 0xff10977a);
+	frame.launch.text = Label(0, 0, 100, 100, "L A U N C H", true);
+	frame.customize = Button(Box(65, 80, 95, 92, 0xff203c56), "Customize", 0, 0xff306079);
+	frame.customize.text = Label(0, 0, 100, 100, "Customize Lander", true);
 }
 
 private func Display()
@@ -259,25 +251,94 @@ public func Change(int delta)
 public func Launch()
 {
 	if (countdown || draft || Mass(supplies) > capacities[selection]) return;
-	countdown = 3;
-	Display();
-	ScheduleCall(this, "Tick", 36, 3);
+	countdown = 1;
+	craft = GameCall("LaunchMission", selection);
+	for (var entry in supplies)
+		if (entry[2]) craft->CreateContents(entry[0], entry[2]);
+	SetPosition(craft->GetX(), craft->GetY());
+	MissionCamera->Orbit(craft, 72, 72, CloseRange());
+	AddTimer(this.Tick, 1);
+}
+
+// Large segmented lettering in font-relative units stays centered in each viewport.
+private func Count(int number)
+{
+	if (counter) GuiClose(counter);
+	var display = Box(0, 0, 100, 100, 0);
+	display.Style = GUI_Multiple | GUI_IgnoreMouse;
+	display.Priority = 1001;
+	var bars = [[0,0,50,9], [41,0,50,39], [41,35,50,74], [0,65,50,74],
+	            [0,35,9,74], [0,0,9,39], [0,33,50,42], [23,33,50,42]];
+	if (number == 3) Glyph(display, bars, [0,1,2,3,6], -25, 0xffffffff);
+	if (number == 2) Glyph(display, bars, [0,1,3,4,6], -25, 0xffffffff);
+	if (number == 1) Glyph(display, [[6,0,25,9], [16,0,25,74], [0,65,41,74]], [0,1,2], -20, 0xffffffff);
+	if (!number)
+	{
+		Glyph(display, bars, [0,2,3,4,5,7], -56, 0xff54ffdd);
+		Glyph(display, bars, [0,1,2,3,4,5], 6, 0xff54ffdd);
+	}
+	counter = GuiOpen(display);
+}
+
+private func Glyph(proplist display, array bars, array segments, int x, int color)
+{
+	for (var pad in [2, 0])
+		for (var i in segments)
+		{
+			var bar = bars[i], ink = color;
+			if (pad) ink = 0xff092037;
+			display[Format("bar%d_%d_%d", x + 60, i, pad)] = {
+				Left = Format("50%%%s", ToEmString(x + bar[0] - pad)),
+				Right = Format("50%%%s", ToEmString(x + bar[2] + pad)),
+				Top = Format("50%%%s", ToEmString(bar[1] - 37 - pad)),
+				Bottom = Format("50%%%s", ToEmString(bar[3] - 37 + pad)),
+				BackgroundColor = ink, Priority = 3 - pad, Style = GUI_IgnoreMouse
+			};
+		}
+}
+
+private func CloseRange()
+{
+	if (selection == 3) return 200;
+	return 400;
 }
 
 private func Tick()
 {
-	if (--countdown) return Display();
-	GuiClose(panel);
-	var craft = GameCall("LaunchMission", selection);
-	for (var entry in supplies)
-		if (entry[2]) craft->CreateContents(entry[0], entry[2]);
-	for (var i = 0; i < GetPlayerCount(); ++i)
+	var t = countdown++ - 8;
+	// Gravity runs even before the flight controller starts.
+	if (t <= 108 && selection != 3)
 	{
-		var crew = GetPlayer(GetPlayerByIndex(i))->GetCrew(0);
-		if (!crew || crew->Contained() != this) continue;
-		crew->Exit();
-		craft->Board(crew);
+		craft->SetSpeed(0, 0);
+		craft->SetPosition(GetX(), GetY());
 	}
-	if (!ocean && !selection && craft->GetPilot()) craft->Launch(craft->GetPilot(), true);
-	RemoveObject();
+	if (t < 0)
+	{
+		var shift = (8 + t) * 100 / 8;
+		GuiUpdate({Top = Format("-%d%%", shift), Bottom = Format("%d%%", 100 - shift)}, panel);
+		return;
+	}
+	if (!t)
+	{
+		GuiClose(panel);
+		RemoveTimer(this.RotatePreview);
+	}
+	if (t <= 108 && !(t % 36)) Count(3 - t / 36);
+	if (t >= 36 && t <= 108) MissionCamera->Orbit(craft, 108 - t, 72, CloseRange());
+	if (t == 108)
+	{
+		for (var i = 0; i < GetPlayerCount(); ++i)
+		{
+			var crew = GetPlayer(GetPlayerByIndex(i))->GetCrew(0);
+			if (!crew || crew->Contained() != this) continue;
+			crew->Exit();
+			craft->Board(crew);
+		}
+		GameCall("StartMission", selection);
+	}
+	if (t >= 128)
+	{
+		GuiClose(counter);
+		RemoveObject();
+	}
 }

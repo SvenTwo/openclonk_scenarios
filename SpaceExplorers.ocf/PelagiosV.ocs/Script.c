@@ -49,7 +49,6 @@ func LaunchMission(int selection)
 		CreateObject(PelagoLights)->Follow(lander);
 		lander->SetHatchOpen(true);
 		survey_goal->SetOverlayPicture(SpaceBase);
-		OnIce();
 		return habitat;
 	}
 	var craft = MiningShip;
@@ -66,8 +65,15 @@ func LaunchMission(int selection)
 	}
 	else lander->BeginApproach(sea);
 	CreateObject(PelagoLights)->Follow(lander);
-	Briefing(0);
 	return lander;
+}
+
+func StartMission(int selection)
+{
+	control = nil;
+	if (habitat) return OnIce();
+	lander->StartFlight();
+	Briefing(0);
 }
 
 func InitializePlayer(int plr)
@@ -86,8 +92,9 @@ func InitializePlayer(int plr)
 	else if (habitat) habitat->Board(crew);
 	else if (!survey_stage) lander->Board(crew);
 	else crew->SetPosition(lander->GetX(), lander->GetY() + 16);
-	SetPlayerZoomByViewRange(plr, 490, 0, PLRZOOM_Direct | PLRZOOM_Set);
-	if (lander) ScheduleCall(nil, Scenario.ShowBriefing, 24, 1, plr);
+	if (!control && lander.camera_range) MissionCamera->Lock(plr, lander.camera_range, 0);
+	else if (!control) MissionCamera->Surface(plr);
+	if (!control && lander) ScheduleCall(nil, Scenario.ShowBriefing, 24, 1, plr);
 }
 
 private func Briefing(int stage)
