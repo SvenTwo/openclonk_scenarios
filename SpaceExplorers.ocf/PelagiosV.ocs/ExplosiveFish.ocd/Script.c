@@ -41,13 +41,35 @@ private func Face(int pitch)
 	this.MeshTransformation = Trans_Mul(Trans_Rotate(pitch, 0, 0, 1), Trans_Rotate(yaw, 0, 1, 0), Trans_Scale(size));
 }
 
+private func Pursue(int now)
+{
+	var dx = WorldDeltaX(GetX(), target->GetX()), dy = target->GetY() - GetY();
+	var distance = Distance(0, 0, dx, dy);
+	if (!detonate)
+	{
+		if (distance <= 5 + size / 125 && PathFree(GetX(), GetY(), target->GetX(), target->GetY()))
+		{
+			detonate = now + 14;
+			Animate("Inflate", 14);
+		}
+		else Animate("Pursuit", 10);
+	}
+	// Swim runs every two frames. Avoid overshooting the diver at close range.
+	if (!distance) return SetSpeed(0, 0);
+	if (dx) heading = BoundBy(dx, -1, 1);
+	Face(heading * (Angle(0, 0, Abs(dx), dy) - 90));
+	var speed = Min(24, distance * 5);
+	SetSpeed(speed * dx / distance, speed * dy / distance);
+}
+
 private func Swim()
 {
 	var now = FrameCounter();
 	if (detonate)
 	{
 		if (now >= detonate) return Explode(blast);
-		SetSpeed(0, 0);
+		// Keep chasing the original diver without restarting the fuse.
+		if (target && !target->Contained() && GBackLiquid()) Pursue(now);
 		return;
 	}
 	if (!GBackLiquid())
@@ -75,23 +97,7 @@ private func Swim()
 		if (diver && !target) StopFeeding();
 		target = diver;
 	}
-	if (target && !target->Contained() && target->GBackLiquid())
-	{
-		var dx = WorldDeltaX(GetX(), target->GetX()), dy = target->GetY() - GetY();
-		var distance = Distance(0, 0, dx, dy);
-		if (distance <= 5 + size / 125 && PathFree(GetX(), GetY(), target->GetX(), target->GetY()))
-		{
-			SetSpeed(0, 0);
-			detonate = now + 14;
-			Animate("Inflate", 14);
-			return;
-		}
-		if (dx) heading = BoundBy(dx, -1, 1);
-		Animate("Pursuit", 10);
-		Face(heading * (Angle(0, 0, Abs(dx), dy) - 90));
-		SetSpeed(24 * dx / Max(1, distance), 24 * dy / Max(1, distance));
-		return;
-	}
+	if (target && !target->Contained() && target->GBackLiquid()) return Pursue(now);
 	Animate("Swim", 48);
 	phase = (phase + 6) % 360;
 	if (!Feed())
