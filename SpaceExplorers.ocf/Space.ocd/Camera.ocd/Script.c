@@ -1,5 +1,6 @@
 // Ranges are landscape pixels. Lock both limits during flight and cinematics.
 local ClearRange = 800;
+local UpperCloudRange = 700;
 local CloudRange = 400;
 
 public func Lock(int player, int width, int height)

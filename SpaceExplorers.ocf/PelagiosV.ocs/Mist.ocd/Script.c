@@ -84,7 +84,13 @@ private func Drift()
 	SetClrModulation(tint | (opacity << 24));
 }
 
-// Ease through its edges so crossing a boundary does not snap the camera.
+// Ease across 15 pixels on either side of each boundary.
+private func TransitionRange(int height, int boundary, int below, int above)
+{
+	var angle = BoundBy(height - boundary + 15, 0, 30) * 6;
+	return (below + above) / 2 - Cos(angle, (above - below) / 2);
+}
+
 public func TrackFlight(object craft, bool departing)
 {
 	var above_sea = SeaY() - craft->GetY();
@@ -98,7 +104,12 @@ public func TrackFlight(object craft, bool departing)
 			MissionCamera->Flight(craft);
 		return;
 	}
-	var edge = BoundBy(Min(above_sea - CloudBase, CloudTop() - above_sea) + 15, 0, 30);
-	var half_range = (MissionCamera.ClearRange - MissionCamera.CloudRange) / 2;
-	MissionCamera->Flight(craft, MissionCamera.CloudRange + half_range + Cos(edge * 6, half_range));
+	var range;
+	if (above_sea > LayerBoundary + 15)
+		range = TransitionRange(above_sea, CloudTop(), MissionCamera.UpperCloudRange, MissionCamera.ClearRange);
+	else if (above_sea > CloudBase + 15)
+		range = TransitionRange(above_sea, LayerBoundary, MissionCamera.CloudRange, MissionCamera.UpperCloudRange);
+	else
+		range = TransitionRange(above_sea, CloudBase, MissionCamera.ClearRange, MissionCamera.CloudRange);
+	MissionCamera->Flight(craft, range);
 }

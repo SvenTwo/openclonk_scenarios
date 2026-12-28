@@ -43,6 +43,23 @@ public func WaitForLaunch(object crew)
 
 public func ContainedDown() { return true; }
 
+public func IsInteractable(object crew)
+{
+	return crew && crew->Contained() == this && panel && !caption && !draft && !countdown;
+}
+
+public func GetInteractionMetaInfo(object crew)
+{
+	return {Description = "Launch", IconID = Icon_Enter};
+}
+
+public func Interact(object crew)
+{
+	if (!IsInteractable(crew)) return false;
+	Launch();
+	return true;
+}
+
 private func Mass(array cargo)
 {
 	var mass = 0;
