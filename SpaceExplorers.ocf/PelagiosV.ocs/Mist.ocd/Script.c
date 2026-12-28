@@ -1,5 +1,22 @@
 local Name = "Cloud bank";
-local drift, altitude, phase, density, tint;
+local drift, altitude, phase, density, tint, upper_layer;
+
+// All heights here are landscape pixels above the ocean, independent of the ice caps.
+local CloudBase = 90, LayerBoundary = 240;
+
+public func SeaY() { return LandscapeHeight() - 66 * 4; }
+public func UpperDepth() { return 2 * (LayerBoundary - CloudBase); }
+public func CloudTop() { return LayerBoundary + UpperDepth(); }
+public func EntryY() { return SeaY() - CloudTop() - 31; }
+
+public func WindAt(int y)
+{
+	var wind = BoundBy(GetWind(0, 0, true), -32, 32);
+	var height = SeaY() - y;
+	if (height > CloudTop()) return 0;
+	if (height > LayerBoundary) return wind / 2;
+	return wind;
+}
 
 // Height above sea level, spacing, speed in hundredths of a pixel per frame,
 // width, height, blue tint, opacity and drawing plane.
@@ -12,29 +29,41 @@ public func Cover(int sea)
 		[138, 156, 125, 330,  96, 0x4561a0, 179, 660],
 		[117, 187, 164, 312,  54, 0x8acfee, 133, 670]
 	];
-	for (var band in bands)
+	for (var upper in [false, true])
+		for (var band in bands)
+			MakeBand(sea, band, upper);
+}
+
+private func MakeBand(int sea, array band, bool upper)
+{
+	var height = band[0], stretch = 1;
+	if (upper)
 	{
-		// Even spacing across the last-to-first gap, then break up the silhouettes.
-		var count = LandscapeWidth() / band[1];
-		for (var i = 0; i < count; ++i)
-		{
-			var x = i * LandscapeWidth() / count + RandomX(-26, 26);
-			var y = sea - band[0] + RandomX(-9, 9);
-			CreateObject(PelagoMist, x, y)->Configure(band);
-		}
+		stretch = 2;
+		height = LayerBoundary + stretch * (height - CloudBase);
+	}
+	// Even spacing across the last-to-first gap, then break up the silhouettes.
+	var count = LandscapeWidth() / band[1];
+	for (var i = 0; i < count; ++i)
+	{
+		var x = i * LandscapeWidth() / count + RandomX(-26, 26);
+		var y = sea - height + stretch * RandomX(-9, 9);
+		CreateObject(PelagoMist, x, y)->Configure(band, upper, stretch);
 	}
 }
 
-private func Configure(array band)
+private func Configure(array band, bool upper, int stretch)
 {
 	this.Plane = band[7];
-	drift = band[2];
+	upper_layer = upper;
+	drift = band[2] * 2;
+	if (upper) drift = band[2];
 	altitude = GetY();
 	phase = Random(360);
 	tint = band[5];
 	density = band[6] + RandomX(-28, 28);
 	var sx = band[3] * RandomX(850, 1190) / 362;
-	var sy = band[4] * RandomX(810, 1160) / 120;
+	var sy = stretch * band[4] * RandomX(810, 1160) / 120;
 	if (Random(2)) sx = -sx;
 	if (Random(2)) sy = -sy;
 	SetObjDrawTransform(sx, RandomX(-240, 240), 0, RandomX(-35, 35), sy, 0);
@@ -45,30 +74,31 @@ private func Configure(array band)
 private func Drift()
 {
 	var angle = (FrameCounter() / 4 + phase) % 360;
-	SetPosition(GetX(100) + drift, altitude * 100 + Sin(angle, 420), false, 100);
-	// Clearings travel through the different winds. Use the same longitude
-	// and time for every layer so gaps occasionally line up all the way through.
-	var gap = 5 * GetX() * 360 / LandscapeWidth() + (FrameCounter() % 180) * 2 + 180;
+	SetPosition(GetX(200) + drift, altitude * 200 + Sin(angle, 840), false, 200);
+	// Keep clearings aligned within each deck. The upper deck moves at half speed.
+	var travel = (FrameCounter() % 180) * 2;
+	if (upper_layer) travel = FrameCounter() % 360;
+	var gap = 5 * GetX() * 360 / LandscapeWidth() + travel + 180;
 	var opacity = (density + Sin(angle * 2, 18)) * BoundBy(76 - Cos(gap, 102), 6, 100) / 100;
+	if (upper_layer) opacity /= 2;
 	SetClrModulation(tint | (opacity << 24));
 }
 
-// The foreground mist occupies roughly 90 to 240 pixels above the sea.
 // Ease through its edges so crossing a boundary does not snap the camera.
 public func TrackFlight(object craft, bool departing)
 {
-	var above_sea = LandscapeHeight() - 66 * 4 - craft->GetY();
-	craft->CloudSound(above_sea >= 90 && above_sea <= 240);
+	var above_sea = SeaY() - craft->GetY();
+	craft->CloudSound(above_sea >= CloudBase && above_sea <= CloudTop());
 	if (departing)
 	{
-		if (!craft.orbit_start && above_sea >= 95) craft.orbit_start = FrameCounter();
+		if (!craft.orbit_start && above_sea >= CloudBase + 5) craft.orbit_start = FrameCounter();
 		if (craft.orbit_start)
-			MissionCamera->Orbit(craft, FrameCounter() - craft.orbit_start, 72);
+			MissionCamera->Orbit(craft, FrameCounter() - craft.orbit_start, 100);
 		else
 			MissionCamera->Flight(craft);
 		return;
 	}
-	var edge = BoundBy(Min(above_sea - 75, 255 - above_sea), 0, 30);
+	var edge = BoundBy(Min(above_sea - CloudBase, CloudTop() - above_sea) + 15, 0, 30);
 	var half_range = (MissionCamera.ClearRange - MissionCamera.CloudRange) / 2;
 	MissionCamera->Flight(craft, MissionCamera.CloudRange + half_range + Cos(edge * 6, half_range));
 }

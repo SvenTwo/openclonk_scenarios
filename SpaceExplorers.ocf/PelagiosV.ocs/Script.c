@@ -8,10 +8,10 @@ func Initialize()
 	CreateObject(DistantSun, 740, 104);
 	CreateObject(Rule_NoPowerNeed);
 	CreateObject(Rule_FastPump)->SetPumpSpeed(160);
-	control = CreateObject(MissionControl, LandscapeWidth() / 4, LandscapeHeight() - 440);
+	control = CreateObject(MissionControl, LandscapeWidth() / 4, PelagoMist->EntryY());
 	control->Prepare(true, [[Hammer, 1, 1], [Pipe, 2, 4], [Wood, 5, 10], [Metal, 6, 12], [Rock, 4, 4], [IceWallKit, 4, 12],
 	                        [Loam, 2, 4], [Shovel, 1, 0], [Pickaxe, 1, 0], [GrappleBow, 1, 1], [Bread, 4, 4], [Lantern, 2, 2]]);
-	var sea = LandscapeHeight() - 66 * 4;
+	var sea = PelagoMist->SeaY();
 	PelagoMist->Cover(sea);
 	// Spread the school around the planet, clear of the undersides of the caps.
 	for (var x = 96; x < LandscapeWidth(); x += 192)
@@ -55,8 +55,10 @@ func LaunchMission(int selection)
 	if (selection) craft = LunarLander;
 	survey_goal->SetOverlayPicture(craft);
 
-	var sea = LandscapeHeight() - 66 * 4;
-	lander = CreateObject(craft, LandscapeWidth() / 4 - 465, sea - 290);
+	var sea = PelagoMist->SeaY();
+	// The shuttle travels three pixels sideways for every two pixels of descent.
+	var lead = 465 + PelagoMist->UpperDepth() * 3 / 2;
+	lander = CreateObject(craft, LandscapeWidth() / 4 - lead, PelagoMist->EntryY());
 	if (craft == LunarLander)
 	{
 		if (selection == 1) lander->UseV1();
@@ -151,7 +153,7 @@ func OnIce()
 func IceCreak()
 {
 	if (survey_stage >= 5) return;
-	var sea = LandscapeHeight() - 66 * 4;
+	var sea = PelagoMist->SeaY();
 	for (var x in [LandscapeWidth() / 4, 3 * LandscapeWidth() / 4])
 		if (GetMaterial(x, sea) == Material("Ice"))
 			SoundAt("Hits::IceHit*", x, sea, {volume = 19, pitch = -68});

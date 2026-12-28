@@ -234,8 +234,8 @@ private func AnimateBriefing()
 		GuiUpdate({frame = {globe = {
 			Left = ToPercentString(5000 + 50 * phase, 1000),
 			Right = ToPercentString(95000 + 2 * phase, 1000),
-			Top = ToPercentString(11 * phase, 1000),
-			Bottom = ToPercentString(82000 - 6 * phase, 1000)
+			Top = ToPercentString(5000 + 6 * phase, 1000),
+			Bottom = ToPercentString(95000 - 19 * phase, 1000)
 		}}}, panel);
 		if (phase == 1000)
 		{
@@ -268,8 +268,8 @@ private func DisplayBriefing(proplist frame)
 {
 	if (caption)
 	{
-		frame.globe = Box(5, 0, 95, 82, 0);
-		frame.caption = Box(12, 30, 88, 52, 0);
+		frame.globe = Box(5, 5, 95, 95, 0);
+		frame.caption = Box(12, 39, 88, 61, 0);
 		frame.caption.Symbol = caption;
 		frame.caption.Priority = 2;
 	}
@@ -283,10 +283,10 @@ private func DisplayBriefing(proplist frame)
 		if (intro) frame.report.Text = frame.objective.Text = "";
 	}
 	frame.globe.Symbol = this;
+	if (caption) return;
 	frame.launch = Button(Box(5, 78, 62, 94, 0xff087765), "Launch", 0, 0xff10977a);
 	frame.launch.Priority = 3;
 	frame.launch.text = Label(0, 0, 100, 100, "L A U N C H", true);
-	if (caption) return;
 	frame.customize = Button(Box(65, 80, 95, 92, 0xff203c56), "Customize", 0, 0xff306079);
 	frame.customize.text = Label(0, 0, 100, 100, "Customize Lander", true);
 }
@@ -367,7 +367,7 @@ public func Change(int delta)
 
 public func Launch()
 {
-	if (countdown || draft || Mass(supplies) > capacities[selection]) return;
+	if (caption || countdown || draft || Mass(supplies) > capacities[selection]) return;
 	if (intro)
 	{
 		EndBriefing();

@@ -37,12 +37,16 @@ public func StartFlight()
 	AddTimer(this.Flight, 1);
 }
 
+private func ApproachLead() { return 190; }
+private func ApproachY() { return pad_y - 247; }
+private func FlightWind() { return BoundBy(GetWind(), -32, 32); }
+
 // Position and velocity use thousandths of a pixel. Angles use thousandths
 // of a degree. Preserve the subpixel remainder when crossing the seam.
 private func Approach()
 {
-	px = NormalizeX(pad_x - 190) * 1000;
-	py = (pad_y - 247) * 1000;
+	px = NormalizeX(pad_x - ApproachLead()) * 1000;
+	py = ApproachY() * 1000;
 	vx = 1450;
 	vy = 350;
 	tilt = spin = 0;
@@ -106,7 +110,7 @@ private func Jet(int side)
 private func Atmosphere()
 {
 	// Drag tends toward the moving air's speed, including at zero thrust.
-	var wind = BoundBy(GetWind(), -32, 32);
+	var wind = FlightWind();
 	vx += (wind * 25 - vx) / 170;
 	vy -= vy / 340;
 	if (wind)

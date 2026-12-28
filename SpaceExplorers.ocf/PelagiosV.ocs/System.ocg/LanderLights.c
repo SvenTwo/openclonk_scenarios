@@ -2,6 +2,11 @@
 
 local flight_lights;
 
+// Allow for the additional drift before reaching the original cloud deck.
+private func ApproachLead() { return 280; }
+private func ApproachY() { return PelagoMist->EntryY(); }
+private func FlightWind() { return PelagoMist->WindAt(GetY()); }
+
 private func Flight()
 {
 	if (flight_lights) flight_lights->ClearFlares();
