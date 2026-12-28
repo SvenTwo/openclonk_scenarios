@@ -3,6 +3,7 @@ local drift, altitude, phase, density, tint, upper_layer;
 
 // All heights here are landscape pixels above the ocean, independent of the ice caps.
 local CloudBase = 90, LayerBoundary = 240;
+local ClearAirBlend = 30;
 
 public func SeaY() { return LandscapeHeight() - 66 * 4; }
 public func UpperDepth() { return 2 * (LayerBoundary - CloudBase); }
@@ -84,11 +85,11 @@ private func Drift()
 	SetClrModulation(tint | (opacity << 24));
 }
 
-// Ease across 15 pixels on either side of each boundary.
-private func TransitionRange(int height, int boundary, int below, int above)
+// Ease between two altitudes, with zero zoom speed at both ends.
+private func TransitionRange(int height, int bottom, int top, int below, int above)
 {
-	var angle = BoundBy(height - boundary + 15, 0, 30) * 6;
-	return (below + above) / 2 - Cos(angle, (above - below) / 2);
+	var angle = BoundBy(height - bottom, 0, top - bottom) * 180;
+	return (below + above) / 2 - Cos(angle, (above - below) / 2, top - bottom);
 }
 
 public func TrackFlight(object craft, bool departing)
@@ -104,12 +105,12 @@ public func TrackFlight(object craft, bool departing)
 			MissionCamera->Flight(craft);
 		return;
 	}
-	var range;
-	if (above_sea > LayerBoundary + 15)
-		range = TransitionRange(above_sea, CloudTop(), MissionCamera.UpperCloudRange, MissionCamera.ClearRange);
-	else if (above_sea > CloudBase + 15)
-		range = TransitionRange(above_sea, LayerBoundary, MissionCamera.CloudRange, MissionCamera.UpperCloudRange);
-	else
-		range = TransitionRange(above_sea, CloudBase, MissionCamera.ClearRange, MissionCamera.CloudRange);
+	var range = MissionCamera.CloudRange;
+	if (above_sea > CloudTop())
+		range = TransitionRange(above_sea, CloudTop(), CloudTop() + ClearAirBlend, MissionCamera.UpperCloudRange, MissionCamera.ClearRange);
+	else if (above_sea > LayerBoundary)
+		range = TransitionRange(above_sea, LayerBoundary, CloudTop(), MissionCamera.CloudRange, MissionCamera.UpperCloudRange);
+	else if (above_sea < CloudBase)
+		range = TransitionRange(above_sea, CloudBase - ClearAirBlend, CloudBase, MissionCamera.ClearRange, MissionCamera.CloudRange);
 	MissionCamera->Flight(craft, range);
 }
