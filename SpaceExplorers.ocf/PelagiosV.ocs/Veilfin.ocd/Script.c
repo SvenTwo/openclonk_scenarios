@@ -160,6 +160,7 @@ private func Flop()
 		this.Collectible = true;
 		if (FrameCounter() >= next_flop)
 		{
+			Sound("Liquids::Swim*", {volume = 25, pitch = 30});
 			heading = TowardWater();
 			SetXDir(heading * RandomX(5, 9));
 			SetYDir(-RandomX(11, 16));
@@ -199,7 +200,11 @@ private func Swim()
 			heading = 1;
 			if (dx > 0) heading = -1;
 		}
-		if (!flee) StopFeeding();
+		if (!flee)
+		{
+			StopFeeding();
+			Sound("Pelagios::Call", {volume = 24, pitch = -58});
+		}
 		flee = 40;
 		if (!recharge && ObjectDistance(diver) <= 40) Discharge(diver);
 	}

@@ -51,12 +51,14 @@ public func EatSeed(proplist tip)
 {
 	if (!tip.halo || !GBackLiquid(tip.dx, tip.dy)) return false;
 	Darken(tip);
+	Sound("Liquids::Bubble*", {volume = 29, custom_falloff_distance = 140});
 	tip.regrow = FrameCounter() + 36 * 60;
 	return true;
 }
 
 private func Crumble()
 {
+	Sound("Hits::Materials::Glass::GlassBreak", {volume = 24, pitch = 25});
 	var fragments = {
 		Prototype = Particles_Material(RGB(146, 222, 255)),
 		Alpha = PV_Linear(190, 0), Size = PV_Linear(3, 0),

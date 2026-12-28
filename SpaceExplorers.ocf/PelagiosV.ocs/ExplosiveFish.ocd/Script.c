@@ -50,6 +50,7 @@ private func Pursue(int now)
 		if (distance <= 5 + size / 125 && PathFree(GetX(), GetY(), target->GetX(), target->GetY()))
 		{
 			detonate = now + 14;
+			Sound("Pelagios::Inflate", {volume = 85, pitch = (850 - size) / 18});
 			Animate("Inflate", 14);
 		}
 		else Animate("Pursuit", 10);
@@ -94,7 +95,11 @@ private func Swim()
 		next_scan = now + 12;
 		var diver = FindObject(Find_OCF(OCF_CrewMember), Find_NoContainer(), Find_Action("Swim"),
 		                       Find_Distance(105), Find_PathFree(), Sort_Distance());
-		if (diver && !target) StopFeeding();
+		if (diver && !target)
+		{
+			StopFeeding();
+			Sound("Pelagios::Call", {volume = 67, pitch = (850 - size) / 9});
+		}
 		target = diver;
 	}
 	if (target && !target->Contained() && target->GBackLiquid()) return Pursue(now);

@@ -207,6 +207,7 @@ public func Customize()
 {
 	if (countdown || draft) return;
 	// Copy the rows too. Editing a quantity must not change the confirmed cargo.
+	Sound("UI::Open", {global = true, volume = 55});
 	draft = {craft = selection, cargo = []};
 	for (var entry in supplies) PushBack(draft.cargo, entry[:]);
 	Display();
@@ -215,13 +216,16 @@ public func Customize()
 public func Cancel()
 {
 	if (!draft) return;
+	Sound("UI::Close", {global = true, volume = 55});
 	draft = nil;
 	Display();
 }
 
 public func Confirm()
 {
-	if (!draft || Mass(draft.cargo) > capacities[draft.craft]) return;
+	if (!draft) return;
+	if (Mass(draft.cargo) > capacities[draft.craft]) return Sound("UI::Error", {global = true, volume = 50});
+	Sound("UI::Confirmed", {global = true, volume = 60});
 	selection = draft.craft;
 	supplies = draft.cargo;
 	draft = nil;
@@ -231,6 +235,7 @@ public func Confirm()
 public func SelectCraft(int index)
 {
 	if (!draft || index < 0 || index >= GetLength(capacities)) return;
+	Sound("UI::Select", {global = true, volume = 55});
 	draft.craft = index;
 	Display();
 }
@@ -241,16 +246,18 @@ public func Change(int delta)
 	var entry = draft.cargo[Abs(delta) - 1];
 	if (delta > 0)
 	{
-		if (Mass(draft.cargo) + entry[1] * entry[0]->GetDefMass() > capacities[draft.craft]) return;
+		if (Mass(draft.cargo) + entry[1] * entry[0]->GetDefMass() > capacities[draft.craft]) return Sound("UI::Error", {global = true, volume = 50});
 		entry[2] += entry[1];
 	}
 	else entry[2] = Max(0, entry[2] - entry[1]);
+	Sound("UI::Click2", {global = true, volume = 55, pitch = Sign(delta) * 16});
 	Display();
 }
 
 public func Launch()
 {
 	if (countdown || draft || Mass(supplies) > capacities[selection]) return;
+	Sound("UI::Close", {global = true, volume = 50});
 	countdown = 1;
 	craft = GameCall("LaunchMission", selection);
 	for (var entry in supplies)
@@ -263,6 +270,8 @@ public func Launch()
 // Large segmented lettering in font-relative units stays centered in each viewport.
 private func Count(int number)
 {
+	if (number) Sound("UI::Tick", {global = true, volume = 78, pitch = (3 - number) * 18});
+	else Sound("UI::Ding", {global = true, volume = 76});
 	if (counter) GuiClose(counter);
 	var display = Box(0, 0, 100, 100, 0);
 	display.Style = GUI_Multiple | GUI_IgnoreMouse;

@@ -39,6 +39,7 @@ public func Deploy(proplist site)
 
 public func Board(object crew)
 {
+	Sound("Library_FlightAudio::Generator", {loop_count = 1, volume = 16, custom_falloff_distance = 145});
 	var offset = -8;
 	if (crew->GetOwner() != GetPlayerByIndex(0)) offset = 8;
 	crew->SetPosition(GetX() + offset, GetY() + 9);

@@ -18,3 +18,13 @@ public func GetInteractableObjects(array sort)
 	if (drop && destination) RemoveArrayValue(actions, drop);
 	return actions;
 }
+
+private func SuitBreathing()
+{
+	if (!GetAlive() || Contained() || !GBackLiquid(0, -6)) return;
+	var low = GetBreath() < 36 * 25;
+	if (!low && (FrameCounter() / 54) % 2) return;
+	var volume = 16;
+	if (low) volume = 36;
+	Sound("Clonk::Action::Breathing", {player = GetOwner(), volume = volume});
+}

@@ -41,6 +41,8 @@ def live_id():
 def sources(group, scenarios):
     # The web picker combines the stock Experimental folder with sibling scenarios.
     # Planet uses the same sky worktree as the desktop shortcut when available.
+    if group == "SpaceExplorers.ocf":
+        return {"": MAPS / group}
     if group != EXPERIMENTAL:
         return {"": PLANET / group}
     roots = {"": PLANET / group}
@@ -68,6 +70,8 @@ def fingerprint(roots):
                 visit(item.path)
     for root in roots.values():
         visit(root)
+        if root.name == "SpaceExplorers.ocf":
+            digest.update((HERE / "WebPlayer.c").read_bytes())
     return digest.hexdigest()
 
 
@@ -95,6 +99,13 @@ def web_source(source):
 
 def pack(group, roots, scenarios, work):
     source = web_source(roots[""])
+    if group == "SpaceExplorers.ocf":
+        # Remove this bridge when tonky.cc upgrades past the player API change.
+        source = shutil.copytree(source, work / group)
+        for mission in source.glob("*.ocs"):
+            system = mission / "System.ocg"
+            system.mkdir(exist_ok=True)
+            shutil.copyfile(HERE / "WebPlayer.c", system / "WebPlayer.c")
     if group == EXPERIMENTAL:
         stock = source
         source = work / group

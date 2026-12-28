@@ -1,4 +1,5 @@
 #include Library_Structure
+#include Library_FlightAudio
 
 local Name = "Mining ship";
 
@@ -37,12 +38,12 @@ public func SetHatchOpen(bool open)
 	else Sound("Structures::DoorClose*");
 }
 
-public func SetGearStowed(bool stow)
+public func SetGearStowed(bool stow, bool silent)
 {
 	if (stow == gear_stowed) return;
 	gear_stowed = stow;
 	MovePanel("StowGear", 6, stow, 42);
-	Sound("Structures::Elevator::Start");
+	if (!silent) Sound("Structures::Elevator::Start");
 }
 
 public func OnShownInInteractionMenuStart(bool first)
@@ -302,8 +303,10 @@ private func PilotOrbit(proplist fx)
 	}
 	fx.speed += BoundBy(desired - fx.speed, -1, 1);
 	SetPosition(NormalizeX(GetX() + fx.speed), cruise_y - fx.climb);
+	if (fx.speed) EngineSound(28 + Abs(fx.speed) * 2, -27);
+	else if (fx.boost && !direction && !fx.returning) EngineSound(80, -27);
+	else EngineSound(0);
 	if (!fx.speed) return;
-	if (Abs(fx.speed) == 1 && desired) Sound("Objects::Boompack::Launch");
 	var facing = fx.speed / Abs(fx.speed);
 	SetObjDrawTransform(facing * 1000, 0, 0, 0, 1000, 0);
 	FireBoosters(Min(100, 28 + Abs(fx.speed) * 2), Abs(fx.speed), facing);
@@ -324,7 +327,6 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 		return FX_OK;
 	}
 	if (fx.landing) t = 415 + time - fx.approach_start;
-	if (t == 0 || (t == 134 && !fx.manual)) Sound("Objects::Boompack::Launch");
 	if (t == 56) SetGearStowed(true);
 	if (t == 426) SetGearStowed(false);
 
@@ -339,8 +341,12 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 	// The regular following camera falls behind at orbital speed.
 	if (fx.observer && GetPlayer(fx.observer->GetOwner())->GetViewTarget() == this)
 		GetPlayer(fx.observer->GetOwner())->SetViewTarget(this, true);
-	LandingJets(BoundBy(Min(t, 534 - t) * 6, 0, Max(0, 100 - height / 13)), height / 10);
-	if (!fx.manual) FireBoosters(BoundBy(Min((t - 132) * 5, (415 - t) * 4), 0, 100), WorldDeltaX(prev_x, GetX()));
+	var lift_power = BoundBy(Min(t, 534 - t) * 6, 0, Max(0, 100 - height / 13));
+	var boost_power = 0;
+	if (!fx.manual) boost_power = BoundBy(Min((t - 132) * 5, (415 - t) * 4), 0, 100);
+	LandingJets(lift_power, height / 10);
+	if (boost_power) FireBoosters(boost_power, WorldDeltaX(prev_x, GetX()));
+	EngineSound(Max(lift_power, boost_power), -27);
 	if (t >= 534) return FX_Execute_Kill;
 	return FX_OK;
 }
@@ -348,6 +354,7 @@ private func FxShuttleFlightTimer(object target, proplist fx, int time)
 private func FxShuttleFlightStop(object target, proplist fx, int reason, bool temp)
 {
 	if (temp) return;
+	StopFlightSound(true);
 	MissionCamera->TouchDown(this);
 	SetPosition(fx.pad_x, fx.pad_y);
 	for (var crew in FindObjects(Find_Container(this), Find_OCF(OCF_CrewMember)))

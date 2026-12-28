@@ -18,10 +18,13 @@ public func Interact(object crew)
 	if (!IsInteractable(crew)) return false;
 	if (crew->Contained() == this) return ContainedDown(crew);
 	if (crew->FindContents(Veilfin)) return GameCall("DeliverToHabitat", crew);
-	return crew->Enter(this);
+	if (!crew->Enter(this)) return false;
+	Sound("Library_FlightAudio::Airlock", {volume = 62});
+	return true;
 }
 
 public func ContainedDown(object crew)
 {
+	Sound("Library_FlightAudio::Airlock", {volume = 62, pitch = 14});
 	return crew->Exit(0, 9);
 }

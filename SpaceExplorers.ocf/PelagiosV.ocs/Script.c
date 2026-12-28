@@ -82,6 +82,7 @@ func InitializePlayer(int plr)
 	if (!crew) return;
 	SpaceHelmet->Equip(crew);
 	crew->SetMaxBreath(36 * 120);
+	crew->AddTimer("SuitBreathing", 54);
 	crew->SetLightRange(112, 45);
 	crew->CreateContents(Shovel);
 	crew->CreateContents(WallKit);
@@ -99,6 +100,11 @@ func InitializePlayer(int plr)
 
 private func Briefing(int stage)
 {
+	if (stage != survey_stage)
+	{
+		if (stage == 2 && survey_stage == 1) Sound("UI::Ding", {global = true, volume = 55, pitch = 22});
+		if (stage == 4) Sound("UI::Confirmed", {global = true, volume = 66});
+	}
 	survey_stage = stage;
 	var hints = [
 		"Land on an ice cap. Steer left or right, Up to hover. Press Down over the ice to deploy the landing gear.",
@@ -138,7 +144,18 @@ func ShowBriefing(int plr)
 func OnIce()
 {
 	Briefing(1);
+	ScheduleCall(nil, Scenario.IceCreak, 36 * 19);
 	ScheduleCall(nil, Scenario.CheckSurvey, 12, 0x7fffffff);
+}
+
+func IceCreak()
+{
+	if (survey_stage >= 5) return;
+	var sea = LandscapeHeight() - 66 * 4;
+	for (var x in [LandscapeWidth() / 4, 3 * LandscapeWidth() / 4])
+		if (GetMaterial(x, sea) == Material("Ice"))
+			SoundAt("Hits::IceHit*", x, sea, {volume = 19, pitch = -68});
+	ScheduleCall(nil, Scenario.IceCreak, 36 * RandomX(22, 48));
 }
 
 func LifeDetected()
@@ -170,6 +187,7 @@ func DeliverToHabitat(object crew)
 	var fish = crew->GetCarryHeavy();
 	if (!fish || fish->GetID() != Veilfin || !habitat || !lander || !lander.landed) return false;
 	if (!fish->Enter(lander)) return false;
+	habitat->Sound("Library_FlightAudio::Airlock", {volume = 65});
 	Briefing(4);
 	return true;
 }
@@ -184,4 +202,8 @@ func Departing()
 	ClearScheduleCall(nil, Scenario.CheckSurvey);
 	Briefing(5);
 }
-func Recovered() { survey_goal->Fulfill(); }
+func Recovered()
+{
+	Sound("UI::Cleared", {global = true, volume = 72});
+	survey_goal->Fulfill();
+}

@@ -55,8 +55,15 @@ func LaunchMission(int selection)
 	return ship;
 }
 
+func RockRumble()
+{
+	SoundAt("Environment::Disasters::EarthquakeEnd", Random(LandscapeWidth()), LandscapeHeight() - 100, {volume = 18, pitch = -20});
+	ScheduleCall(nil, Scenario.RockRumble, 36 * RandomX(35, 70));
+}
+
 func StartMission(int selection)
 {
+	ScheduleCall(nil, Scenario.RockRumble, 36 * 30);
 	control = nil;
 	if (selection == 3) return;
 	if (!selection) return ship->Launch(ship->GetPilot(), true);

@@ -1,4 +1,5 @@
 #include Library_Structure
+#include Library_FlightAudio
 
 local Name = "Lunar lander";
 local Description = "Hold Up for both engines, Left for the right engine or Right for the left. Release to cut thrust. Land slowly and upright.";
@@ -86,6 +87,7 @@ public func ContainedDown(object crew)
 		Message("");
 		if (pilot == crew) pilot = nil;
 		GetPlayer(crew->GetOwner())->ResetCursorView(true);
+		Sound("Library_FlightAudio::Airlock", {volume = 60});
 		return crew->Exit(0, 18);
 	}
 	return true;
@@ -117,15 +119,19 @@ private func Atmosphere()
 private func Flight()
 {
 	if (!pilot || pilot->Contained() != this) SetPilot(FindObject(Find_Container(this), Find_OCF(OCF_CrewMember)));
-	if (!pilot) return;
+	if (!pilot) return StopFlightSound(false);
 	SetSpeed(0, 0);
+	var tone = -12;
+	if (stance == 12) tone = 16;
 	if (outbound)
 	{
+		EngineSound(100, tone);
 		Jet(-1); Jet(1);
 		SetPosition(GetX(), GetY() - Min(6, ++outbound / 12));
 		if (outbound >= 150)
 		{
 			RemoveTimer(this.Flight);
+			StopFlightSound(false);
 			GameCall("Recovered");
 		}
 		return;
@@ -136,6 +142,8 @@ private func Flight()
 	spin = spin * 9 / 10;
 	if (hold_up || hold_right) { spin += 95; thrust += 21; Jet(-1); }
 	if (hold_up || hold_left) { spin -= 95; thrust += 21; Jet(1); }
+	if (thrust == 21 && hold_left) tone += 12;
+	EngineSound(thrust * 100 / 42, tone);
 	tilt = BoundBy(tilt + spin, -65000, 65000);
 	this.MeshTransformation = Trans_Rotate(tilt / 1000, 0, 0, 1);
 	vx += Sin(tilt, thrust, 1000);
@@ -151,6 +159,8 @@ private func Flight()
 	{
 		var target = WorldDeltaX(GetX(), pad_x);
 		if (ocean && Abs(target) > LandscapeWidth() / 4) target = WorldDeltaX(GetX(), 3 * pad_x);
+		if (!(FrameCounter() % 32) && pad_y - GetY() < 78 && vy > 0 && !SafeSpeed())
+			Sound("UI::Tick", {volume = 55, pitch = 32, player = pilot->GetOwner()});
 		var color = "ffb25a";
 		if (SafeSpeed()) color = "8df5b3";
 		Message("Pad %d px|<c %s>Tilt %d   Drift %d   Fall %d</c>", target, color, tilt / 1000, vx / 100, vy / 100);
@@ -179,7 +189,9 @@ private func SafeSpeed()
 
 private func Retry(string reason)
 {
-	Sound("Objects::ClonkHit*");
+	StopFlightSound(false);
+	if (reason == "Open water") Sound("Liquids::Splash*");
+	else Sound("Hits::Materials::Metal::DullMetalHit*");
 	for (var crew in FindObjects(Find_Container(this), Find_OCF(OCF_CrewMember)))
 		CustomMessage(Format("%s. Retry! Keep tilt within 11 degrees, drift below 9 and fall below 11.", reason), nil, crew->GetOwner());
 	Approach();
@@ -189,6 +201,7 @@ private func TouchDown()
 {
 	RemoveTimer(this.Flight);
 	SetLightRange(34, 16);
+	StopFlightSound(true);
 	landed = true;
 	MissionCamera->TouchDown(this);
 	hold_left = hold_right = hold_up = false;

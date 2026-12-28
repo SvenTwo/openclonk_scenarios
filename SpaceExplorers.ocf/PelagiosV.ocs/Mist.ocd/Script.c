@@ -58,6 +58,7 @@ private func Drift()
 public func TrackFlight(object craft, bool departing)
 {
 	var above_sea = LandscapeHeight() - 66 * 4 - craft->GetY();
+	craft->CloudSound(above_sea >= 90 && above_sea <= 240);
 	if (departing)
 	{
 		if (!craft.orbit_start && above_sea >= 95) craft.orbit_start = FrameCounter();

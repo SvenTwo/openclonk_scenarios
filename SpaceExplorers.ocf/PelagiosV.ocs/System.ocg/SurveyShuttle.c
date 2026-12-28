@@ -8,7 +8,7 @@ public func BeginApproach(int sea)
 {
 	sea_y = sea;
 	speed = 3;
-	SetGearStowed(true);
+	SetGearStowed(true, true);
 }
 
 public func StartFlight()
@@ -44,6 +44,7 @@ public func ContainedDown(object crew)
 	var pole = NearestPole();
 	if (Abs(WorldDeltaX(GetX(), pole)) > 115)
 	{
+		Sound("UI::Error", {player = crew->GetOwner()});
 		Message("Open water! Fly over the ice.");
 		return true;
 	}
@@ -51,7 +52,6 @@ public func ContainedDown(object crew)
 	destination = pole;
 	descent = 1;
 	SetGearStowed(false);
-	Sound("Structures::Elevator::Start");
 	return true;
 }
 
@@ -82,12 +82,14 @@ private func MoveShuttle()
 		{
 			var dx = BoundBy((depart - 75) / 4, 0, 15);
 			SetPosition(NormalizeX(GetX() + dx), GetY() - Min(5, (depart - 24) / 10));
+			EngineSound(100, -27);
 			LandingJets(Max(0, 100 - dx * 10), depart);
 			FireBoosters(Min(dx * 10, 100), dx);
 		}
 		if (depart == 155)
 		{
 			RemoveTimer(this.Flight);
+			StopFlightSound(false);
 			GameCall("Recovered");
 		}
 		return;
@@ -99,9 +101,11 @@ private func MoveShuttle()
 		while (!GBackSolid(destination, floor) && floor < sea_y) ++floor;
 		var remaining = floor - 36 - GetY();
 		SetPosition(GetX() + BoundBy(delta, -3, 3), GetY() + BoundBy(remaining, 0, 2));
+		EngineSound(64, -27);
 		LandingJets(64, remaining);
 		if (remaining <= 0 && !delta)
 		{
+			StopFlightSound(true);
 			landed = true;
 			MissionCamera->TouchDown(this);
 			if (flight_lights) flight_lights->ClearFlares();
@@ -123,8 +127,19 @@ private func MoveShuttle()
 	// Enter from clear air and settle into the middle of the cloud deck.
 	var cruise = sea_y - 152 + Sin(FrameCounter() * 3, 3);
 	SetPosition(NormalizeX(GetX() + speed), Min(GetY() + 2, cruise));
-	if (speed > 0) FireBoosters(80, speed);
-	else LandingJets(25, 100);
+	if (speed)
+	{
+		var pitch = -27;
+		if (speed < 0) pitch = -15;
+		EngineSound(80, pitch);
+		if (speed > 0) FireBoosters(80, speed);
+		else LandingJets(25, 100);
+	}
+	else
+	{
+		EngineSound(25, -27);
+		LandingJets(25, 100);
+	}
 	if (!(FrameCounter() % 12))
 	{
 		var dx = WorldDeltaX(GetX(), NearestPole());
