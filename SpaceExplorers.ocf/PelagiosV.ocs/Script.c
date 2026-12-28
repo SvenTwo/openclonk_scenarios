@@ -9,7 +9,7 @@ func Initialize()
 	CreateObject(Rule_NoPowerNeed);
 	CreateObject(Rule_FastPump)->SetPumpSpeed(160);
 	control = CreateObject(MissionControl, LandscapeWidth() / 4, LandscapeHeight() - 440);
-	control->Prepare(true, [[Hammer, 1, 1], [Pipe, 2, 4], [Wood, 5, 10], [Metal, 6, 12], [Rock, 4, 4], [WallKit, 4, 12],
+	control->Prepare(true, [[Hammer, 1, 1], [Pipe, 2, 4], [Wood, 5, 10], [Metal, 6, 12], [Rock, 4, 4], [IceWallKit, 4, 12],
 	                        [Loam, 2, 4], [Shovel, 1, 0], [Pickaxe, 1, 0], [GrappleBow, 1, 1], [Bread, 4, 4], [Lantern, 2, 2]]);
 	var sea = LandscapeHeight() - 66 * 4;
 	PelagoMist->Cover(sea);
@@ -85,7 +85,7 @@ func InitializePlayer(int plr)
 	crew->AddTimer("SuitBreathing", 54);
 	crew->SetLightRange(112, 45);
 	crew->CreateContents(Shovel);
-	crew->CreateContents(WallKit);
+	crew->CreateContents(IceWallKit);
 	crew->CreateContents(Pickaxe);
 	for (var plan in [Pump, Flagpole, Basement, WindGenerator, Chest, Compensator, ToolsWorkshop])
 		SetPlrKnowledge(plr, plan);

@@ -117,7 +117,7 @@ private func SupplyHint()
 {
 	if (ocean)
 		for (var entry in draft.cargo)
-			if (!entry[2] && GetIndexOf([Hammer, Wood, Metal, Pipe, WallKit], entry[0]) >= 0)
+			if (!entry[2] && (entry[0].BridgeMaterial || GetIndexOf([Hammer, Wood, Metal, Pipe], entry[0]) >= 0))
 				return Format("<c ffaa75>Recommended for capture: %s</c>", entry[0]->GetName());
 	return "<c 9ab7cd>Click a stack to load or unload one batch.</c>";
 }
