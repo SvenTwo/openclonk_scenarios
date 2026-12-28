@@ -109,7 +109,7 @@ private func Briefing(int stage)
 	var hints = [
 		"Land on an ice cap. Steer left or right, Up to hover. Press Down over the ice to deploy the landing gear.",
 		"Dive off the ice and watch for translucent fish. Your suit has two minutes of air.",
-		"Mysterious Fish shock swimmers! Put the intake in a pit and seal it from inside with a wall kit. Pump it dry.",
+		"Mysterious Fish shock swimmers! Put the intake in a pit and seal it from inside with ice panels. Pump it dry.",
 		"Pick up the stranded Mysterious Fish with both hands before it flops back into water.",
 		"Carry the fish back to your spacecraft and press Interact to return home.",
 		"Specimen secure. Leaving Pelagios V for home."
@@ -130,7 +130,7 @@ private func Briefing(int stage)
 	survey_goal.Description = Format("<c 8deaff>%s</c>||%s||%s||%s||%s", hints[stage],
 		approach,
 		"Survey: approach from above to herd a Mysterious Fish down into a pit. Stay back to avoid its shock. Red spiky fish chase divers and explode.",
-		"Capture: build a pump on the cap with a hammer, 1 wood and 3 metal. It needs no generator. Connect a source pipe, drop its end in the low center of a pit, and discharge outside it. Stay inside and aim a wall kit straight up between the two rims to seal the pit.",
+		"Capture: build a pump on the cap with a hammer, 1 wood and 3 metal. It needs no generator. Connect a source pipe, drop its end in the low center of a pit, and discharge outside it. From inside the pit, aim straight up and overlap ice panels from rim to rim.",
 		"Recovery: plan a way out before picking up the fish. You need both hands to carry it. Return to your spacecraft and press Interact.");
 	survey_goal.hint = hints[stage];
 	for (var i = 0; i < GetPlayerCount(); ++i) ShowBriefing(GetPlayerByIndex(i));
