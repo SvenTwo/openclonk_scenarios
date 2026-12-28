@@ -205,5 +205,18 @@ func Departing()
 func Recovered()
 {
 	Sound("UI::Cleared", {global = true, volume = 72});
+	// The habitat transfers the sample to the hold. Direct boarding leaves it with the carrier.
+	var specimen = lander->FindContents(Veilfin);
+	if (!specimen)
+		for (var passenger in FindObjects(Find_Container(lander), Find_OCF(OCF_CrewMember)))
+		{
+			specimen = passenger->FindContents(Veilfin);
+			if (specimen) break;
+		}
+	CreateObject(MissionControl)->ShowRecovery(specimen);
+}
+
+func FinishRecovery()
+{
 	survey_goal->Fulfill();
 }

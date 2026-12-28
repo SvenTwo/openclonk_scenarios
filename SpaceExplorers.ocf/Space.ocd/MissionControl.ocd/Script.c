@@ -2,6 +2,7 @@
 // Each supply specifies an item, the size of one shipment and the initial quantity.
 local supplies, ocean, selection, panel, countdown;
 local draft, craft, counter;
+local intro, caption, report, objective, headline;
 local capacities = [1200, 650, 900, 1200];
 local Name = "Mission Control";
 
@@ -33,7 +34,11 @@ public func WaitForLaunch(object crew)
 	crew->Enter(this);
 	if (countdown)
 		MissionCamera->Orbit(craft, 116 - countdown, 72);
-	else if (!panel) Display();
+	else if (!panel)
+	{
+		BeginBriefing();
+		Display();
+	}
 }
 
 public func ContainedDown() { return true; }
@@ -165,29 +170,128 @@ private func DisplayConfiguration(proplist frame)
 	frame.note = Label(3, 86, 47, 98, note);
 }
 
-private func DisplayBriefing(proplist frame)
+// Advance one printable character per step. A paragraph break gets a longer pause.
+private func TypeLetter(proplist line, int interval)
 {
-	var title = "07    /    Asteroid mining";
-	var report = "A survey probe caught a flash of red on a small asteroid orbiting Jupiter. The rock looks barren from here, but the scanner picked up more glints deep below the surface.";
-	var objective = "Find the ruby deposits. Watch your footing out there. One good jump could take you a long way.";
+	if (line.wait > 0)
+	{
+		--line.wait;
+		return false;
+	}
+	var ch = GetChar(line.text, line.index++);
+	line.shown = Format("%s%c", line.shown, ch);
+	line.wait = interval - 1;
+	if (ch == GetChar("|")) line.wait += 12;
+	else if (ch != GetChar(" ")) Sound("UI::Tick", {global = true, volume = 14, pitch = 95});
+	return true;
+}
+
+private func NewLine(string text)
+{
+	return {text = text, shown = "", index = 0, wait = 0};
+}
+
+private func BeginBriefing()
+{
+	var name = "Asteroid mining";
+	headline = "07    /    Asteroid mining";
+	report = "A survey probe caught a flash of red on a small asteroid orbiting Jupiter. The rock looks barren from here, but the scanner picked up more glints deep below the surface.";
+	objective = "Find the ruby deposits. Watch your footing out there. One good jump could take you a long way.";
 	if (ocean)
 	{
-		title = "08    /    Pelagios V";
+		name = "Pelagios V";
+		headline = "08    /    Pelagios V";
 		report = "Our probe picked up signs of life beneath the ice of Pelagios V. We still do not know what lives there. The last transmission ended with a series of small explosions.";
 		objective = "Bring home one living specimen. Approach with care.";
 	}
-	frame.globe = Box(55, 11, 97, 76, 0);
+	caption = CreateObject(MissionTitle);
+	caption.Visibility = VIS_None;
+	if (ocean) caption->SetGraphics("Pelagos");
+	caption->SetClrModulation(0);
+	intro = {name = NewLine(name), time = 0};
+	AddTimer(this.AnimateBriefing, 1);
+}
+
+private func AnimateBriefing()
+{
+	if (++intro.time <= 18) return;
+	if (caption)
+	{
+		var name = intro.name;
+		if (name.index < GetLength(name.text))
+		{
+			if (TypeLetter(name, 3))
+			{
+				caption->SetPicture(0, 128 * (name.index - 1), 768, 128);
+				caption->SetClrModulation(0xffffffff);
+			}
+			return;
+		}
+		// Hold the completed title, then ease the globe into its corner in half a second.
+		if (++intro.hold <= 24) return;
+		var phase = 500 - Cos((intro.hold - 24) * 10, 500);
+		caption->SetClrModulation(RGBa(255, 255, 255, 255 - phase * 255 / 1000));
+		GuiUpdate({frame = {globe = {
+			Left = ToPercentString(5000 + 50 * phase, 1000),
+			Right = ToPercentString(95000 + 2 * phase, 1000),
+			Top = ToPercentString(11 * phase, 1000),
+			Bottom = ToPercentString(82000 - 6 * phase, 1000)
+		}}}, panel);
+		if (phase == 1000)
+		{
+			caption->RemoveObject();
+			intro.body = NewLine(Format("%s|%s", report, objective));
+			Display();
+		}
+		return;
+	}
+	var line = intro.body;
+	if (!TypeLetter(line, 1)) return;
+	if (line.index <= GetLength(report))
+		GuiUpdate({frame = {report = {Text = line.shown}}}, panel);
+	else if (line.index == GetLength(report) + 1)
+		line.shown = "";
+	else
+		GuiUpdate({frame = {objective = {Text = Format("<c fdc384>%s</c>", line.shown)}}}, panel);
+	if (line.index == GetLength(line.text)) EndBriefing();
+}
+
+private func EndBriefing()
+{
+	if (!intro) return;
+	RemoveTimer(this.AnimateBriefing);
+	if (caption) caption->RemoveObject();
+	intro = nil;
+}
+
+private func DisplayBriefing(proplist frame)
+{
+	if (caption)
+	{
+		frame.globe = Box(5, 0, 95, 82, 0);
+		frame.caption = Box(12, 30, 88, 52, 0);
+		frame.caption.Symbol = caption;
+		frame.caption.Priority = 2;
+	}
+	else
+	{
+		frame.globe = Box(55, 11, 97, 76, 0);
+		frame.title = Label(5, 19, 55, 27, Format("<c 60ebdf>%s</c>", headline));
+		frame.report = Label(5, 29, 53, 54, report);
+		frame.objective = Label(5, 55, 53, 73, Format("<c fdc384>%s</c>", objective));
+		frame.report.Style = frame.objective.Style = GUI_IgnoreMouse;
+		if (intro) frame.report.Text = frame.objective.Text = "";
+	}
 	frame.globe.Symbol = this;
-	frame.title = Label(5, 19, 55, 27, Format("<c 60ebdf>%s</c>", title));
-	frame.report = Label(5, 26, 53, 54, report);
-	frame.objective = Label(5, 53, 53, 68, Format("<c fdc384>%s</c>", objective));
 	frame.launch = Button(Box(5, 78, 62, 94, 0xff087765), "Launch", 0, 0xff10977a);
+	frame.launch.Priority = 3;
 	frame.launch.text = Label(0, 0, 100, 100, "L A U N C H", true);
+	if (caption) return;
 	frame.customize = Button(Box(65, 80, 95, 92, 0xff203c56), "Customize", 0, 0xff306079);
 	frame.customize.text = Label(0, 0, 100, 100, "Customize Lander", true);
 }
 
-private func Display()
+private func NewPanel()
 {
 	var menu = Box(0, 0, 100, 100, 0xa0000810);
 	menu.Style = GUI_Multiple;
@@ -196,7 +300,13 @@ private func Display()
 	frame.Style = 0;
 	menu.frame = frame;
 	frame.line = Box(0, 0, 100, 1, 0xff46dacb);
-	frame.header = Label(5, 2, 76, 9, "<c 60ebdf>M I S S I O N   C O N T R O L     /     SPACE EXPLORERS</c>");
+	if (!caption) frame.header = Label(5, 2, 76, 9, "<c 60ebdf>M I S S I O N   C O N T R O L     /     SPACE EXPLORERS</c>");
+	return menu;
+}
+
+private func Display()
+{
+	var menu = NewPanel(), frame = menu.frame;
 	if (draft) DisplayConfiguration(frame);
 	else DisplayBriefing(frame);
 	if (panel) GuiClose(panel);
@@ -206,6 +316,7 @@ private func Display()
 public func Customize()
 {
 	if (countdown || draft) return;
+	EndBriefing();
 	// Copy the rows too. Editing a quantity must not change the confirmed cargo.
 	Sound("UI::Open", {global = true, volume = 55});
 	draft = {craft = selection, cargo = []};
@@ -257,6 +368,12 @@ public func Change(int delta)
 public func Launch()
 {
 	if (countdown || draft || Mass(supplies) > capacities[selection]) return;
+	if (intro)
+	{
+		EndBriefing();
+		Display();
+		return;
+	}
 	Sound("UI::Close", {global = true, volume = 50});
 	countdown = 1;
 	craft = GameCall("LaunchMission", selection);
