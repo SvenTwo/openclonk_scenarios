@@ -9,12 +9,18 @@ local Name = "Mission Control";
 public func Prepare(bool water, array cargo)
 {
 	this.Visibility = VIS_None;
+	FlightMusic();
 	ocean = water;
 	if (ocean) SetGraphics("Pelagos");
 	AddTimer(this.RotatePreview, 1);
 	supplies = cargo;
 	selection = 0;
 	if (ocean) selection = 2;
+}
+
+public func FlightMusic()
+{
+	SetPlayList({PlayList = "QuietOrbit.ogg", MusicBreakChance = 0}, nil, true, 2500);
 }
 
 // Rotate the picture only. The GUI keeps the same object through cargo edits.

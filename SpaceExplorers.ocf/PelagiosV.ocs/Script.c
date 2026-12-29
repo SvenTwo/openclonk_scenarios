@@ -1,4 +1,5 @@
 static control;
+static dive_time;
 static habitat, lander, survey_goal, survey_stage;
 
 func Initialize()
@@ -145,6 +146,8 @@ func ShowBriefing(int plr)
 
 func OnIce()
 {
+	dive_time = [];
+	SetPlayList("@IceShelf.ogg", nil, true, 800, 10000);
 	Briefing(1);
 	ScheduleCall(nil, Scenario.IceCreak, 36 * 19);
 	ScheduleCall(nil, Scenario.CheckSurvey, 12, 0x7fffffff);
@@ -170,8 +173,28 @@ func SampleSecured()
 	if (survey_stage > 0 && survey_stage < 4) Briefing(4);
 }
 
+// Poll with the survey. Require a second underwater and a second clear
+// before switching back, so swimming at the surface keeps a steady score.
+private func UpdateDiveMusic()
+{
+	for (var i = 0; i < GetPlayerCount(); ++i)
+	{
+		var plr = GetPlayerByIndex(i);
+		var crew = GetPlayer(plr)->GetCursor();
+		var diving = crew && !crew->Contained() && crew->GBackLiquid(0, -6);
+		var old = dive_time[plr] ?? 0;
+		var now = Max(old - 1, 0);
+		if (diving) now = Min(old + 1, 3);
+		if (old == now) continue;
+		dive_time[plr] = now;
+		if (now == 3) SetPlayList("@BelowTheIce.ogg", plr, true, 800, 10000);
+		if (now == 0) SetPlayList("@IceShelf.ogg", plr, true, 800, 10000);
+	}
+}
+
 func CheckSurvey()
 {
+	UpdateDiveMusic();
 	var dry = false;
 	for (var fish in FindObjects(Find_ID(Veilfin)))
 	{
@@ -202,6 +225,7 @@ func CanDepart(object crew, object ship)
 func Departing()
 {
 	ClearScheduleCall(nil, Scenario.CheckSurvey);
+	MissionControl->FlightMusic();
 	Briefing(5);
 }
 func Recovered()
