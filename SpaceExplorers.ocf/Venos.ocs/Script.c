@@ -44,10 +44,10 @@ private func PlantWillows(int center)
 				while (y < SeaY() && !GBackSolid(x, y)) ++y;
 				if (GetMaterial(x, y) != Material("Ashes")) continue;
 				var score = Random(4);
-				for (var offset in [-7, 7])
+				for (var offset in [-8, -3, 3, 8])
 				{
-					if (!GBackSolid(x + offset, y + 4)) score += 8;
-					if (GBackSolid(x + offset, y - 5)) score += 8;
+					if (!GBackSolid(x + offset, y + 2)) score += 8;
+					if (GBackSolid(x + offset, y - 2)) score += 8;
 				}
 				if (score >= best) continue;
 				best = score;
@@ -55,7 +55,8 @@ private func PlantWillows(int center)
 				root_y = y;
 			}
 			if (best == 100) continue;
-			var tree = CreateObject(AshWillow, root_x, root_y + 2);
+			// Place the mesh foot three pixels below the first exposed ash pixel.
+			var tree = CreateObjectAbove(AshWillow, root_x, root_y + 3);
 			if ((i + (side > 0)) % 2) tree->SetGraphics("B");
 		}
 }

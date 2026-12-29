@@ -40,6 +40,17 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
     pos *= height / np.ptp(pos[:, 1])
     normals = front(attr("NORMAL"))
     def twist(points, directions):
+        # Keep the two crossed trunks slender all the way to the fork.
+        # Ease back to full spread in the crown so the leaves stay broad.
+        u = np.clip((points[:, 1] / height + .22) / .42, 0, 1)
+        # Hanging sprays reach down beside the stem. Preserve their size.
+        outer = np.linalg.norm(points[:, [0, 2]], axis=1) / height
+        u = np.maximum(u, np.clip((outer - .32) / .15, 0, 1))
+        radius = .28 + .72 * u**2 * (3 - 2*u)
+        points[:, [0, 2]] *= radius[:, None]
+        directions[:, [0, 2]] /= radius[:, None]
+        directions /= np.linalg.norm(directions, axis=1, keepdims=True)
+
         # Sweep the outer twigs out of the original plane. Rotate normals
         # with their branches, leaving the foot of the trunk unchanged.
         angle = np.clip(points[:, 1] / height + .42, 0, 1) * (
