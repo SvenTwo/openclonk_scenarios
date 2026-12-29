@@ -15,9 +15,16 @@ public func Eject()
 }
 
 // Keep the normal evaporation timer and lifetime, even under the surface.
-private func Smoke(...)
+private func Smoke(int x, int y, int level, ...)
 {
-	if (!GBackLiquid()) return inherited(...);
+	if (GBackLiquid()) return;
+	if (!erupting) return inherited(x, y, level, ...);
+
+	// Double the puff size without increasing the trail lifetime or density.
+	var puff = Particles_Smoke();
+	puff.Size = PV_Linear(PV_Random(level, 2 * level), PV_Random(4 * level, 6 * level));
+	CreateParticle("Smoke", x, y, PV_Random(-level/3, level/3), PV_Random(-level/2, -level/3),
+	               PV_Random(level * 2, level * 10), puff, 3);
 }
 
 private func Scorch()
