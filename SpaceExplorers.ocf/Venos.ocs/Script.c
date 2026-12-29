@@ -27,7 +27,8 @@ func LaunchMission(int selection)
 	}
 	habitat = SpaceBase->Deploy(site);
 	PlantWillows(x);
-	for (var entry in [[Axe, 2], [PowderKeg, 1], [DynamiteBox, 2], [Boompack, 6], [Loam, 4]])
+	var players = GetPlayerCount(C4PT_User);
+	for (var entry in [[Hammer, players], [PowderKeg, 1], [DynamiteBox, 2 + players], [Boompack, 6], [Loam, 4]])
 		habitat->CreateContents(entry[0], entry[1]);
 	return habitat;
 }
@@ -68,7 +69,7 @@ func InitializePlayer(int plr)
 	var crew = GetPlayer(plr)->GetCrew(0);
 	if (!crew) return;
 	SpaceHelmet->Equip(crew);
-	for (var item in [Hammer, Shovel, Pickaxe, DynamiteBox, GrappleBow]) crew->CreateContents(item);
+	for (var item in [Axe, Shovel, Pickaxe]) crew->CreateContents(item);
 	for (var plan in [VenosWorkshop, VenosFoundry, VenosRocket, Basement, Chest, WoodenBridge, Metal,
 	                  GoldBar, Hammer, Shovel, Pickaxe, Axe, Torch, Lantern, Ropeladder, Barrel, PowderKeg, Dynamite, GrappleBow, WallKit, Loam])
 		SetPlrKnowledge(plr, plan);
@@ -82,7 +83,7 @@ func StartMission()
 	mission_goal = CreateObject(Goal_Script);
 	mission_goal->SetName("Gold for the return flight");
 	mission_goal->SetOverlayPicture(GoldBar);
-	mission_goal.Description = "Take an axe from the habitat and chop ember willows for wood. Level a building site near the habitat at 90 degrees. Build an orbital foundry with four rocks and two wood. Mine ore and coal to smelt metal for the workshop and rocket. No power is needed.||The gold island is halfway around Venos in either direction. Blast out nuggets and smelt fifteen into five bars.||Build a V1 rocket on clear ground using your hammer. Interact to load gold and a powder keg, then launch with the crew.";
+	mission_goal.Description = "Chop ember willows for wood. The habitat holds your hammer and explosives. Level a building site near the habitat at 90 degrees. Build an orbital foundry with four rocks and two wood. Mine ore and coal to smelt metal for the workshop and rocket. No power is needed.||The gold island is halfway around Venos in either direction. Blast out nuggets and smelt fifteen into five bars.||Build a V1 rocket on clear ground using your hammer. Interact to load gold and a powder keg, then launch with the crew.";
 	CustomMessage("Cross the lava sea and bring home five gold bars. Check the goal for your flight plan.", nil, NO_OWNER, 0, 105, 0xffcf88, nil, nil, MSG_Top | MSG_HCenter, 440);
 	SetPlayList("@CinderRun.ogg;@Caldera.ogg", nil, true, 1200);
 	ScheduleCall(nil, Scenario.Erupt, 16, 0x7fffffff);

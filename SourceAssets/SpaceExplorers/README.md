@@ -38,7 +38,7 @@ Hold W for both engines, A for the right engine or D for the left engine. Releas
 
 ## Venos
 
-The mission uses a fixed habitat at 90 degrees. Only the habitat uses the common terrain sampler and truss builder. Level the surrounding ash and rock yourself. Take an axe from the habitat. Each ember willow splits into four pieces of dark wood. Mine four rocks and use two wood to build an orbital foundry. Smelt ore with coal to make the metal for a workshop and return rocket. The narrower V1 construction plan reuses the lander mesh, material and powered ascent.
+The mission uses a fixed habitat at 90 degrees. Only the habitat uses the common terrain sampler and truss builder. Level the surrounding ash and rock yourself. Each Clonk starts with an axe, shovel and pickaxe. Collect the hammer and explosives from the habitat. Each ember willow splits into four pieces of dark wood. Mine four rocks and use two wood to build an orbital foundry. Smelt ore with coal to make the metal for a workshop and return rocket. The narrower V1 construction plan reuses the lander mesh, material and powered ascent.
 
 The foundry turns 15 nuggets into five gold bars. Load them and a nonempty powder keg by interacting with the rocket, then interact again to depart. Nearby crew board together. Cinder Run and Caldera play on the surface. The briefing and ascent use Quiet Orbit.
 

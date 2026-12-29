@@ -60,9 +60,20 @@ protected func InitializeMap(proplist map)
 		var x = far + RandomX(-47, 47);
 		Seam(stone, "Gold", x, surface[x] + RandomX(7, 46), RandomX(3, 7), RandomX(2, 4));
 	}
+	// Keep the island deposits intact. The deep seams rise farther below
+	// the home island than below the narrow stepping stones.
+	stone = Duplicate(["Granite", "Rock", "Rock-rock_smooth"]);
 	for (var x in [home - 43, home, home + 45, crests[0], crests[2], crests[6], crests[9]])
-		for (var j = -2; j <= 2; ++j)
-			Seam(stone, "Firestone", x + j * 4, sea + 60 + j * 2 + Random(3), 4, 3);
+	{
+		var steps = 3;
+		if (Abs(x - home) < 69) steps = 8;
+		var slope = Random(2) * 2 - 1;
+		for (var j = 0; j <= steps; ++j)
+			Seam(stone, "Firestone", x + slope * (j * 3 - steps) + RandomX(-1, 1), sea + 64 - j * 5, 7, 5);
+	}
+
+	// Break up the remaining granite with irregular bands of mineable rock.
+	DrawMaterial("Rock", Duplicate("Granite"), [8, 5], 60);
 	return true;
 }
 
