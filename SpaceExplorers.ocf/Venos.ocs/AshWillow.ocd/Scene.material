@@ -1,3 +1,8 @@
+fragment_program WillowCutout glsl
+{
+	source Willow.glsl
+}
+
 material ExplorerAshWillow
 {
 	technique
@@ -8,6 +13,10 @@ material ExplorerAshWillow
 			diffuse 1 1 1 1
 			specular 0.25 0.34 0.5 1 10
 			emissive 0.38 0.38 0.38 1
+			fragment_program_ref WillowCutout
+			{
+				param_named willowAtlas int 0
+			}
 			texture_unit
 			{
 				texture AshWillow.png
@@ -26,6 +35,10 @@ material ExplorerAshWillowB
 			diffuse 1 1 1 1
 			specular 0.25 0.34 0.5 1 10
 			emissive 0.38 0.38 0.38 1
+			fragment_program_ref WillowCutout
+			{
+				param_named willowAtlas int 0
+			}
 			texture_unit
 			{
 				texture AshWillowB.png

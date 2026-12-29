@@ -82,7 +82,10 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
     if cloud_material:
         parts.append((cloud_material, *cloud_shell(pos, indices)))
         pos *= 1.012
+    bindings = []
     if extra_crown:
+        import willow
+        bindings.append(willow.weights(gltf, data, pos, attr("TEXCOORD_0"), indices, 1))
         # Bring in the second willow's fork at right angles. Nest its lower
         # trunk inside the first, spreading the limbs above the fork.
         other, bark, scale, sign = extra_crown
@@ -105,12 +108,18 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
         twist(limbs, n)
         faces = np.array(read_accessor(tree, buf, branch["indices"]), dtype="<u2")
         parts.append((bark, faces, build_geometry_chunk(limbs, n, values("TEXCOORD_0"))))
+        bindings.append(willow.weights(tree, buf, limbs, values("TEXCOORD_0"), faces, 2))
         pos = np.vstack((pos, limbs))
-    mesh = bytes([0])
-    for name, group, geometry in parts:
+    mesh = bytes([int(bool(bindings))])
+    for index, (name, group, geometry) in enumerate(parts):
         sub = pack_str(name) + pack("<BIB", 0, len(group), 0) + group.tobytes()
         sub += geometry + pack_chunk(0x4010, pack("<H", 4))
+        if bindings:
+            sub += bindings[index]
         mesh += pack_chunk(0x4000, sub)
+    if bindings:
+        (dest / "Willow.skeleton").write_bytes(willow.skeleton())
+        mesh += pack_chunk(0x6000, pack_str("Willow.skeleton"))
     mesh += pack_chunk(0x9000, pack("<7f", *pos.min(axis=0), *pos.max(axis=0), np.linalg.norm(pos, axis=1).max()))
     (dest / mesh_file).write_bytes(pack("<H", 0x1000) + pack_str("[MeshSerializer_v1.41]") + pack_chunk(0x3000, mesh))
     view = gltf["bufferViews"][gltf["images"][0]["bufferView"]]

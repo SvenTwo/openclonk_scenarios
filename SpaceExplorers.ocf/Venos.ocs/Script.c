@@ -58,6 +58,7 @@ private func PlantWillows(int center)
 			// Place the mesh foot three pixels below the first exposed ash pixel.
 			var tree = CreateObjectAbove(AshWillow, root_x, root_y + 3);
 			if ((i + (side > 0)) % 2) tree->SetGraphics("B");
+			tree->StartWind();
 		}
 }
 
