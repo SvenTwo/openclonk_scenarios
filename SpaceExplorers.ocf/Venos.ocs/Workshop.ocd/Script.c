@@ -33,7 +33,7 @@ public func SetDir(int dir)
 private func MoveParts()
 {
 	var c = Cos(rotation, 340), sn = Sin(rotation, 340);
-	SetObjDrawTransform(c, -sn, 21500 * GetCalcDir(), sn, c, 8200, 11);
+	SetObjDrawTransform(c, -sn, 22100 * GetCalcDir(), sn, c, 9200, 11);
 	SetObjDrawTransform(355, 0, 0, 0, 470 - door * 43, 12900 - door * 1075, 12);
 }
 

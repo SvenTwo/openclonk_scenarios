@@ -30,11 +30,6 @@ protected func InitializeMap(proplist map)
 			var dist = Min(Abs(x - peak), map.Wdt - Abs(x - peak));
 			h = Max(h, 10 - 3 * dist + ridge / 2);
 		}
-		// Short basalt terraces give the hammer room for a foundry, a workshop
-		// and a launch pad without flattening the peaks between them.
-		var offset = Abs(x - home);
-		if (Abs(offset - 41) <= 13) h = 13;
-		if (Abs(x - far) <= 13) h = 20;
 		var y = surface[x] = sea - h;
 		if (y > sea) Draw("^DuroLava", nil, [x, sea, 1, y - sea]);
 		var rock = "Rock";

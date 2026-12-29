@@ -1,0 +1,15 @@
+[DefCore]
+id=VenosFoundry
+Version=9
+Category=C4D_Structure
+Width=74
+Height=52
+Offset=-37,-26
+Vertices=4
+VertexX=-31,31,-13,13
+VertexY=25,25,25,25
+VertexFriction=100,100,100,100
+Mass=4500
+Exclusive=1
+Construction=1
+IncompleteActivity=1
