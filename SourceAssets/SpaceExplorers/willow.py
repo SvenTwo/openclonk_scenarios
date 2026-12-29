@@ -29,21 +29,31 @@ def weights(gltf, data, vertices, uv, indices, bone):
     red, green, blue = rgb[y, x, :3].T
     leaf = (red > 165) | (blue > red * .65)
 
-    # Weld UV seams for skinning. Fade motion into the supporting twigs
-    # over a few edge rings without moving the foot of the tree.
+    # UV seams duplicate vertices. Weld them before finding connected sprays
+    # so both sides of each hanging leaf bend together.
     points, remap = np.unique(vertices.round(4), axis=0, return_inverse=True)
     remap = remap.ravel()
-    corners = remap[faces]
-    edges = np.unique(np.vstack([corners[:, [i, (i+1)%3]] for i in range(3)]), axis=0)
-    count = np.bincount(corners.ravel(), minlength=len(points))
-    sway = np.bincount(corners[leaf].ravel(), minlength=len(points)) / np.maximum(count, 1)
-    src, dst = edges.T
-    for _ in range(4):
-        neighbor = np.bincount(src, weights=sway[dst], minlength=len(points))
-        sway = .5 * sway + .5 * neighbor / np.maximum(1, np.bincount(src, minlength=len(points)))
-    sway = np.clip(sway * 1.5, 0, 1)
-    # Clamp out any atlas bleed onto the lower trunk.
-    sway *= np.clip((points[:, 1] + 19) / 9, 0, 1)
+    neighbors = {}
+    for face in remap[faces[leaf]]:
+        for vertex in face:
+            neighbors.setdefault(vertex, set()).update(face)
+
+    sway = np.zeros(len(points))
+    while neighbors:
+        pending = [next(iter(neighbors))]
+        group = []
+        while pending:
+            vertex = pending.pop()
+            if vertex in neighbors:
+                group.append(vertex)
+                pending.extend(neighbors.pop(vertex))
+
+        # Keep the top of the spray and the supporting bark completely fixed.
+        # A common bend angle gives longer leaves a wider arc.
+        y = points[group, 1]
+        drop = y.max() - y
+        anchor = max(1.5, 0.15 * drop.max())
+        sway[group] = np.clip((drop - anchor) / 12, 0, 1)
     data = bytearray()
     for i, weight in enumerate(sway[remap]):
         if weight < 1:
