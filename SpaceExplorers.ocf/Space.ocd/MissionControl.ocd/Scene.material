@@ -74,3 +74,21 @@ material ExplorerClouds
 		}
 	}
 }
+
+material ExplorerVenos
+{
+	technique
+	{
+		pass
+		{
+			ambient 1 1 1 1
+			diffuse 1 1 1 1
+			specular 0.25 0.34 0.5 1 10
+			emissive 0.85 0.7 0.55 1
+			texture_unit
+			{
+				texture Venos.png
+			}
+		}
+	}
+}

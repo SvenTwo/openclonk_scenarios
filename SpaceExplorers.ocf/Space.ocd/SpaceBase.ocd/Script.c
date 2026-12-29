@@ -8,12 +8,13 @@ public func IsContainer() { return true; }
 
 // Sample the actual pixel surface, including outcrops. Heights increase upward
 // but landscape Y increases downward, so the upper fifth comes first.
-public func Site(int x)
+public func Site(int x, int scan_height)
 {
+	if (!scan_height) scan_height = 300;
 	var surface = [];
 	for (var dx = -60; dx < 60; ++dx)
 	{
-		var y = LandscapeHeight() - 300;
+		var y = LandscapeHeight() - scan_height;
 		while (y < LandscapeHeight() && !GBackSolid(x + dx, y)) ++y;
 		PushBack(surface, y);
 	}

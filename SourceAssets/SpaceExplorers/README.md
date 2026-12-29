@@ -1,6 +1,6 @@
 # Space Explorers
 
-The two missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagios V adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. Both missions open Mission Control.
+The missions in `SpaceExplorers.ocf` load the shared definitions in `Space.ocd`. The shuttle keeps its manual asteroid flight. Pelagios V adds its guided landing and recovery mission via `System.ocg/SurveyShuttle.c`. All three missions open Mission Control.
 
 ## Mission Control
 
@@ -35,3 +35,11 @@ Hold W for both engines, A for the right engine or D for the left engine. Releas
 ## Veilfins
 
 [Compare all four patterns](fish.png). The lineup is staged with full opacity. In play the fish are translucent and brighten as they discharge. The three new patterns are baked in model coordinates by `SourceAssets/Pelagos/skins.py` when rebuilding the fish.
+
+## Venos
+
+The mission uses a fixed habitat at 90 degrees. Short rock terraces on both sides of the habitat and at 270 degrees fit a foundry, an orbital workshop or a return rocket. The middle of the base still uses the common terrain sampler and truss builder. The narrower V1 construction plan reuses the lander mesh, material and powered ascent.
+
+The foundry turns 15 nuggets into five gold bars. Load them and a nonempty powder keg by interacting with the rocket, then interact again to depart. Nearby crew board together. Cinder Run and Caldera play on the surface. The briefing and ascent use Quiet Orbit.
+
+The volcanic globe and workshop were made from Venos.png and Workshop.png with Meshy image-to-3D, using 2,252 and 3,644 triangles respectively. Run build_venos.py to export both GLBs and copy the V1 construction mesh. Run mission_titles.py to regenerate the title frames.

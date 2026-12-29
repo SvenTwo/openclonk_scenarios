@@ -1,0 +1,17 @@
+material ExplorerWorkshop
+{
+	technique
+	{
+		pass
+		{
+			ambient 1 1 1 1
+			diffuse 1 1 1 1
+			specular 0.25 0.34 0.5 1 10
+			emissive 0.38 0.38 0.38 1
+			texture_unit
+			{
+				texture Workshop.png
+			}
+		}
+	}
+}

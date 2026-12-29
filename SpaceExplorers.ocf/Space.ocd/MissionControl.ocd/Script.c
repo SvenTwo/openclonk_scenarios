@@ -1,12 +1,13 @@
 // One shared manifest and countdown for the whole crew.
 // Each supply specifies an item, the size of one shipment and the initial quantity.
+local mission;
 local supplies, ocean, selection, panel, countdown;
 local draft, craft, counter;
 local intro, caption, report, objective, headline;
 local capacities = [1200, 650, 900, 1200];
 local Name = "Mission Control";
 
-public func Prepare(bool water, array cargo)
+public func Prepare(bool water, array cargo, proplist briefing)
 {
 	this.Visibility = VIS_None;
 	FlightMusic();
@@ -16,6 +17,12 @@ public func Prepare(bool water, array cargo)
 	supplies = cargo;
 	selection = 0;
 	if (ocean) selection = 2;
+	mission = briefing;
+	if (mission)
+	{
+		SetGraphics(mission.graphics);
+		selection = mission.selection;
+	}
 }
 
 public func FlightMusic()
@@ -227,9 +234,17 @@ private func BeginBriefing()
 		report = "Our probe picked up signs of life beneath the ice of Pelagios V. We still do not know what lives there. The last transmission ended with a series of small explosions.";
 		objective = "Bring home one living specimen. Approach with care.";
 	}
+	if (mission)
+	{
+		name = mission.name;
+		headline = mission.headline;
+		report = mission.report;
+		objective = mission.objective;
+	}
 	caption = CreateObject(MissionTitle);
 	caption.Visibility = VIS_None;
 	if (ocean) caption->SetGraphics("Pelagos");
+	if (mission) caption->SetGraphics(mission.graphics);
 	caption->SetClrModulation(0);
 	intro = {name = NewLine(name), time = 0};
 	AddTimer(this.AnimateBriefing, 1);
@@ -310,6 +325,11 @@ private func DisplayBriefing(proplist frame)
 	frame.launch = Button(Box(5, 78, 62, 94, 0xff087765), "Launch", 0, 0xff10977a);
 	frame.launch.Priority = 3;
 	frame.launch.text = Label(0, 0, 100, 100, "L A U N C H", true);
+	if (mission && mission.fixed)
+	{
+		frame.launch.Right = "95%";
+		return;
+	}
 	frame.customize = Button(Box(65, 80, 95, 92, 0xff203c56), "Customize", 0, 0xff306079);
 	frame.customize.text = Label(0, 0, 100, 100, "Customize Lander", true);
 }
@@ -338,7 +358,7 @@ private func Display()
 
 public func Customize()
 {
-	if (countdown || draft) return;
+	if (countdown || draft || (mission && mission.fixed)) return;
 	EndBriefing();
 	// Copy the rows too. Editing a quantity must not change the confirmed cargo.
 	Sound("UI::Open", {global = true, volume = 55});
