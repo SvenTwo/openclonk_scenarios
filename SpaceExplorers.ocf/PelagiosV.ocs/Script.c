@@ -86,7 +86,6 @@ func InitializePlayer(int plr)
 	SpaceHelmet->Equip(crew);
 	crew->SetMaxBreath(36 * 120);
 	crew->AddTimer("SuitBreathing", 54);
-	crew->SetLightRange(112, 45);
 	crew->CreateContents(Shovel);
 	crew->CreateContents(IceWallKit);
 	crew->CreateContents(Pickaxe);
