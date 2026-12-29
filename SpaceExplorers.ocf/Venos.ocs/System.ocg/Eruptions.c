@@ -8,9 +8,9 @@ public func Eject()
 	SetCon(140);
 	SetSpeed(RandomX(-22, 22), -RandomX(38, 62));
 	SetRDir(RandomX(-18, 18));
-	Sound("Fire::Fireball", {volume = 80, pitch = RandomX(-18, 6)});
-	Sound("Objects::Boompack::Launch", {volume = 42, pitch = -20});
-	Sound("Liquids::Bubble*", {volume = 28});
+	Sound("Fire::Fireball", {volume = 80, pitch = RandomX(-42, -28)});
+	Sound("Objects::Boompack::Launch", {volume = 42, pitch = -45});
+	Sound("Liquids::Bubble*", {volume = 28, pitch = -30});
 	AddTimer(this.Scorch, 2);
 }
 
@@ -43,7 +43,7 @@ protected func Hit(int vx, int vy)
 			for (var side in [-1, 1])
 			{
 				var chip = CreateObject(LavaChunk, 0, -3);
-				chip->SetCon(32);
+				chip->SetCon(64);
 				chip->SetSpeed(vx + side * dx, vy + side * dy, 100);
 			}
 			angle += 90;

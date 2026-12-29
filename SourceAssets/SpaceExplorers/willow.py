@@ -16,7 +16,8 @@ def skeleton():
     return data
 
 
-def weights(gltf, data, vertices, uv, indices, bone):
+def rig_sprays(gltf, data, original, vertices, uv, indices, bone):
+    """Straighten the hanging sprays in place and return their wind weights."""
     # Orange sprays and their neutral matte occupy the same thin triangles.
     # Sample inside each face since its corners often land outside the leaves.
     view = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
@@ -31,7 +32,7 @@ def weights(gltf, data, vertices, uv, indices, bone):
 
     # UV seams duplicate vertices. Weld them before finding connected sprays
     # so both sides of each hanging leaf bend together.
-    points, remap = np.unique(vertices.round(4), axis=0, return_inverse=True)
+    points, first, remap = np.unique(original.round(4), axis=0, return_index=True, return_inverse=True)
     remap = remap.ravel()
     neighbors = {}
     for face in remap[faces[leaf]]:
@@ -39,6 +40,7 @@ def weights(gltf, data, vertices, uv, indices, bone):
             neighbors.setdefault(vertex, set()).update(face)
 
     sway = np.zeros(len(points))
+    correction = np.zeros((len(points), 2))
     while neighbors:
         pending = [next(iter(neighbors))]
         group = []
@@ -53,7 +55,22 @@ def weights(gltf, data, vertices, uv, indices, bone):
         y = points[group, 1]
         drop = y.max() - y
         anchor = max(1.5, 0.15 * drop.max())
-        sway[group] = np.clip((drop - anchor) / 12, 0, 1)
+        free = np.maximum(drop - anchor, 0)
+        sway[group] = np.minimum(free / 12, 1)
+
+        # Move each spray with its branch tip, without applying the varying
+        # trunk taper or twist down its length. Remove the original lean in
+        # both axes so gravity stays vertical at any tree rotation.
+        if drop.max() > 2.5:
+            flat = points[group][:, [0, 2]]
+            moved = vertices[first[group]][:, [0, 2]]
+            offset = moved - flat
+            top = offset[drop <= anchor].mean(axis=0)
+            centered = drop - drop.mean()
+            slope = (centered @ flat) / (centered @ free)
+            correction[group] = offset - top + free[:, None] * slope
+
+    vertices[:, [0, 2]] -= correction[remap]
     data = bytearray()
     for i, weight in enumerate(sway[remap]):
         if weight < 1:

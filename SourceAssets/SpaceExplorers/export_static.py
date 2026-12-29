@@ -64,6 +64,7 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
         # Anchor an asymmetric crown at the trunk before applying random yaw.
         base = pos[pos[:, 1] < -height * 0.45]
         pos[:, [0, 2]] -= base[:, [0, 2]].mean(axis=0)
+        original = pos.copy()
         twist(pos, normals)
     if width:
         factor = width / np.ptp(pos[:, 2])
@@ -77,15 +78,16 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
         faces = indices.reshape(-1, 3)
         ice = np.abs(pos[faces, 1]).min(axis=1) > height * 0.45
         groups = [(material, faces[~ice].ravel()), (polar_material, faces[ice].ravel())]
+    bindings = []
+    if extra_crown:
+        import willow
+        bindings.append(willow.rig_sprays(gltf, data, original, pos, attr("TEXCOORD_0"), indices, 1))
     geometry = build_geometry_chunk(pos, normals, attr("TEXCOORD_0"))
     parts = [(name, group, geometry) for name, group in groups]
     if cloud_material:
         parts.append((cloud_material, *cloud_shell(pos, indices)))
         pos *= 1.012
-    bindings = []
     if extra_crown:
-        import willow
-        bindings.append(willow.weights(gltf, data, pos, attr("TEXCOORD_0"), indices, 1))
         # Bring in the second willow's fork at right angles. Nest its lower
         # trunk inside the first, spreading the limbs above the fork.
         other, bark, scale, sign = extra_crown
@@ -100,15 +102,15 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
         limbs[:, [0, 2]] -= root[:, [0, 2]].mean(axis=0)
         limbs[:, [0, 2]] *= sign
         limbs[:, 1] += height / 2
-        limbs[:, 1] *= scale
-        limbs[:, [0, 2]] *= np.clip(limbs[:, 1:2] / 22, 0.45, scale)
+        limbs *= scale
         limbs[:, 1] -= height / 2 - 1
         n = values("NORMAL")
         n[:, [0, 2]] *= sign
+        original = limbs.copy()
         twist(limbs, n)
         faces = np.array(read_accessor(tree, buf, branch["indices"]), dtype="<u2")
+        bindings.append(willow.rig_sprays(tree, buf, original, limbs, values("TEXCOORD_0"), faces, 2))
         parts.append((bark, faces, build_geometry_chunk(limbs, n, values("TEXCOORD_0"))))
-        bindings.append(willow.weights(tree, buf, limbs, values("TEXCOORD_0"), faces, 2))
         pos = np.vstack((pos, limbs))
     mesh = bytes([int(bool(bindings))])
     for index, (name, group, geometry) in enumerate(parts):
