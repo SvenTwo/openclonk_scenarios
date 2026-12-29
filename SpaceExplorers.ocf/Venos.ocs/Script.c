@@ -4,6 +4,7 @@ private func SeaY() { return LandscapeHeight() - 84 * 4; }
 
 func Initialize()
 {
+	InstallLavaShader();
 	CreateObject(Rule_NoPowerNeed);
 	CreateObject(Venus, 565, -35);
 	CreateObject(DistantSun, 615, 100)->SetObjDrawTransform(1650, 0, 0, 0, 1650, 0);
@@ -111,4 +112,51 @@ func TrackRocket()
 func Recovered()
 {
 	if (rocket && rocket->ContentsCount(GoldBar) >= 5) mission_goal->Fulfill();
+}
+
+// Hot Ice's LavaShader graph, adapted to the DuroLava entry in Material.ocg/TexMap.txt.
+// Both landscape samples must be shaded before edge blending and fog of war.
+// 128 cells and two surface waves meet exactly at the horizontal wrap.
+private func InstallLavaShader()
+{
+	var source = "";
+	for (var line in
+	[
+		"uniform int time;",
+		"",
+		"float venosCells(vec2 p, float t)",
+		"{",
+		"    vec2 cell = floor(p), f = fract(p);",
+		"    float nearest = 2.0;",
+		"    for (int y = -1; y <= 1; ++y)",
+		"    for (int x = -1; x <= 1; ++x) {",
+		"        vec2 offset = vec2(float(x), float(y));",
+		"        vec2 id = cell + offset;",
+		"        id.x = mod(id.x, 128.0);",
+		"        vec2 seed = fract(sin(mat2(15.27, 47.63, 99.41, 89.98) * id) * 46839.32);",
+		"        vec2 bubble = 0.5 + 0.5 * vec2(sin(seed.y * t), cos(seed.x * t));",
+		"        vec2 delta = offset + bubble - f;",
+		"        nearest = min(nearest, dot(delta, delta));",
+		"    }",
+		"    return sqrt(nearest);",
+		"}",
+		"",
+		"slice(material+1)",
+		"{",
+		"    if (matMapIx == 19 || matMapIx2 == 19) {",
+		"        float t = float(time) * 0.001;",
+		Format("        float x = pixelCoo.x * 128.0 / %d.0;", LandscapeWidth()),
+		Format("        float depth = pixelCoo.y - %d.0;", SeaY()),
+		"        float wave = 0.2 * sin(x * 0.09817477 + t);",
+		"        vec2 p = vec2(x, -depth / 16.0 + 5.0 * wave - 0.5 * t);",
+		"        float cells = venosCells(p, t);",
+		"        vec3 lava = mix(vec3(1.0, 0.852, 0.0), vec3(1.0, 0.467, 0.0), min(cells, 1.0));",
+		"        float opacity = clamp(1.0 + max(depth, 0.0) / 9.0 + wave - cells, 0.15, 1.0);",
+		"        if (matMapIx == 19) materialPx = vec4(lava, opacity);",
+		"        if (matMapIx2 == 19) materialPx2 = vec4(lava, opacity);",
+		"    }",
+		"}"
+	])
+		source = Format("%s%s\n", source, line);
+	AddFragmentShader("Landscape", source);
 }
