@@ -2,7 +2,7 @@
 
 local Name = "Orbital workshop";
 local Description = "Makes tools, dynamite and powder kegs.";
-local door, rotation;
+local rotation;
 
 public func IsProduct(id product)
 {
@@ -18,8 +18,10 @@ func Definition(proplist def)
 public func Initialize()
 {
 	_inherited(...);
-	SetGraphics("Cog", VenosWorkshop, 11, GFXOV_MODE_Base);
-	SetGraphics("Shutter", VenosWorkshop, 12, GFXOV_MODE_Base);
+	for (var layer = 11; layer <= 14; ++layer)
+		SetGraphics("Belt", VenosWorkshop, layer, GFXOV_MODE_Base);
+	for (var layer = 15; layer <= 17; ++layer)
+		SetGraphics("Cog", VenosWorkshop, layer, GFXOV_MODE_Base);
 	MoveParts();
 }
 
@@ -32,30 +34,25 @@ public func SetDir(int dir)
 
 private func MoveParts()
 {
-	var c = Cos(rotation, 340), sn = Sin(rotation, 340);
-	SetObjDrawTransform(c, -sn, 22100 * GetCalcDir(), sn, c, 9200, 11);
-	SetObjDrawTransform(355, 0, 0, 0, 470 - door * 43, 12900 - door * 1075, 12);
+	// Two parallel belt runs with a travelling brass splice on each.
+	for (var side in [-1, 1])
+	{
+		var y = 9700 + side * 6200;
+		SetObjDrawTransform(800, 0, 0, 0, 52, y, 11 + (side + 1) / 2);
+		SetClrModulation(RGB(255, 170, 70), 13 + (side + 1) / 2);
+		SetObjDrawTransform(70, 0, side * (16000 - rotation * 32000 / 360), 0, 52, y, 13 + (side + 1) / 2);
+	}
+	var c = Cos(rotation, 320), sn = Sin(rotation, 320);
+	for (var side in [-1, 1])
+		SetObjDrawTransform(c, -sn, side * 16000, sn, c, 9700, 15 + (side + 1) / 2);
+	SetObjDrawTransform(c, sn, 0, -sn, c, 9700, 17);
 }
 
 protected func FxWorkingTimer()
 {
 	if (hold_production) return FX_OK;
 	rotation = (rotation + 4) % 360;
-	door = Min(10, door + 1);
 	MoveParts();
-	if (!Random(3)) Smoke(-25 * GetCalcDir(), -24, 6);
+	if (!Random(3)) Smoke(-32 * GetCalcDir(), -25, 6);
 	return FX_OK;
-}
-
-public func OnProductionFinish(id product)
-{
-	_inherited(product, ...);
-	AddTimer(this.CloseDoor, 1);
-}
-
-private func CloseDoor()
-{
-	if (GetEffect("Working", this) || !door) return RemoveTimer(this.CloseDoor);
-	--door;
-	MoveParts();
 }

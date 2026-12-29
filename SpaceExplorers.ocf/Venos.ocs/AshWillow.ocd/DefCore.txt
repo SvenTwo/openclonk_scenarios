@@ -1,0 +1,13 @@
+[DefCore]
+id=AshWillow
+Version=9
+Category=C4D_StaticBack
+Width=64
+Height=54
+Offset=-32,-27
+Vertices=3
+VertexX=0,0,0
+VertexY=27,0,-23
+VertexCNAT=8,16,4
+Mass=60
+Rotate=1

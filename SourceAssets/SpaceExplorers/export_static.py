@@ -24,7 +24,7 @@ def cloud_shell(pos, indices):
     return faces.ravel(), build_geometry_chunk(pos[verts] * 1.012, normals[verts], uv)
 
 
-def export(source, dest, material, height, mesh_file, texture_file, polar_material=None, cloud_material=None):
+def export(source, dest, material, height, mesh_file, texture_file, polar_material=None, cloud_material=None, width=None, extra_crown=None):
     gltf, data = load_glb(source)
     prim = gltf["meshes"][0]["primitives"][0]
 
@@ -38,6 +38,27 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
     pos = front(attr("POSITION"))
     pos -= (pos.min(axis=0) + pos.max(axis=0)) / 2
     pos *= height / np.ptp(pos[:, 1])
+    normals = front(attr("NORMAL"))
+    def twist(points, directions):
+        # Sweep the outer twigs out of the original plane. Rotate normals
+        # with their branches, leaving the foot of the trunk unchanged.
+        angle = np.clip(points[:, 1] / height + .42, 0, 1) * (
+            .55 * np.sin(points[:, 2] / 9) + .85 * points[:, 1] / height)
+        for vectors in (points, directions):
+            x, z = vectors[:, 0].copy(), vectors[:, 2].copy()
+            vectors[:, 0] = x * np.cos(angle) - z * np.sin(angle)
+            vectors[:, 2] = z * np.cos(angle) + x * np.sin(angle)
+
+    if extra_crown:
+        # Anchor an asymmetric crown at the trunk before applying random yaw.
+        base = pos[pos[:, 1] < -height * 0.45]
+        pos[:, [0, 2]] -= base[:, [0, 2]].mean(axis=0)
+        twist(pos, normals)
+    if width:
+        factor = width / np.ptp(pos[:, 2])
+        pos[:, 2] *= factor
+        normals[:, 2] /= factor
+        normals /= np.linalg.norm(normals, axis=1, keepdims=True)
     indices = np.array(read_accessor(gltf, data, prim["indices"]), dtype="<u2")
     groups = [(material, indices)]
     if polar_material:
@@ -45,11 +66,35 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
         faces = indices.reshape(-1, 3)
         ice = np.abs(pos[faces, 1]).min(axis=1) > height * 0.45
         groups = [(material, faces[~ice].ravel()), (polar_material, faces[ice].ravel())]
-    geometry = build_geometry_chunk(pos, front(attr("NORMAL")), attr("TEXCOORD_0"))
+    geometry = build_geometry_chunk(pos, normals, attr("TEXCOORD_0"))
     parts = [(name, group, geometry) for name, group in groups]
     if cloud_material:
         parts.append((cloud_material, *cloud_shell(pos, indices)))
         pos *= 1.012
+    if extra_crown:
+        # Bring in the second willow's fork at right angles. Nest its lower
+        # trunk inside the first, spreading the limbs above the fork.
+        other, bark, scale, sign = extra_crown
+        tree, buf = load_glb(other)
+        branch = tree["meshes"][0]["primitives"][0]
+        def values(key):
+            return np.array(read_accessor(tree, buf, branch["attributes"][key]))
+        limbs = values("POSITION")
+        limbs -= (limbs.min(0) + limbs.max(0)) / 2
+        limbs *= height / np.ptp(limbs[:, 1])
+        root = limbs[limbs[:, 1] < -height * 0.45]
+        limbs[:, [0, 2]] -= root[:, [0, 2]].mean(axis=0)
+        limbs[:, [0, 2]] *= sign
+        limbs[:, 1] += height / 2
+        limbs[:, 1] *= scale
+        limbs[:, [0, 2]] *= np.clip(limbs[:, 1:2] / 22, 0.45, scale)
+        limbs[:, 1] -= height / 2 - 1
+        n = values("NORMAL")
+        n[:, [0, 2]] *= sign
+        twist(limbs, n)
+        faces = np.array(read_accessor(tree, buf, branch["indices"]), dtype="<u2")
+        parts.append((bark, faces, build_geometry_chunk(limbs, n, values("TEXCOORD_0"))))
+        pos = np.vstack((pos, limbs))
     mesh = bytes([0])
     for name, group, geometry in parts:
         sub = pack_str(name) + pack("<BIB", 0, len(group), 0) + group.tobytes()
@@ -61,5 +106,5 @@ def export(source, dest, material, height, mesh_file, texture_file, polar_materi
     start = view.get("byteOffset", 0)
     texture = data[start:start + view["byteLength"]]
     (dest / texture_file).write_bytes(texture)
-    print(len(indices) // 3, "triangles")
+    print(sum(len(part[1]) for part in parts) // 3, "triangles")
     return texture

@@ -1,7 +1,7 @@
 #include Library_Map
 
 // Two broad ridges at opposite longitudes. Taper their coastlines but keep
-// the central shelves high enough to dig a mine without flooding it.
+// the central peaks high enough to dig a mine without flooding it.
 private func Island(int distance, int radius, int ridge)
 {
 	if (distance >= radius) return -100;
@@ -37,6 +37,9 @@ protected func InitializeMap(proplist map)
 		Draw(rock, nil, [x, y, 1, map.Hgt - y]);
 		var crust = y + 11 + Cos(19 * a, 5, 10);
 		Draw("Granite", nil, [x, crust, 1, map.Hgt - crust]);
+		// Follow the ridge profile, leaving solid rock beneath the habitat.
+		if (Inside(Abs(x - home), 26, 64) && y < sea)
+			Draw("Ashes", nil, [x, y, 1, 7 + Sin(29 * a, 2, 10)]);
 		var core = map.Hgt - 7 + Sin(13 * a, 3, 10);
 		Draw("Everrock", nil, [x, core, 1, map.Hgt - core]);
 	}

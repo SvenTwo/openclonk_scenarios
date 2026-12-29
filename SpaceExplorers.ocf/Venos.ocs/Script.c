@@ -25,10 +25,39 @@ func LaunchMission(int selection)
 		if (candidate.access < site.access) site = candidate;
 	}
 	habitat = SpaceBase->Deploy(site);
-	// Wood cannot be harvested here. Rock, ore and fuel must be mined.
-	for (var entry in [[Wood, 12], [PowderKeg, 1], [DynamiteBox, 2], [Boompack, 6], [Loam, 4]])
+	PlantWillows(x);
+	for (var entry in [[Axe, 2], [PowderKeg, 1], [DynamiteBox, 2], [Boompack, 6], [Loam, 4]])
 		habitat->CreateContents(entry[0], entry[1]);
 	return habitat;
+}
+
+private func PlantWillows(int center)
+{
+	for (var side in [-1, 1])
+		for (var i = 0; i < 3; ++i)
+		{
+			// Pick the least steep ash patch in each band without grading it.
+			var best = 100, root_x, root_y;
+			for (var dx = 110 + i * 47; dx < 152 + i * 47; dx += 2)
+			{
+				var x = center + side * dx, y = SeaY() - 160;
+				while (y < SeaY() && !GBackSolid(x, y)) ++y;
+				if (GetMaterial(x, y) != Material("Ashes")) continue;
+				var score = Random(4);
+				for (var offset in [-7, 7])
+				{
+					if (!GBackSolid(x + offset, y + 4)) score += 8;
+					if (GBackSolid(x + offset, y - 5)) score += 8;
+				}
+				if (score >= best) continue;
+				best = score;
+				root_x = x;
+				root_y = y;
+			}
+			if (best == 100) continue;
+			var tree = CreateObject(AshWillow, root_x, root_y + 2);
+			if ((i + (side > 0)) % 2) tree->SetGraphics("B");
+		}
 }
 
 func InitializePlayer(int plr)
@@ -50,7 +79,7 @@ func StartMission()
 	mission_goal = CreateObject(Goal_Script);
 	mission_goal->SetName("Gold for the return flight");
 	mission_goal->SetOverlayPicture(GoldBar);
-	mission_goal.Description = "Level a building site near the habitat at 90 degrees. Build an orbital foundry with four rocks and two wood. Mine ore and coal to smelt metal for the workshop and rocket. No power is needed.||The gold island is halfway around Venos in either direction. Blast out nuggets and smelt fifteen into five bars.||Build a V1 rocket on clear ground using your hammer. Interact to load gold and a powder keg, then launch with the crew.";
+	mission_goal.Description = "Take an axe from the habitat and chop ember willows for wood. Level a building site near the habitat at 90 degrees. Build an orbital foundry with four rocks and two wood. Mine ore and coal to smelt metal for the workshop and rocket. No power is needed.||The gold island is halfway around Venos in either direction. Blast out nuggets and smelt fifteen into five bars.||Build a V1 rocket on clear ground using your hammer. Interact to load gold and a powder keg, then launch with the crew.";
 	CustomMessage("Cross the lava sea and bring home five gold bars. Check the goal for your flight plan.", nil, NO_OWNER, 0, 105, 0xffcf88, nil, nil, MSG_Top | MSG_HCenter, 440);
 	SetPlayList("@CinderRun.ogg;@Caldera.ogg", nil, true, 1200);
 	ScheduleCall(nil, Scenario.Erupt, 16, 0x7fffffff);
