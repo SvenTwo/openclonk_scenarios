@@ -8,10 +8,16 @@ public func Eject()
 	SetCon(140);
 	SetSpeed(RandomX(-22, 22), -RandomX(38, 62));
 	SetRDir(RandomX(-18, 18));
-	Sound("Fire::Fireball", {volume = 80, pitch = RandomX(-42, -28)});
-	Sound("Objects::Boompack::Launch", {volume = 42, pitch = -45});
-	Sound("Liquids::Bubble*", {volume = 28, pitch = -30});
+	Sound("Fire::Fireball", {volume = 80, pitch = RandomX(-62, -51)});
+	Sound("Objects::Boompack::Launch", {volume = 42, pitch = -64});
+	Sound("Liquids::Bubble*", {volume = 28, pitch = -55});
 	AddTimer(this.Scorch, 2);
+}
+
+// Keep the normal evaporation timer and lifetime, even under the surface.
+private func Smoke(...)
+{
+	if (!GBackLiquid()) return inherited(...);
 }
 
 private func Scorch()

@@ -1,0 +1,4 @@
+Splash1.wav and Splash2.wav by CGEffex, from OpenClonk Sound.ocg/Liquids.ocg
+https://freesound.org/people/CGEffex/sounds/98335/
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Venos plays these samples at 60% of their original rate for deeper lava splashes.
