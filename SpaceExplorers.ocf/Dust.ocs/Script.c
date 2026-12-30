@@ -57,7 +57,7 @@ func StartMission()
 	escape_goal->SetMissionAccess("SpaceDust");
 	escape_goal->SetName("Escape from Dust");
 	escape_goal->SetOverlayPicture(DustRocket);
-	escape_goal.Description = "Our rocket broke apart. Rebuild the launcher, fuel it and escape!||Dig up three small panels and push one large hull section to the V1 construction site. Search the dunes for wreckage and the caves below for supplies.||Chop willows and smelt ore in the orbital foundry. Drop the panels, four metal and three wood near the site. It collects the parts automatically. Wind power runs the workshop and elevator.||Drop two full powder kegs by the rocket and interact to load them. Gather everyone nearby and interact again to launch.";
+	escape_goal.Description = "Our rocket broke apart. Rebuild the launcher, fuel it and escape!||Collect the hull panel, support strut and wiring harness. Push the hull section, engine and fuel tank to the V1 construction site. Search the dunes for wreckage and the caves below for supplies.||Chop willows and smelt ore in the orbital foundry. Drop the small parts, four metal and three wood near the site. It collects the parts automatically. Wind power runs the workshop and elevator.||Drop two full powder kegs by the rocket and interact to load them. Gather everyone nearby and interact again to launch.";
 }
 
 // Rock texture shapes can swallow thin map borders. Apply one map pixel
@@ -107,19 +107,17 @@ private func ScatterSalvage()
 		cache->SetLightRange(28, 12);
 
 		// Leave enough metal showing to spot the fragments before digging.
-		if (!i || i % 2)
+		var panel = [DustPanel, DustStrut, nil, DustWires, nil, DustPanel][i];
+		if (panel)
 		{
 			var px = x + 105;
-			var panel = CreateObject(DustPanel, px, ShelterFloor(px) - 2);
-			if (i == 1) panel->SetGraphics("Strut");
-			if (i == 3) panel->SetGraphics("Wires");
+			CreateObject(panel, px, ShelterFloor(px) - 2);
 		}
-		if (!(i % 2))
+		var part = [DustEngine, nil, DustTank, nil, DustEngine, nil][i];
+		if (part)
 		{
 			var px = x + 148;
-			var part = CreateObject(DustWreck, px, ShelterFloor(px) - 6);
-			if (i == 2) part->SetGraphics("Tank");
-			else part->SetGraphics("Engine");
+			CreateObject(part, px, ShelterFloor(px) - 6);
 		}
 
 		var supplies = [Loam, Rock, Coal, Ore];

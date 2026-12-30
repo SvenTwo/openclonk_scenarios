@@ -1,4 +1,4 @@
 local Name = "Hull panel";
-local Description = "A heat shield from the wreck. Three panels will cover the return rocket.";
+local Description = "Bring this salvaged part to the V1 construction site.";
 local Collectible = true;
 local Plane = 470;

@@ -1,13 +1,21 @@
 #appendto ConstructionSite
 
+local rocket_pad;
+
 public func Set(id def, int dir, object stick)
 {
 	var result = _inherited(def, dir, stick, ...);
-	if (def == DustRocket) AddTimer(this.ReceiveParts, 11);
+	if (def == DustRocket)
+	{
+		rocket_pad = CreateObject(Basement, 0, 4, GetOwner());
+		rocket_pad->SetParent(this);
+		rocket_pad->SetClrModulation(RGB(210, 149, 83));
+		AddTimer(this.ReceiveParts, 11);
+	}
 	return result;
 }
 
-// Take loose components, including the pushable hull, but leave inventories
+// Take loose components, including pushable wreckage, but leave inventories
 // and parts buried on the other side of a dune alone.
 private func ReceiveParts()
 {
@@ -18,4 +26,16 @@ private func ReceiveParts()
 		if (PathFree(GetX(), GetY() - 8, part->GetX(), part->GetY()))
 			part->Enter(this);
 	}
+}
+
+public func TransferPad(object rocket)
+{
+	if (rocket_pad) rocket_pad->SetParent(rocket);
+	rocket_pad = nil;
+}
+
+public func Destruction()
+{
+	if (rocket_pad) rocket_pad->RemoveObject();
+	return _inherited(...);
 }

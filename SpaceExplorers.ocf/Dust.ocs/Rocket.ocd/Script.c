@@ -1,8 +1,12 @@
 #include LunarLander
 
 local Name = "V1 escape rocket";
-local Description = "Assemble one large hull section, three panels, four metal and three wood. Load two full powder kegs.";
-local Components = {DustWreck = 1, DustPanel = 3, Metal = 4, Wood = 3};
+local Description = "Bring one of each wreckage part, four metal and three wood. Load two full powder kegs.";
+local Components = {
+	DustWreck = 1, DustEngine = 1, DustTank = 1,
+	DustPanel = 1, DustStrut = 1, DustWires = 1,
+	Metal = 4, Wood = 3
+};
 
 public func IsHammerBuildable() { return true; }
 
@@ -14,13 +18,12 @@ protected func Construction()
 	return _inherited(...);
 }
 
-// Only lay the pad once all parts are in, so cancelling a site leaves no free basement.
+// Keep the pad at full width even while the rocket is still growing.
 public func GetBasementWidth() { return GetDefWidth(); }
 
 public func DoConstructionEffects(object site)
 {
-	AddBasement();
-	GetBasement()->SetClrModulation(RGB(210, 149, 83));
+	site->TransferPad(this);
 	return false; // Use the standard construction schedule.
 }
 
