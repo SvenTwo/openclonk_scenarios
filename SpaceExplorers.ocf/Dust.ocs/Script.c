@@ -58,7 +58,6 @@ func StartMission()
 	escape_goal->SetName("Escape from Dust");
 	escape_goal->SetOverlayPicture(DustRocket);
 	escape_goal.Description = "Our rocket broke apart. Rebuild the launcher, fuel it and escape!||Dig up three small panels and push one large hull section to the V1 construction site. Search the dunes for wreckage and the caves below for supplies.||Chop willows and smelt ore in the orbital foundry. The launcher needs four metal and three wood. Wind power runs the workshop and elevator.||Drop two full powder kegs by the rocket and interact to load them. Gather everyone nearby and interact again to launch.";
-	CustomMessage("An axe lies buried to the right of the wreck. Check the goal for the salvage list.", nil, NO_OWNER, 0, 108, 0xffdc98, nil, nil, MSG_Top | MSG_HCenter, 420);
 }
 
 // Rock texture shapes can swallow thin map borders. Apply one map pixel
