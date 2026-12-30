@@ -2,6 +2,11 @@ static control, wreck, escape_goal, escaping, grain, haze;
 
 func Initialize()
 {
+	// Tint both sides of blended sand edges before lighting. Dust uses TexMap slots 55-57.
+	AddFragmentShader("Landscape", Format("slice(material+1)\n{\n%s%s%s}\n",
+		"    vec3 ochre = vec3(1.0, 0.78, 0.53);\n",
+		"    if (matMapIx >= 55 && matMapIx <= 57) materialPx.rgb *= ochre;\n",
+		"    if (matMapIx2 >= 55 && matMapIx2 <= 57) materialPx2.rgb *= ochre;\n"));
 	CreateObject(Rule_NoPowerNeed);
 	CreateObject(DistantSun, 520, 80);
 	control = CreateObject(MissionControl, 220, LandscapeHeight() - 430);
@@ -26,7 +31,9 @@ func InitializePlayer(int plr)
 func LaunchMission(int selection)
 {
 	dust_floor = LandscapeHeight() - 320;
-	wreck = CreateObject(DustWreck, 218, ReadRoof(218) - 4);
+	CoatFins();
+	// The fin can overhang the crash site. Probe down from inside the pocket.
+	wreck = CreateObject(DustWreck, 210, ShelterFloor(210) - 4);
 	ScatterSalvage();
 	StartStorm();
 	return wreck;
@@ -43,6 +50,32 @@ func StartMission()
 	CustomMessage("An axe lies buried to the right of the wreck. Check the goal for the salvage list.", nil, NO_OWNER, 0, 108, 0xffdc98, nil, nil, MSG_Top | MSG_HCenter, 420);
 }
 
+// Rock texture shapes can swallow thin map borders. Apply one map pixel
+// (four landscape pixels) to the finished top and windward contours.
+private func CoatFins()
+{
+	var rock = Material("Rock"), granite = Material("Granite");
+	for (var i = 0; i < 6; ++i)
+	{
+		var base = i * LandscapeWidth() / 6 + 120;
+		for (var x = base - 72; x <= base + 116; ++x)
+			for (var y = dust_floor - 96; y < dust_floor + 48; ++y)
+			{
+				var mat = GetMaterial(x, y);
+				if (mat != rock && mat != granite) continue;
+				if (GBackSolid(x - 1, y) && GBackSolid(x, y - 1)) continue;
+				DrawMaterialQuad("Sand-sand", x-4, y-4, x+1, y-4, x+1, y+1, x-4, y+1, DMQ_Bridge);
+			}
+	}
+}
+
+private func ShelterFloor(int x)
+{
+	var ground = PathFree2(x, dust_floor - 28, x, dust_floor + 28);
+	if (ground) return ground[1];
+	return dust_floor;
+}
+
 private func ScatterSalvage()
 {
 	for (var i = 0; i < 6; ++i)
@@ -50,7 +83,7 @@ private func ScatterSalvage()
 		var x = LandscapeWidth() / 6 * i + 120;
 		if (i)
 		{
-			var cache = CreateObjectAbove(Chest, x + 117, ReadRoof(x + 117));
+			var cache = CreateObjectAbove(Chest, x + 117, ShelterFloor(x + 117));
 			if (i % 2) cache->CreateContents(DustPanel);
 			else cache->CreateContents(PowderKeg);
 			cache->CreateContents(Loam, 2);
@@ -64,8 +97,8 @@ private func ScatterSalvage()
 			CreateObject(Axe, x + 162, dust_floor + 14);
 			for (var item in [Rock, Rock, Rock, Rock, Loam, Loam, GrappleBow, DynamiteBox])
 			{
-				var px = x + RandomX(80, 152);
-				CreateObjectAbove(item, px, ReadRoof(px) - 3);
+				var px = x + RandomX(78, 117);
+				CreateObjectAbove(item, px, ShelterFloor(px) - 3);
 			}
 		}
 		// Keep one tree near the wind shadow and one out on the dune.
@@ -138,8 +171,8 @@ func UpdateShelter()
 
 private func StartStorm()
 {
-	haze = {R = 252, G = 166, B = 78, Alpha = PV_KeyFrames(0, 0, 0, 300, 133, 1000, 0),
-	        Size = PV_Linear(34, 74), Stretch = 2000, Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
+	haze = {R = 252, G = 166, B = 78, Alpha = PV_KeyFrames(0, 0, 0, 370, 80, 600, 80, 1000, 0),
+	        Size = PV_Linear(45, 72), Stretch = 2000, OnCollision = PC_Stop(), CollisionVertex = 0};
 	grain = {R = 255, G = 213, B = 142, Alpha = PV_Linear(175, 0), Size = 2, Stretch = 5000,
 	         Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
 	dust_roof = [];
@@ -180,7 +213,7 @@ func Storm()
 
 	// Sample exposed crests. Use real material pixels, preserving material
 	// type and digging behavior even for bridges built after landing.
-	for (var i = 0; i < 54; ++i)
+	for (var i = 0; i < 108; ++i)
 	{
 		var x = Random(LandscapeWidth()), y = dust_roof[x];
 		var speed = DustWind(x, y - 2);
@@ -198,16 +231,24 @@ func Storm()
 
 private func BlowDust()
 {
-	for (var i = 0; i < 92; ++i)
+	// Seed one cloud per strip, cycling through four altitude bands.
+	// Adjacent strips start out of phase and each cloud has its own lifetime.
+	var strips = 36, phase = FrameCounter() / 2;
+	for (var i = 0; i < strips; ++i)
 	{
-		var x = Random(LandscapeWidth()), edge = dust_edge[x / DustStep];
+		var x = (i * LandscapeWidth() + Random(LandscapeWidth())) / strips;
+		var edge = dust_edge[x / DustStep];
 		if (edge <= dust_floor - DustDepth) continue;
-		var y = RandomX(dust_floor - DustDepth, edge - 1);
+		var top = dust_floor - DustDepth;
+		var band = (i + phase) % 4;
+		var y = top + (edge - top) * (band * 100 + Random(100)) / 400;
 		var speed = DustWind(x, y);
 		if (!speed) continue;
 		var lift = DustSlope(x) * BoundBy(y - dust_floor + DustDepth, 0, 100) / 100;
 		var vx = speed / 10 + Random(10), vy = vx * lift / 16 + RandomX(-3, 3);
-		CreateParticle("Dust", x, y, vx, vy, RandomX(12, 25), haze, 1);
-		if (!Random(3)) CreateParticle("Magic", x, y, vx, vy, 12, grain, 1);
+		// Keep the angle on contact so a stopped cloud fades without flipping upright.
+		haze.Rotation = Angle(0, 0, vx, vy);
+		CreateParticle("Dust", x, y, vx / 2, vy / 2, RandomX(46, 68), haze, 1);
+		if (Random(6)) CreateParticle("Magic", x, y, vx, vy, 12, grain, 1);
 	}
 }

@@ -11,7 +11,7 @@ func Initialize()
 public func Board(object crew)
 {
 	var plr = crew->GetOwner();
-	crew->SetPosition(GetX() + 42 + 14 * (plr != GetPlayerByIndex(0)), GetY() - 18);
+	crew->SetPosition(GetX() + 36 + 12 * (plr != GetPlayerByIndex(0)), GetY() - 18);
 	crew->SetSpeed(0, 0);
 	MissionCamera->Surface(plr);
 	GetPlayer(plr)->ResetCursorView(true);

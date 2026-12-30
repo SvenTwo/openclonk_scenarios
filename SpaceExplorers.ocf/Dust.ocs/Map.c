@@ -28,11 +28,13 @@ protected func InitializeMap(proplist map)
 			Draw(kind, {Algo = MAPALGO_Ellipse, X = base + RandomX(4, 80), Y = floor + depth, Wdt = RandomX(4, 12), Hgt = RandomX(2, 6)});
 		}
 		// Unrolled spirals. Draw overlapping rows so jitter never opens a gap.
-		var height = RandomX(24, 32), bend = Random(360);
+		var height = (RandomX(24, 32) * 3 + 2) / 5, bend = Random(360);
 		for (var h = -79; h <= height; ++h)
 		{
-			var x = base + h / 2 + Sin(h * 9 + bend, 3) + Sin(h * 19, 1);
-			var w = BoundBy(8 - h / 5, 2, 9) + Random(2);
+			// Compress the exposed profile vertically while keeping its taper and overhang.
+			var profile = h + Max(0, h) * 2 / 3;
+			var x = base + profile / 2 + Sin(profile * 9 + bend, 3) + Sin(profile * 19, 1);
+			var w = BoundBy(8 - profile / 5, 2, 9) + Random(2);
 			var stone = "Granite";
 			if (h > -31 + Sin(i * 73, 6)) stone = "Rock-rock_smooth";
 			for (var dx = -w; dx <= w; ++dx)
