@@ -1,0 +1,8 @@
+[DefCore]
+id=DustWreck
+Version=9
+Category=C4D_StaticBack
+Width=60
+Height=52
+Offset=-30,-26
+HideInCreator=true

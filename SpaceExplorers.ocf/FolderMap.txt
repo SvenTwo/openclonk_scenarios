@@ -19,6 +19,12 @@ ScenInfoArea=1225,68,505,752
   BaseImage="MapVenos"
   OverlayImage="MapVenosActive"
 
+  [Scenario]
+  File="Dust.ocs"
+  Area=332,622,258,96
+  BaseImage="MapDust"
+  OverlayImage="MapDustActive"
+
   [AccessGfx]
   Area=333,192,90,90
   OverlayImage="MapPending"
@@ -44,4 +50,13 @@ ScenInfoArea=1225,68,505,752
   [AccessGfx]
   Access="SpaceVenos"
   Area=55,98,90,90
+  OverlayImage="MapComplete"
+
+  [AccessGfx]
+  Area=335,625,90,90
+  OverlayImage="MapPending"
+
+  [AccessGfx]
+  Access="SpaceDust"
+  Area=335,625,90,90
   OverlayImage="MapComplete"

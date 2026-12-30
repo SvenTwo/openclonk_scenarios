@@ -9,9 +9,9 @@ copyfile(folder / "Space.ocd/Lander.ocd/GraphicsV1.mesh", folder / "Venos.ocs/Ro
 for name, dest, mesh, height, width in [
     ("Venos", folder / "Space.ocd/MissionControl.ocd", "GraphicsVenos.mesh", 10, None),
     ("Workshop", folder / "Venos.ocs/Workshop.ocd", "Graphics.mesh", 50, 78),
-    ("Foundry", folder / "Venos.ocs/Foundry.ocd", "Graphics.mesh", 52, 37),
-    ("AshWillow", folder / "Venos.ocs/AshWillow.ocd", "Graphics.mesh", 54, None),
-    ("AshWillowB", folder / "Venos.ocs/AshWillow.ocd", "GraphicsB.mesh", 54, None),
+    ("Foundry", folder / "Space.ocd/OrbitalFoundry.ocd", "Graphics.mesh", 52, 37),
+    ("AshWillow", folder / "Space.ocd/AshWillow.ocd", "Graphics.mesh", 54, None),
+    ("AshWillowB", folder / "Space.ocd/AshWillow.ocd", "GraphicsB.mesh", 54, None),
 ]:
     texture = name + ".png"
     crown = None

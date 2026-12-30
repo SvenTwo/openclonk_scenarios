@@ -11,7 +11,7 @@ repo = Path(__file__).resolve().parents[2]
 dest = repo / "SpaceExplorers.ocf/Space.ocd/MissionControl.ocd/MissionTitle.ocd"
 font = ImageFont.truetype(str(repo.parent / "openclonk/planet/Graphics.ocg/Endeavour.ttf"), 94)
 
-for name, variant in [("Pelagios V", "Pelagos"), ("Asteroid mining", ""), ("Venos", "Venos")]:
+for name, variant in [("Pelagios V", "Pelagos"), ("Asteroid mining", ""), ("Venos", "Venos"), ("Dust", "Dust")]:
     sheet = Image.new("RGBA", (768, 128 * len(name)))
     draw = ImageDraw.Draw(sheet)
     x = (768 - font.getlength(name) - (len(name) - 1) * 4) / 2

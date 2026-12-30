@@ -244,7 +244,7 @@ private func BeginBriefing()
 	caption = CreateObject(MissionTitle);
 	caption.Visibility = VIS_None;
 	if (ocean) caption->SetGraphics("Pelagos");
-	if (mission) caption->SetGraphics(mission.graphics);
+	if (mission) caption->SetGraphics(mission.caption ?? mission.graphics);
 	caption->SetClrModulation(0);
 	intro = {name = NewLine(name), time = 0};
 	AddTimer(this.AnimateBriefing, 1);
