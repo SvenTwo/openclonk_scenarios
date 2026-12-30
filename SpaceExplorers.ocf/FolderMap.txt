@@ -20,28 +20,28 @@ ScenInfoArea=1225,68,505,752
   OverlayImage="MapVenosActive"
 
   [AccessGfx]
-  Area=780,201,72,72
+  Area=333,192,90,90
   OverlayImage="MapPending"
 
   [AccessGfx]
   Access="SpaceAsteroid"
-  Area=780,201,72,72
+  Area=333,192,90,90
   OverlayImage="MapComplete"
 
   [AccessGfx]
-  Area=1000,730,72,72
+  Area=643,721,90,90
   OverlayImage="MapPending"
 
   [AccessGfx]
   Access="SpacePelagios"
-  Area=1000,730,72,72
+  Area=643,721,90,90
   OverlayImage="MapComplete"
 
   [AccessGfx]
-  Area=334,107,72,72
+  Area=55,98,90,90
   OverlayImage="MapPending"
 
   [AccessGfx]
   Access="SpaceVenos"
-  Area=334,107,72,72
+  Area=55,98,90,90
   OverlayImage="MapComplete"
