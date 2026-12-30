@@ -124,7 +124,7 @@ private func ScatterSalvage()
 		if (!i)
 		{
 			CreateObject(Axe, x + 162, dust_floor + 14);
-			supplies = [Rock, Rock, Rock, Rock, Loam, GrappleBow, DynamiteBox];
+			supplies = [Rock, Rock, Rock, Rock, Loam, DynamiteBox];
 		}
 		for (var item in supplies)
 		{
