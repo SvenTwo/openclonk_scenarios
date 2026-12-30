@@ -22,7 +22,7 @@ func InitializePlayer(int plr)
 	if (!crew) return;
 	for (var tool in [Shovel, Pickaxe, Hammer]) crew->CreateContents(tool);
 	for (var plan in [DustRocket, VenosFoundry, VenosWorkshop, WindGenerator, Elevator, Flagpole,
-	                  Compensator, Metal, Chest, Basement, WoodenBridge, Hammer, Shovel, Pickaxe, Axe,
+	                  Compensator, Pump, Pipe, Metal, Chest, Basement, WoodenBridge, Hammer, Shovel, Pickaxe, Axe,
 	                  Torch, Lantern, Ropeladder, Barrel, PowderKeg, Dynamite, GrappleBow, WallKit, Loam])
 		SetPlrKnowledge(plr, plan);
 	if (control) control->WaitForLaunch(crew);
@@ -57,7 +57,7 @@ func StartMission()
 	escape_goal->SetMissionAccess("SpaceDust");
 	escape_goal->SetName("Escape from Dust");
 	escape_goal->SetOverlayPicture(DustRocket);
-	escape_goal.Description = "Our rocket broke apart. Rebuild the launcher, fuel it and escape!||Dig up three small panels and push one large hull section to the V1 construction site. Search the dunes for wreckage and the caves below for supplies.||Chop willows and smelt ore in the orbital foundry. The launcher needs four metal and three wood. Wind power runs the workshop and elevator.||Drop two full powder kegs by the rocket and interact to load them. Gather everyone nearby and interact again to launch.";
+	escape_goal.Description = "Our rocket broke apart. Rebuild the launcher, fuel it and escape!||Dig up three small panels and push one large hull section to the V1 construction site. Search the dunes for wreckage and the caves below for supplies.||Chop willows and smelt ore in the orbital foundry. Drop the panels, four metal and three wood near the site. It collects the parts automatically. Wind power runs the workshop and elevator.||Drop two full powder kegs by the rocket and interact to load them. Gather everyone nearby and interact again to launch.";
 }
 
 // Rock texture shapes can swallow thin map borders. Apply one map pixel

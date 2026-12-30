@@ -11,4 +11,5 @@ VertexY=30,30
 VertexFriction=100,100
 Mass=3000
 Construction=1
+StretchGrowth=1
 Exclusive=1

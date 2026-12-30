@@ -12,4 +12,5 @@ VertexFriction=100,100,100,100
 Mass=4500
 Exclusive=1
 Construction=1
+StretchGrowth=1
 IncompleteActivity=1

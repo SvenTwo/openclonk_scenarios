@@ -1,17 +1,21 @@
 #appendto ConstructionSite
 
-// A hull section is too large for the inventory. Accept it at the foot
-// of the scaffold and let the normal component checks handle completion.
 public func Set(id def, int dir, object stick)
 {
 	var result = _inherited(def, dir, stick, ...);
-	if (def == DustRocket) AddTimer(this.ReceiveHull, 6);
+	if (def == DustRocket) AddTimer(this.ReceiveParts, 11);
 	return result;
 }
 
-private func ReceiveHull()
+// Take loose components, including the pushable hull, but leave inventories
+// and parts buried on the other side of a dune alone.
+private func ReceiveParts()
 {
-	if (ContentsCount(DustWreck)) return;
-	for (var part in FindObjects(Find_ID(DustWreck), Find_NoContainer(), Find_Distance(27)))
-		if (!part->Stuck() && part->Enter(this)) return;
+	for (var part in FindObjects(Find_NoContainer(), Find_Distance(48)))
+	{
+		if (is_constructing || full_material) return;
+		if (RejectCollect(part->GetID(), part) || part->Stuck()) continue;
+		if (PathFree(GetX(), GetY() - 8, part->GetX(), part->GetY()))
+			part->Enter(this);
+	}
 }

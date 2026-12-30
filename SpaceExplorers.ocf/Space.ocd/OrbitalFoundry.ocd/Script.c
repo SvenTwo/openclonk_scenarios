@@ -23,11 +23,12 @@ public func FxSmeltingTimer(object target, proplist effect, int time)
 {
 	if (time == 1)
 	{
+		SetMeshMaterial("ExplorerFoundryHot", 0);
 		SetLightColor(FIRE_LIGHT_COLOR);
 		SetLightRange(45, 30);
 	}
 	var dir = GetCalcDir();
-	CreateParticle("Fire", RandomX(-4, 4), 19, PV_Random(-2, 2), -4, 9, Particles_Fire(), 2);
+	CreateParticle("Fire", RandomX(-2, 2) - dir, 19, PV_Random(-1, 1), -4, 9, Particles_Fire(), 2);
 	if (!(time % 3))
 	{
 		Smoke(10 * dir, -26, 5);
@@ -44,6 +45,7 @@ public func FxSmeltingTimer(object target, proplist effect, int time)
 public func FxSmeltingStop(object target, proplist effect, int reason, bool temporary)
 {
 	if (temporary) return;
+	SetMeshMaterial("ExplorerFoundry", 0);
 	SetLightRange(0, 0);
 	Sound("Structures::Furnace::Loop", {loop_count = -1});
 	Sound("Structures::Furnace::Stop");

@@ -14,6 +14,16 @@ protected func Construction()
 	return _inherited(...);
 }
 
+// Only lay the pad once all parts are in, so cancelling a site leaves no free basement.
+public func GetBasementWidth() { return GetDefWidth(); }
+
+public func DoConstructionEffects(object site)
+{
+	AddBasement();
+	GetBasement()->SetClrModulation(RGB(210, 149, 83));
+	return false; // Use the standard construction schedule.
+}
+
 private func Fuel()
 {
 	var fuel = [];

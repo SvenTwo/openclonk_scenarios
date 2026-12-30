@@ -90,6 +90,9 @@ private func MoveShuttle()
 		{
 			RemoveTimer(this.Flight);
 			StopFlightSound(false);
+			// Hold orbit after scripted thrust stops.
+			SetSpeed(0, 0);
+			SetCategory(C4D_StaticBack);
 			GameCall("Recovered");
 		}
 		return;
