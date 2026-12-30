@@ -38,6 +38,7 @@ func Initialize()
 func LaunchMission(int selection)
 {
 	survey_goal = CreateObject(Goal_Script);
+	survey_goal->SetMissionAccess("SpacePelagios");
 	survey_goal->SetName("A spark in the deep");
 	if (selection == 3)
 	{

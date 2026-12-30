@@ -1,0 +1,47 @@
+[FolderMap]
+ScenInfoArea=1225,68,505,752
+
+  [Scenario]
+  File="Asteroid.ocs"
+  Area=330,189,462,96
+  BaseImage="MapAsteroid"
+  OverlayImage="MapAsteroidActive"
+
+  [Scenario]
+  File="PelagiosV.ocs"
+  Area=640,718,372,96
+  BaseImage="MapPelagiosV"
+  OverlayImage="MapPelagiosVActive"
+
+  [Scenario]
+  File="Venos.ocs"
+  Area=52,95,294,96
+  BaseImage="MapVenos"
+  OverlayImage="MapVenosActive"
+
+  [AccessGfx]
+  Area=780,201,72,72
+  OverlayImage="MapPending"
+
+  [AccessGfx]
+  Access="SpaceAsteroid"
+  Area=780,201,72,72
+  OverlayImage="MapComplete"
+
+  [AccessGfx]
+  Area=1000,730,72,72
+  OverlayImage="MapPending"
+
+  [AccessGfx]
+  Access="SpacePelagios"
+  Area=1000,730,72,72
+  OverlayImage="MapComplete"
+
+  [AccessGfx]
+  Area=334,107,72,72
+  OverlayImage="MapPending"
+
+  [AccessGfx]
+  Access="SpaceVenos"
+  Area=334,107,72,72
+  OverlayImage="MapComplete"

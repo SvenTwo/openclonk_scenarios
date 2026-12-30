@@ -81,6 +81,7 @@ func StartMission()
 {
 	control = nil;
 	mission_goal = CreateObject(Goal_Script);
+	mission_goal->SetMissionAccess("SpaceVenos");
 	mission_goal->SetName("Gold for the return flight");
 	mission_goal->SetOverlayPicture(GoldBar);
 	mission_goal.Description = "Chop ember willows for wood. The habitat holds your hammer and explosives. Level a building site near the habitat at 90 degrees. Build an orbital foundry with four rocks and two wood. Mine ore and coal to smelt metal for the workshop and rocket. No power is needed.||The gold island is halfway around Venos in either direction. Blast out nuggets and smelt fifteen into five bars.||Build a V1 rocket on clear ground using your hammer. Interact to load gold and a powder keg, then launch with the crew.";
