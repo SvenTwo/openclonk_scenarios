@@ -35,9 +35,19 @@ protected func InitializeMap(proplist map)
 			var w = BoundBy(8 - h / 5, 2, 9) + Random(2);
 			var stone = "Granite";
 			if (h > -31 + Sin(i * 73, 6)) stone = "Rock-rock_smooth";
-			if (h > 0) stone = "Rock";
 			for (var dx = -w; dx <= w; ++dx)
-				Draw(stone, nil, [(map.Wdt + x + dx) % map.Wdt, floor - h, 1, 1]);
+			{
+				// Tilt the bedding through each fin, leaving gaps between granite lenses.
+				var layer = stone;
+				if (h > -10)
+				{
+					var vein = Sin(19 * h - 12 * dx + bend, 8) + Cos(25 * dx + 7 * h, 5);
+					layer = "Rock";
+					if (vein < -3) layer = "Rock-rock_smooth";
+					if (vein > 8) layer = "Granite";
+				}
+				Draw(layer, nil, [(map.Wdt + x + dx) % map.Wdt, floor - h, 1, 1]);
+			}
 		}
 	}
 	for (var x = 0; x < map.Wdt; ++x)

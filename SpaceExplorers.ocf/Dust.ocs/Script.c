@@ -6,11 +6,10 @@ func Initialize()
 	CreateObject(DistantSun, 520, 80);
 	control = CreateObject(MissionControl, 220, LandscapeHeight() - 430);
 	control->Prepare(false, [], {
-		name = "Dust", headline = "10    /    Dust", fixed = true, selection = 3, caption = "Dust",
+		name = "Dust", headline = "10    /    Dust", fixed = true, selection = 3, graphics = "Dust",
 		report = "The lander broke apart on impact. Six black ridges keep turning up on the radar. Behind each one, the wind falls quiet and something glints in the sand.",
 		objective = "Salvage the scattered hull and fuel. Build a V1 rocket and get everyone off this rock."
 	});
-	control->SetClrModulation(RGB(255, 172, 86));
 }
 
 func InitializePlayer(int plr)
@@ -28,6 +27,8 @@ func LaunchMission(int selection)
 {
 	dust_floor = LandscapeHeight() - 320;
 	wreck = CreateObject(DustWreck, 218, ReadRoof(218) - 4);
+	ScatterSalvage();
+	StartStorm();
 	return wreck;
 }
 
@@ -40,12 +41,6 @@ func StartMission()
 	escape_goal->SetOverlayPicture(DustRocket);
 	escape_goal.Description = "Follow the wind to the five other rock fins. The shelters alternate between hull panels and fuel. Take three panels and two full powder kegs.||An axe is buried just right of the wreck. Chop willows for wood. Build an orbital foundry with four rocks and two wood. Use coal to smelt ore into four metal. No power needed.||Build the V1 with three panels, four metal and three wood. Drop the kegs beside it and interact to load. Gather the crew and interact again to launch.||The gale stops 200 pixels above the dunes. Rock holds, but exposed soil and loam will blow away.";
 	CustomMessage("An axe lies buried to the right of the wreck. Check the goal for the salvage list.", nil, NO_OWNER, 0, 108, 0xffdc98, nil, nil, MSG_Top | MSG_HCenter, 420);
-	haze = {R = 252, G = 166, B = 78, Alpha = PV_KeyFrames(0, 0, 0, 300, 133, 1000, 0),
-	        Size = PV_Linear(34, 74), Stretch = 2000, Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
-	grain = {R = 255, G = 213, B = 142, Alpha = PV_Linear(175, 0), Size = 2, Stretch = 5000,
-	         Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
-	ScatterSalvage();
-	StartStorm();
 }
 
 private func ScatterSalvage()
@@ -143,6 +138,10 @@ func UpdateShelter()
 
 private func StartStorm()
 {
+	haze = {R = 252, G = 166, B = 78, Alpha = PV_KeyFrames(0, 0, 0, 300, 133, 1000, 0),
+	        Size = PV_Linear(34, 74), Stretch = 2000, Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
+	grain = {R = 255, G = 213, B = 142, Alpha = PV_Linear(175, 0), Size = 2, Stretch = 5000,
+	         Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
 	dust_roof = [];
 	dust_edge = [];
 	dust_phase = 0;
@@ -155,6 +154,9 @@ private func StartStorm()
 
 func Storm()
 {
+	BlowDust();
+	// Show the gale during the countdown. Start physics with the crew.
+	if (control) return;
 	for (var obj in FindObjects(Find_NoContainer(), Find_Category(C4D_Living | C4D_Object | C4D_Vehicle),
 	                            Find_InRect(0, dust_floor - DustDepth, LandscapeWidth(), DustDepth + 100)))
 	{
@@ -176,18 +178,6 @@ func Storm()
 		else obj->SetSpeed(vx + ax, vy + ay, 100);
 	}
 
-	for (var i = 0; i < 92; ++i)
-	{
-		var x = Random(LandscapeWidth()), edge = dust_edge[x / DustStep];
-		if (edge <= dust_floor - DustDepth) continue;
-		var y = RandomX(dust_floor - DustDepth, edge - 1);
-		var speed = DustWind(x, y);
-		if (!speed) continue;
-		var lift = DustSlope(x) * BoundBy(y - dust_floor + DustDepth, 0, 100) / 100;
-		var vx = speed / 10 + Random(10), vy = vx * lift / 16 + RandomX(-3, 3);
-		CreateParticle("Dust", x, y, vx, vy, RandomX(12, 25), haze, 1);
-		if (!Random(3)) CreateParticle("Magic", x, y, vx, vy, 12, grain, 1);
-	}
 	// Sample exposed crests. Use real material pixels, preserving material
 	// type and digging behavior even for bridges built after landing.
 	for (var i = 0; i < 54; ++i)
@@ -203,5 +193,21 @@ func Storm()
 			InsertMaterial(mat, x, y - 5, RandomX(16, 34) + speed / 25, -RandomX(16, 32));
 			dust_roof[x] = ReadRoof(x);
 		}
+	}
+}
+
+private func BlowDust()
+{
+	for (var i = 0; i < 92; ++i)
+	{
+		var x = Random(LandscapeWidth()), edge = dust_edge[x / DustStep];
+		if (edge <= dust_floor - DustDepth) continue;
+		var y = RandomX(dust_floor - DustDepth, edge - 1);
+		var speed = DustWind(x, y);
+		if (!speed) continue;
+		var lift = DustSlope(x) * BoundBy(y - dust_floor + DustDepth, 0, 100) / 100;
+		var vx = speed / 10 + Random(10), vy = vx * lift / 16 + RandomX(-3, 3);
+		CreateParticle("Dust", x, y, vx, vy, RandomX(12, 25), haze, 1);
+		if (!Random(3)) CreateParticle("Magic", x, y, vx, vy, 12, grain, 1);
 	}
 }

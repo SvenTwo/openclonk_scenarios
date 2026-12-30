@@ -1,1 +1,1 @@
-Mission text, title, icon, dune texture, hull panel, shared spacecraft, suit and helmet textures, preview, trees, foundry, sounds and music (Quiet Orbit).
+Mission text, title, icon, hull panel, shared spacecraft, suit and helmet textures, Meshy sand planet preview, trees, foundry, sounds and music (Quiet Orbit).
