@@ -22,10 +22,19 @@ private func ReceiveParts()
 	for (var part in FindObjects(Find_NoContainer(), Find_Distance(48)))
 	{
 		if (is_constructing || full_material) return;
+		// The center must reach the footprint, so at least half a hull piece overlaps.
+		if (Abs(WorldDeltaX(GetX(), part->GetX())) > GetObjWidth() / 2) continue;
 		if (RejectCollect(part->GetID(), part) || part->Stuck()) continue;
 		if (PathFree(GetX(), GetY() - 8, part->GetX(), part->GetY()))
 			part->Enter(this);
 	}
+}
+
+// Both automatic pickup and manual transfers reach this callback.
+public func Collection2(object item)
+{
+	if (definition == DustRocket) Sound("Objects::Clonk");
+	return _inherited(item, ...);
 }
 
 public func TransferPad(object rocket)
