@@ -1,0 +1,5 @@
+[DefCore]
+id=SpaceHeadClonk
+Version=9
+Category=C4D_StaticBack
+HideInCreator=true

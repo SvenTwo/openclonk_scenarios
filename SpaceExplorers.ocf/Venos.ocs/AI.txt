@@ -1,1 +1,1 @@
-Mission text, title, Venus, icon, planet preview, workshop and moving parts, orbital foundry, ember willows, shared space equipment and sounds, music (Quiet Orbit, Cinder Run, Caldera)
+Mission text, title, Venus, icon, planet preview, workshop and moving parts, orbital foundry, ember willows, suit and helmet textures, shared space equipment and sounds, music (Quiet Orbit, Cinder Run, Caldera)

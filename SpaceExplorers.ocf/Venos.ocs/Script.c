@@ -68,7 +68,6 @@ func InitializePlayer(int plr)
 {
 	var crew = GetPlayer(plr)->GetCrew(0);
 	if (!crew) return;
-	SpaceHelmet->Equip(crew);
 	for (var item in [Axe, Shovel, Pickaxe]) crew->CreateContents(item);
 	for (var plan in [VenosWorkshop, VenosFoundry, VenosRocket, Basement, Chest, WoodenBridge, Metal,
 	                  GoldBar, Hammer, Shovel, Pickaxe, Axe, Torch, Lantern, Ropeladder, Barrel, PowderKeg, Dynamite, GrappleBow, WallKit, Loam])

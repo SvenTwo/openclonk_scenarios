@@ -80,7 +80,6 @@ func InitializePlayer(int plr)
 	if (plr != GetPlayerByIndex(0)) x = LandscapeWidth() - 40;
 	crew->SetPosition(x, Ground(x) - 13);
 	crew->MakeInvincible();
-	SpaceHelmet->Equip(crew);
 	crew->CreateContents(Pickaxe);
 	crew->CreateContents(Blunderbuss)->CreateContents(LeadBullet);
 	crew->CreateContents(Bow)->CreateContents(Arrow);

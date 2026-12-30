@@ -84,7 +84,6 @@ func InitializePlayer(int plr)
 {
 	var crew = GetPlayer(plr)->GetCrew(0);
 	if (!crew) return;
-	SpaceHelmet->Equip(crew);
 	crew->SetMaxBreath(36 * 120);
 	crew->AddTimer("SuitBreathing", 54);
 	crew->CreateContents(Shovel);
