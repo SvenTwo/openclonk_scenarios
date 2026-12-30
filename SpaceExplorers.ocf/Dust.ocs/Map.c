@@ -27,6 +27,12 @@ protected func InitializeMap(proplist map)
 			if (kind == "Oil") depth = RandomX(47, 64);
 			Draw(kind, {Algo = MAPALGO_Ellipse, X = base + RandomX(4, 80), Y = floor + depth, Wdt = RandomX(4, 12), Hgt = RandomX(2, 6)});
 		}
+		// A dry pocket of supplies below the dunes, with a level floor.
+		var cx = base + 48, cy = floor + 28 + (i * 7) % 15;
+		Draw("Earth", {Algo = MAPALGO_Ellipse, X = cx, Y = cy, Wdt = 14, Hgt = 10});
+		Draw("Tunnel", {Algo = MAPALGO_Ellipse, X = cx, Y = cy, Wdt = 11, Hgt = 7});
+		Draw("Earth", nil, [cx - 10, cy + 4, 21, 4]);
+
 		// Unrolled spirals. Draw overlapping rows so jitter never opens a gap.
 		var height = (RandomX(24, 32) * 3 + 2) / 5, bend = Random(360);
 		for (var h = -79; h <= height; ++h)

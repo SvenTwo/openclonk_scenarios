@@ -90,7 +90,7 @@ func InitializePlayer(int plr)
 	var cannon = CreateObjectAbove(Cannon, cannon_x, Ground(cannon_x) - 8, plr);
 	cannon->CreateContents(PowderKeg);
 
-	for (var plan in [Flagpole, Basement, Sawmill, ToolsWorkshop, Foundry, WindGenerator,
+	for (var plan in [Flagpole, Basement, Sawmill, VenosWorkshop, VenosFoundry, WindGenerator,
 	                  SteamEngine, Elevator, Chest, WoodenBridge, Metal, Loam, Hammer, Axe, Shovel, Pickaxe])
 		SetPlrKnowledge(plr, plan);
 	if (control) control->WaitForLaunch(crew);

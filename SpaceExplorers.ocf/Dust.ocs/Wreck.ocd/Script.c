@@ -1,18 +1,8 @@
-local Name = "Crashed lander";
-local Plane = 180;
-
-func Initialize()
-{
-	SetGraphics("V1", LunarLander);
-	SetR(64);
-	SetClrModulation(RGB(190, 142, 94));
-}
+local Name = "Hull section";
+local Description = "Dig it free and push it to the V1 construction site.";
+local Touchable = 1;
 
 public func Board(object crew)
 {
-	var plr = crew->GetOwner();
-	crew->SetPosition(GetX() + 36 + 12 * (plr != GetPlayerByIndex(0)), GetY() - 18);
-	crew->SetSpeed(0, 0);
-	MissionCamera->Surface(plr);
-	GetPlayer(plr)->ResetCursorView(true);
+	GameCall("AtCrash", crew);
 }

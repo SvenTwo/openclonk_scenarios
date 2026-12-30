@@ -1,8 +1,8 @@
 #include LunarLander
 
 local Name = "V1 escape rocket";
-local Description = "Assemble three hull panels, four metal and three wood. Load two full powder kegs.";
-local Components = {DustPanel = 3, Metal = 4, Wood = 3};
+local Description = "Assemble one large hull section, three panels, four metal and three wood. Load two full powder kegs.";
+local Components = {DustWreck = 1, DustPanel = 3, Metal = 4, Wood = 3};
 
 public func IsHammerBuildable() { return true; }
 

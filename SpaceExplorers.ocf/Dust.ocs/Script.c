@@ -1,4 +1,4 @@
-static control, wreck, escape_goal, escaping, grain, haze;
+static control, escape_goal, escaping, grain, haze;
 
 func Initialize()
 {
@@ -7,13 +7,12 @@ func Initialize()
 		"    vec3 ochre = vec3(1.0, 0.78, 0.53);\n",
 		"    if (matMapIx >= 55 && matMapIx <= 57) materialPx.rgb *= ochre;\n",
 		"    if (matMapIx2 >= 55 && matMapIx2 <= 57) materialPx2.rgb *= ochre;\n"));
-	CreateObject(Rule_NoPowerNeed);
 	CreateObject(DistantSun, 520, 80);
 	control = CreateObject(MissionControl, 220, LandscapeHeight() - 430);
 	control->Prepare(false, [], {
 		name = "Dust", headline = "10    /    Dust", fixed = true, selection = 3, graphics = "Dust",
-		report = "The lander broke apart on impact. Six black ridges keep turning up on the radar. Behind each one, the wind falls quiet and something glints in the sand.",
-		objective = "Salvage the scattered hull and fuel. Build a V1 rocket and get everyone off this rock."
+		report = "Help! Our rocket broke apart and we are stranded on this desolate planet. The storm has scattered the wreckage across the dunes.",
+		objective = "Rebuild the launcher, fuel it and get us home!"
 	});
 }
 
@@ -22,10 +21,22 @@ func InitializePlayer(int plr)
 	var crew = GetPlayer(plr)->GetCrew(0);
 	if (!crew) return;
 	for (var tool in [Shovel, Pickaxe, Hammer]) crew->CreateContents(tool);
-	for (var plan in [DustRocket, VenosFoundry, Metal, Chest, Basement, WoodenBridge])
+	for (var plan in [DustRocket, VenosFoundry, VenosWorkshop, WindGenerator, Elevator, Flagpole,
+	                  Compensator, Metal, Chest, Basement, WoodenBridge, Hammer, Shovel, Pickaxe, Axe,
+	                  Torch, Lantern, Ropeladder, Barrel, PowderKeg, Dynamite, GrappleBow, WallKit, Loam])
 		SetPlrKnowledge(plr, plan);
 	if (control) control->WaitForLaunch(crew);
-	else wreck->Board(crew);
+	else AtCrash(crew);
+}
+
+func AtCrash(object crew)
+{
+	var plr = crew->GetOwner();
+	var x = 246 + 12 * (plr != GetPlayerByIndex(0));
+	crew->SetPosition(x, ShelterFloor(x) - 18);
+	crew->SetSpeed(0, 0);
+	MissionCamera->Surface(plr);
+	GetPlayer(plr)->ResetCursorView(true);
 }
 
 func LaunchMission(int selection)
@@ -33,7 +44,7 @@ func LaunchMission(int selection)
 	dust_floor = LandscapeHeight() - 320;
 	CoatFins();
 	// The fin can overhang the crash site. Probe down from inside the pocket.
-	wreck = CreateObject(DustWreck, 210, ShelterFloor(210) - 4);
+	var wreck = CreateObject(DustWreck, 199, ShelterFloor(199) - 7);
 	ScatterSalvage();
 	StartStorm();
 	return wreck;
@@ -46,7 +57,7 @@ func StartMission()
 	escape_goal->SetMissionAccess("SpaceDust");
 	escape_goal->SetName("Escape from Dust");
 	escape_goal->SetOverlayPicture(DustRocket);
-	escape_goal.Description = "Follow the wind to the five other rock fins. The shelters alternate between hull panels and fuel. Take three panels and two full powder kegs.||An axe is buried just right of the wreck. Chop willows for wood. Build an orbital foundry with four rocks and two wood. Use coal to smelt ore into four metal. No power needed.||Build the V1 with three panels, four metal and three wood. Drop the kegs beside it and interact to load. Gather the crew and interact again to launch.||The gale stops 200 pixels above the dunes. Rock holds, but exposed soil and loam will blow away.";
+	escape_goal.Description = "Our rocket broke apart. Rebuild the launcher, fuel it and escape!||Dig up three small panels and push one large hull section to the V1 construction site. Search the dunes for wreckage and the caves below for supplies.||Chop willows and smelt ore in the orbital foundry. The launcher needs four metal and three wood. Wind power runs the workshop and elevator.||Drop two full powder kegs by the rocket and interact to load them. Gather everyone nearby and interact again to launch.";
 	CustomMessage("An axe lies buried to the right of the wreck. Check the goal for the salvage list.", nil, NO_OWNER, 0, 108, 0xffdc98, nil, nil, MSG_Top | MSG_HCenter, 420);
 }
 
@@ -81,27 +92,55 @@ private func ScatterSalvage()
 	for (var i = 0; i < 6; ++i)
 	{
 		var x = LandscapeWidth() / 6 * i + 120;
-		if (i)
+		// Match the pockets in Map.c. Probe the actual floor after map zoom.
+		var cx = x + 48 * 4, cy = dust_floor + (28 + (i * 7) % 15) * 4;
+		var floor = cy + 48;
+		for (var dx in [-8, 0, 8])
 		{
-			var cache = CreateObjectAbove(Chest, x + 117, ShelterFloor(x + 117));
-			if (i % 2) cache->CreateContents(DustPanel);
-			else cache->CreateContents(PowderKeg);
-			cache->CreateContents(Loam, 2);
-			cache->CreateContents(Ore, 2);
-			cache->CreateContents(Coal);
-			cache->SetLightColor(0xffb34a);
-			cache->SetLightRange(44, 16);
+			var hit = PathFree2(cx + dx, cy, cx + dx, floor);
+			if (hit) floor = Min(floor, hit[1]);
 		}
-		else
+		var cache = CreateObjectAbove(Chest, cx, floor - 1);
+		for (var supply in [Loam, Loam, Ore, Ore, Ore, Coal, Coal, Ropeladder, Dynamite])
+			cache->CreateContents(supply);
+		if (i == 2 || i == 4) cache->CreateContents(PowderKeg);
+		cache->SetLightColor(0xffb34a);
+		cache->SetLightRange(28, 12);
+
+		// Leave enough metal showing to spot the fragments before digging.
+		if (!i || i % 2)
+		{
+			var px = x + 105;
+			var panel = CreateObject(DustPanel, px, ShelterFloor(px) - 2);
+			if (i == 1) panel->SetGraphics("Strut");
+			if (i == 3) panel->SetGraphics("Wires");
+		}
+		if (!(i % 2))
+		{
+			var px = x + 148;
+			var part = CreateObject(DustWreck, px, ShelterFloor(px) - 6);
+			if (i == 2) part->SetGraphics("Tank");
+			else part->SetGraphics("Engine");
+		}
+
+		var supplies = [Loam, Rock, Coal, Ore];
+		if (!i)
 		{
 			CreateObject(Axe, x + 162, dust_floor + 14);
-			for (var item in [Rock, Rock, Rock, Rock, Loam, Loam, GrappleBow, DynamiteBox])
-			{
-				var px = x + RandomX(78, 117);
-				CreateObjectAbove(item, px, ShelterFloor(px) - 3);
-			}
+			supplies = [Rock, Rock, Rock, Rock, Loam, GrappleBow, DynamiteBox];
 		}
-		// Keep one tree near the wind shadow and one out on the dune.
+		for (var item in supplies)
+		{
+			// Leave the buried panel visible between the two piles.
+			var px = x + RandomX(116, 130);
+			if (Random(2))
+			{
+				var left = x + RandomX(52, 64);
+				if (PathFree(left, dust_floor - 28, left, dust_floor - 5)) px = left;
+			}
+			CreateObjectAbove(item, px, ShelterFloor(px) - 3);
+		}
+		// Leave one tree near the wind shadow and two out on the dune.
 		for (var offset in [186, 282, 355])
 		{
 			var px = x + offset + RandomX(-10, 10);

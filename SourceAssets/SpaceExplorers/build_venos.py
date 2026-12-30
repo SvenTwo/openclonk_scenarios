@@ -8,7 +8,7 @@ folder = src.parents[1] / "SpaceExplorers.ocf"
 copyfile(folder / "Space.ocd/Lander.ocd/GraphicsV1.mesh", folder / "Venos.ocs/Rocket.ocd/Graphics.mesh")
 for name, dest, mesh, height, width in [
     ("Venos", folder / "Space.ocd/MissionControl.ocd", "GraphicsVenos.mesh", 10, None),
-    ("Workshop", folder / "Venos.ocs/Workshop.ocd", "Graphics.mesh", 50, 78),
+    ("Workshop", folder / "Space.ocd/OrbitalWorkshop.ocd", "Graphics.mesh", 50, 78),
     ("Foundry", folder / "Space.ocd/OrbitalFoundry.ocd", "Graphics.mesh", 52, 37),
     ("AshWillow", folder / "Space.ocd/AshWillow.ocd", "Graphics.mesh", 54, None),
     ("AshWillowB", folder / "Space.ocd/AshWillow.ocd", "GraphicsB.mesh", 54, None),

@@ -89,7 +89,7 @@ func InitializePlayer(int plr)
 	crew->CreateContents(Shovel);
 	crew->CreateContents(IceWallKit);
 	crew->CreateContents(Pickaxe);
-	for (var plan in [Pump, Flagpole, Basement, WindGenerator, Chest, Compensator, ToolsWorkshop])
+	for (var plan in [Pump, Flagpole, Basement, WindGenerator, Chest, Compensator, VenosWorkshop])
 		SetPlrKnowledge(plr, plan);
 	if (control) control->WaitForLaunch(crew);
 	else if (habitat) habitat->Board(crew);
