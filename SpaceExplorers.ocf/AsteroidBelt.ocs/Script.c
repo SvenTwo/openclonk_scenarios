@@ -209,6 +209,15 @@ func Supply(int type, int x, int y)
 	var item = Sprite(["Repair", "Gun", "Drive"][type], x, y, 34);
 	item.bonus = type;
 	Launch(crates, item, -34, 0, 17);
+	// Keep the escort moving with the pickup. Never spawn rocks on top of
+	// a pilot when a destroyed enemy drops a bonus inside the arena.
+	if (x < 1300) return;
+	for (var side in [-1, 1])
+	{
+		Rock(x - 42, y + side * 76, 1, item.vx, 0);
+		Rock(x + 53, y + side * 55, 0, item.vx, 0);
+	}
+	Rock(x - 107, y, 1, item.vx, 0);
 }
 
 func CollectSupply(object item)
@@ -303,6 +312,9 @@ func Aim(object foe, object target)
 
 func Volley(object foe, int angle, int count, int spread, int speed)
 {
+	// Enemy guns run at 2.5x their original speed. Keep dragon volleys
+	// separate so pilots have time to dodge the charged beam.
+	if (!foe.dragon) speed = (5 * speed + 1) / 2;
 	foe->Sound("Belt::Ray?", {volume = 42, pitch = RandomX(-10, 12)});
 	foe->CreateParticle("Magic", foe.mx, foe.my, 0, 0, 6, {Size = PV_Linear(23, 0), G = 153, B = 45});
 	for (var i = 0; i < count; ++i)
@@ -404,12 +416,12 @@ func OrbitGuns(object ball)
 		if (!target || ball->GetX() > 1200) continue;
 		// The outward normal must point into the pilot's hemisphere.
 		var facing = Cos(a - Angle(ball->GetX(), ball->GetY(), target->GetX(), target->GetY()), 100);
-		if (facing > 0 && !gun.facing) gun.next_shot = t;
+		if (facing > 0 && !gun.facing) gun.next_shot = t + (i % 3) * 5;
 		gun.facing = facing > 0;
 		if (gun.facing && t >= gun.next_shot)
 		{
-			Volley(gun, Aim(gun, target), 1, 0, 44);
-			gun.next_shot = t + 92;
+			Volley(gun, Aim(gun, target), 3, 13, 44);
+			gun.next_shot = t + 40;
 		}
 	}
 }
@@ -651,6 +663,10 @@ func Waves()
 		for (var i = 0; i < 5; ++i)
 			if (i != gap && i != gap + 1) Rock(1310 + 20 * Abs(i - 2), 395 + i * 100, 1, -38, 0);
 	}
+	// Follow the lone scout with a staggered trio across three lanes.
+	if (wave && (t == 84 || t == 424))
+		for (var row in [-1, 0, 1])
+			Enemy(wave - 1, 1340 + 53 * Abs(row), 600 + row * 134, 66);
 	if (wave == 3 && t % 210 == 90) Enemy(0, 1350, RandomX(470, 730), 66);
 	if (wave && t % 170 == 12) Enemy(wave - 1, 1350, RandomX(470, 730), 66);
 	if (wave > 1 && t % 250 == 90) Enemy(wave - 2, 1350, RandomX(470, 730), 66);
