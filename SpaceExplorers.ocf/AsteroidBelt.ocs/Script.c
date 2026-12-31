@@ -1,6 +1,7 @@
 // The camera stays at (800,600). Combat uses a 1000 x 500 flight corridor.
 // Velocities are tenths of a pixel per tick, including inherited fragment motion.
-static pilots, threats, rounds, crates, belt_camera, belt_goal, clock_tick, maw, departure, destination;
+static pilots, threats, rounds, crates, belt_camera, belt_goal, clock_tick, boss, departure, destination;
+static portrait, radio, radio_end;
 static const BeltStart = 210;
 static const WaveLength = 900;
 static const BossTime = BeltStart + 4 * WaveLength;
@@ -21,7 +22,7 @@ func Initialize()
 	belt_goal->SetMissionAccess("SpaceBelt");
 	belt_goal->SetName("Cross the asteroid belt");
 	belt_goal->SetOverlayPicture(MiningShip);
-	belt_goal.Description = "Steer with the movement keys. Hold Use or Interact for rapid fire.||Green repairs hull damage. Gold upgrades your guns. Blue upgrades your engines.||Blast the rockets before they hit!";
+	belt_goal.Description = "Steer with the movement keys. Hold Use or Interact for rapid fire.||Green repairs hull damage. Gold upgrades your guns. Blue upgrades your engines.||Shoot the riders first, then the snowball. Only the dragon's head is vulnerable.";
 	ScheduleCall(nil, Scenario.Fly, 1, 0x7fffffff);
 }
 
@@ -88,10 +89,16 @@ func UpdatePanel(object ship)
 	var progress = Min(90, clock_tick * 90 / BossTime);
 	var label = Format("BELT  %d%%", progress);
 	var color = 0xff54eede;
-	if (maw)
+	if (boss)
 	{
-		progress = 100 * maw.hp / maw.total;
-		label = Format("<c ff815c>THE MAW  %d%%</c>", progress);
+		progress = 100 * boss.hp / boss.total;
+		label = Format("SNOW  %d%%", progress);
+		if (boss.dragon) label = Format("<c ff815c>DRAGON  %d%%</c>", progress);
+		else if (RiderCount())
+		{
+			label = Format("RIDERS  %d", RiderCount());
+			progress = 100 * RiderCount() / 6;
+		}
 		color = 0xffff5433;
 	}
 	if (departure) { progress = 100; label = "BELT CLEAR"; }
@@ -173,19 +180,20 @@ func FlyShip(object ship)
 	if (clock_tick < 80 || ship.cooldown) return;
 	ship.cooldown = 11;
 	if (ship.fire || ship.alt_fire || ship.interact_fire) ship.cooldown = 6;
-	ship->Sound("UI::Tick", {volume = 30, pitch = 45});
+	ship->Sound("Belt::Pulse?", {volume = 19, pitch = RandomX(-5, 5)});
 	Bolt(ship, 36, 0, 145, 0, true);
 	if (ship.power >= 2) Bolt(ship, 27, -9, 145, -6, true);
 	if (ship.power >= 3) Bolt(ship, 27, 9, 145, 6, true);
 	if (ship.power >= 4) Bolt(ship, 35, 6, 145, 0, true);
 }
 
-func HitPilot(object ship)
+func HitPilot(object ship, int damage)
 {
-	if (ship.shield) return;
+	// A charged beam still hits during the brief shield after ordinary impacts.
+	if (ship.shield && !damage) return;
 	ship.shield = 43;
-	--ship.hull;
-	if (maw) ship.hull = Max(0, ship.hull - 1);
+	ship.hull = Max(0, ship.hull - Max(1, damage));
+	ship->Sound("Belt::Hull?", {volume = 90});
 	Burst(ship, 15);
 	UpdatePanel(ship);
 	if (ship.hull > 0) return;
@@ -228,6 +236,7 @@ func Rock(int x, int y, int tier, int vx, int vy)
 	obj.spin = Random(360);
 	obj.hp = [1, 2, 4][tier];
 	RotateRock(obj);
+	return obj;
 }
 
 func RotateRock(object obj)
@@ -235,13 +244,48 @@ func RotateRock(object obj)
 	obj.MeshTransformation = Trans_Mul(Trans_Scale(obj.radius * 205), Trans_Rotate(obj.spin + obj.age * (3 - obj.tier), 1, 2, 1));
 }
 
-func Raider(int type, int y)
+// Radio portraits use the same graphics as the ships in the flight corridor.
+func Radio(string graphic, string speaker, string message)
 {
-	var foe = Sprite([nil, "Bat", "Crawler"][type], 1350, y, [58, 66, 79][type]);
-	Launch(threats, foe, [-28, -34, -19][type], 0, [23, 25, 34][type]);
+	CloseRadio();
+	var face = Sprite(graphic, 100, 100, 160);
+	face.Visibility = VIS_None;
+	portrait = face;
+	radio_end = clock_tick + 132;
+	radio = GuiOpen({
+		Style = GUI_Multiple | GUI_IgnoreMouse, Left = "22%", Right = "78%", Top = "4%", Bottom = "16%",
+		BackgroundColor = 0xe606162b,
+		accent = {Right = "0.23em", BackgroundColor = 0xff63e7ff},
+		face = {Left = "2%", Right = "20%", Symbol = face},
+		line = {Left = "21%", Style = GUI_TextVCenter, Text = Format("<c 7deaff>%s</c>|%s", speaker, message)}
+	});
+}
+
+func CloseRadio()
+{
+	if (radio) GuiClose(radio);
+	radio = nil;
+	if (portrait) portrait->RemoveObject();
+}
+
+func Enemy(int type, int x, int y, int size)
+{
+	var foe = Sprite([nil, "Monster", "Fire", "Jumper", "Kamikaze"][type], x, y, size);
 	foe.kind = type;
-	foe.hp = [3, 3, 7][type];
+	foe.hp = [3, 4, 6, 3, 4][type];
+	// The glass helmet sprites have lower guns than the Hazard insects.
+	foe.mx = -size * [46, 46, 46, 38, 36][type] / 100;
+	foe.my = size * [10, 11, 12, 2, 2][type] / 100;
 	foe.lane = y;
+	return Launch(threats, foe, [-28, -31, -22, 0, 0][type], 0, size * 39 / 100);
+}
+
+func GunRock(int type, int y)
+{
+	var rock = Rock(1350, y, 2, -24, 0);
+	var gun = Enemy(type, 1350, y - 55, 68);
+	gun.perched = true;
+	gun.mount = rock;
 }
 
 func NearestPilot(object foe)
@@ -254,16 +298,17 @@ func NearestPilot(object foe)
 
 func Aim(object foe, object target)
 {
-	return Angle(foe->GetX(), foe->GetY(), target->GetX(), target->GetY());
+	return Angle(foe->GetX() + foe.mx, foe->GetY() + foe.my, target->GetX(), target->GetY());
 }
 
 func Volley(object foe, int angle, int count, int spread, int speed)
 {
-	foe->Sound("Animals::Zap::Zap?", {volume = 39});
+	foe->Sound("Belt::Ray?", {volume = 42, pitch = RandomX(-10, 12)});
+	foe->CreateParticle("Magic", foe.mx, foe.my, 0, 0, 6, {Size = PV_Linear(23, 0), G = 153, B = 45});
 	for (var i = 0; i < count; ++i)
 	{
 		var a = angle + (2 * i - count + 1) * spread / 2;
-		Bolt(foe, 0, 0, Sin(a, speed), -Cos(a, speed), false);
+		Bolt(foe, foe.mx, foe.my, Sin(a, speed), -Cos(a, speed), false);
 	}
 }
 
@@ -283,78 +328,235 @@ func Attack(object foe)
 		if (t > 225) foe->RemoveObject();
 		return;
 	}
-	if (foe == maw)
-	{
-		foe.vx = -BoundBy(foe->GetX() - 1140, 0, 25);
-		foe.py = 6000 + Sin(t * 2, 1380);
-		foe.MeshTransformation = Trans_Rotate(-62 + Sin(t * 2, 19), 0, 1, 0);
-		if (t < 85) return;
-		var angry = 0;
-		if (foe.hp * 2 < foe.total) angry = 1;
-		if (t % 68 == 22) Volley(foe, Aim(foe, target), 5 + 2 * angry, 14, 42);
-		if (t % 150 == 90)
-		{
-			for (var side in [-1, 1])
-			{
-				var rocket = Sprite("Rocket", foe->GetX() - 40, foe->GetY() + 50 * side, 34);
-				rocket.rocket = true;
-				rocket.heading = 270 - side * 36;
-				rocket.hp = 2;
-				Launch(threats, rocket, -50, 0, 14);
-			}
-			foe->Sound("Fire::BlastFirework");
-		}
-		if (angry && t % 90 == 0) Volley(foe, 270 + Sin(t, 12), 8, 10, 33);
-		return;
-	}
+	if (foe == boss) return BossAttack(foe, target);
 	if (foe.tier != nil) { RotateRock(foe); return; }
-	if (foe.kind == 0)
+	if (foe.perched)
 	{
-		foe.py = foe.lane * 10 + Sin(t * 2, 590);
-		if (t % 76 == 28) Volley(foe, Aim(foe, target), 1, 0, 57);
+		if (!foe.mount)
+		{
+			// The destroyed platform throws its gunner clear with the rock's drift.
+			foe.vx = -24;
+			foe.vy = -48;
+			foe->SetObjDrawTransform(Cos(t * 11, 425), -Sin(t * 11, 425), 0, Sin(t * 11, 425), Cos(t * 11, 425), 0);
+			return;
+		}
+		foe.px = foe.mount.px + Sin(t * 2, 55);
+		foe.py = foe.mount.py - 550;
 	}
-	if (foe.kind == 1)
-	{
-		foe.py = foe.lane * 10 + Sin(t * 4, 1030);
-		if (t % 90 == 40) Volley(foe, 270, 3, 18, 46);
-	}
+	if (foe.kind == 0) foe.py = foe.lane * 10 + Sin(t * 2, 590);
+	if (foe.kind == 1) foe.py = foe.lane * 10 + Sin(t * 4, 1030);
+	if (foe.kind == 2) foe.py = foe.lane * 10 + Sin(t * 2, 330);
+	if (foe->GetX() < target->GetX() || foe->GetX() > 1280) return;
+	if (foe.kind == 0 && t % 76 == 28) Volley(foe, Aim(foe, target), 1, 0, 57);
+	if (foe.kind == 1 && t % 90 == 40) Volley(foe, 270, 3, 18, 46);
 	if (foe.kind == 2 && t % 140 >= 50 && t % 140 <= 90 && !(t % 10))
 		Volley(foe, 270 + t % 140 - 70, 1, 0, 50);
+	if (foe.kind == 3 && t % 105 == 44) Volley(foe, Aim(foe, target), 2, 12, 43);
+	if (foe.kind == 4 && t % 130 == 55)
+	{
+		var rocket = Sprite("Rocket", foe->GetX() + foe.mx, foe->GetY() + foe.my, 34);
+		rocket.rocket = true;
+		rocket.heading = Aim(foe, target);
+		rocket.mx = rocket.my = 0;
+		rocket.hp = 2;
+		Launch(threats, rocket, -50, 0, 14);
+		foe->Sound("Fire::BlastFirework", {volume = 60});
+	}
+}
+
+func SnowBoss()
+{
+	boss = Launch(threats, Sprite("Snow", 1350, 600, 218), -26, 0, 101);
+	boss->SetName("Wipfemonsterschnee");
+	boss.total = boss.hp = 25 * ObjectCount(Find_ID(MiningShip));
+	boss.riders = [];
+	for (var i = 0; i < 6; ++i)
+	{
+		var gun = Enemy(i % 3, 1350, 600, 54);
+		gun.rider = true;
+		gun.Plane = 465;
+		gun.vx = 0;
+		gun.hp = 3;
+		PushBack(boss.riders, gun);
+	}
+}
+
+func RiderCount()
+{
+	var n = 0;
+	for (var gun in boss.riders) if (gun) ++n;
+	return n;
+}
+
+func OrbitGuns(object ball)
+{
+	var t = ball.age;
+	ball->SetObjDrawTransform(Cos(t, 1362), -Sin(t, 1362), 0, Sin(t, 1362), Cos(t, 1362), 0);
+	for (var i = 0; i < 6; ++i)
+	{
+		var gun = ball.riders[i];
+		if (!gun) continue;
+		var a = t + 60 * i;
+		gun.px = ball.px + ball.vx + Sin(a, 1190);
+		gun.py = ball.py - Cos(a, 1190);
+		gun->SetPosition(gun.px / 10, gun.py / 10);
+		var target = NearestPilot(gun);
+		if (!target || ball->GetX() > 1200) continue;
+		// The outward normal must point into the pilot's hemisphere.
+		var facing = Cos(a - Angle(ball->GetX(), ball->GetY(), target->GetX(), target->GetY()), 100);
+		if (facing > 0 && !gun.facing) gun.next_shot = t;
+		gun.facing = facing > 0;
+		if (gun.facing && t >= gun.next_shot)
+		{
+			Volley(gun, Aim(gun, target), 1, 0, 44);
+			gun.next_shot = t + 92;
+		}
+	}
+}
+
+func RevealDragon(object ball)
+{
+	ball->CreateParticle("Magic", PV_Random(-77, 77), PV_Random(-77, 77), PV_Random(-52, 52), PV_Random(-52, 52),
+	  PV_Random(19, 56), {Size = PV_Linear(24, 1), R = 205, G = 239, B = 255, Alpha = PV_Linear(255, 0)}, 185);
+	ball->Sound("Belt::Burst2", {pitch = -31});
+	boss = Launch(threats, CreateObject(BeltBoss, ball->GetX(), ball->GetY() - 39), 0, 0, 0);
+	boss->SetName("Armoured Dragon");
+	boss.dragon = true;
+	boss.flight = 0;
+	boss.reveal_y = boss.py;
+	boss.Plane = 455;
+	boss.total = boss.hp = 60 * ObjectCount(Find_ID(MiningShip));
+	boss.MeshTransformation = Trans_Rotate(23, 0, 1, 0);
+	boss.port = boss->TransformBone("Port", Trans_Rotate(1, 0, 0, 1), 1, Anim_Const(1000));
+	boss.starboard = boss->TransformBone("Starboard", Trans_Rotate(1, 0, 0, 1), 2, Anim_Const(1000));
+	boss.mx = -139;
+	boss.my = 45;
+	Radio("Dragon", "Armoured Dragon", "Guard my head! Charging the beam!");
+}
+
+// Lock the mouth and target together. The warning and the hit test use the same ray.
+func SuperShot(object dragon, object target, int phase)
+{
+	if (!phase)
+	{
+		dragon.axis = Aim(dragon, target);
+		dragon->Sound("Belt::Super", {volume = 85});
+	}
+	var x = dragon->GetX() + dragon.mx, y = dragon->GetY() + dragon.my;
+	var dx = Sin(dragon.axis, 1000), dy = -Cos(dragon.axis, 1000);
+	// At 36 ticks per second, warn for 0.61 seconds.
+	if (phase < 22)
+	{
+		DrawParticleLine("Magic", x, y, x + dx, y + dy, 7, 0, 0, 2, {Size = 5, R = 255, G = 48, B = 35});
+		dragon->CreateParticle("Magic", dragon.mx, dragon.my, 0, 0, 3, {Size = 10 + phase, G = 130, B = 20});
+		return;
+	}
+	DrawParticleLine("Magic", x, y, x + dx, y + dy, 8, 0, 0, 9,
+	                 {Size = PV_Linear(58, 0), R = 255, G = 89, B = 20, BlitMode = GFX_BLIT_Additive});
+	for (var ship in pilots) if (ship)
+	{
+		var sx = ship->GetX() - x, sy = ship->GetY() - y;
+		if (sx * dx + sy * dy >= 0 && Abs(sx * dy - sy * dx) < 38000)
+			HitPilot(ship, 4);
+	}
+}
+
+func BossAttack(object foe, object target)
+{
+	var t = foe.age;
+	if (!foe.dragon)
+	{
+		foe.vx = -BoundBy(foe.px - 11100, 0, 26);
+		foe.py = 6000 + Sin(t, 720);
+		OrbitGuns(foe);
+		return;
+	}
+	var flap = 10 + Sin(7 * t, 27);
+	foe->SetAnimationBoneTransform(foe.port, Trans_Rotate(flap, 0, 0, 1));
+	foe->SetAnimationBoneTransform(foe.starboard, Trans_Rotate(-flap, 0, 0, 1));
+	var phase = t % 165;
+	if (phase >= 115 && phase <= 137)
+	{
+		SuperShot(foe, target, phase - 115);
+		return;
+	}
+	++foe.flight;
+	var blend = Min(30, foe.flight);
+	foe.py = foe.reveal_y + (5610 + Sin(foe.flight * 2, 1350) - foe.reveal_y) * blend / 30;
+	if (phase == 45 || phase == 85) Volley(foe, Aim(foe, target), 5, 14, 45);
 }
 
 func BreakApart(object foe)
 {
 	var x = foe->GetX(), y = foe->GetY();
-	Burst(foe, foe.radius);
+	if (foe == boss && !foe.dragon)
+	{
+		RevealDragon(foe);
+		foe->RemoveObject();
+		return;
+	}
+	if (foe.tier != nil) Burst(foe, foe.radius);
+	else
+	{
+		foe->Sound("Belt::Burst?", {pitch = RandomX(-15, 12)});
+		Burst(foe, 9);
+	}
 	if (foe.tier > 0)
 	{
-		// Split about the parent's velocity, preserving the average trajectory.
 		for (var side in [-1, 1])
 			Rock(x, y + side * foe.radius / 2, foe.tier - 1, foe.vx + 5 * side, foe.vy + 17 * side);
 	}
-	else if (foe == maw)
+	else if (foe == boss)
 	{
+		CloseRadio();
 		departure = 1;
 		BeltMusic("@DriftSignal.ogg", 1600);
 		Announce("Belt clear!  Setting course for Pelagios V.");
 	}
-	else if (!foe.rocket && foe.kind != nil && !Random(5)) Supply(Random(3), x, y);
+	else if (foe.kind != nil && !foe.rider && !Random(5)) Supply(Random(3), x, y);
 	foe->RemoveObject();
+}
+
+// 0 misses, 1 hits, 2 glances off the armour or a protected snow core.
+func Contact(object foe, object obj, int pad)
+{
+	var dx = obj->GetX() - foe->GetX(), dy = obj->GetY() - foe->GetY();
+	if (foe.dragon)
+	{
+		if (Distance(dx, dy, -105, 38) <= 34 + pad) return 1;
+		if (Inside(dx, -81 - pad, 122 + pad) && Abs(dy - 41) < 24 + pad) return 2;
+		if (Inside(dx, -54 - pad, 51 + pad) && Inside(dy, -54 - pad, 20)) return 2;
+		return 0;
+	}
+	if (Distance(dx, dy) > foe.radius + pad) return 0;
+	if (foe == boss && RiderCount()) return 2;
+	return 1;
 }
 
 func CheckThreat(object foe)
 {
-	Attack(foe);
-	if (!foe) return;
-	MoveBody(foe);
-	if (!foe) return;
+	// The snowball places and fires its own riders.
+	if (!foe.rider)
+	{
+		Attack(foe);
+		if (!foe) return;
+		MoveBody(foe);
+	}
+	if (!foe || (foe.perched && !foe.mount)) return;
 	for (var ship in pilots)
-		if (ship && ObjectDistance(ship, foe) < 20 + foe.radius)
+		if (ship && Contact(foe, ship, 20))
 		{
 			HitPilot(ship);
-			if (foe != maw) BreakApart(foe);
+			if (foe != boss && !foe.rider) BreakApart(foe);
 			return;
 		}
+}
+
+func UpdateVisor(object dragon)
+{
+	// Material slot 2 is the curved glass, independent of head and armour.
+	if (dragon.hp == dragon.total * 2 / 3) dragon->SetMeshMaterial("BeltVisor1", 2);
+	if (dragon.hp == dragon.total / 3) dragon->SetMeshMaterial("BeltVisor2", 2);
 }
 
 func CheckShot(object bolt)
@@ -364,13 +566,29 @@ func CheckShot(object bolt)
 	if (bolt.friendly)
 	{
 		for (var foe in threats)
-			if (foe && ObjectDistance(bolt, foe) <= foe.radius + bolt.radius)
+		{
+			if (!foe || (foe.perched && !foe.mount)) continue;
+			var hit = Contact(foe, bolt, bolt.radius);
+			if (!hit) continue;
+			if (hit == 2)
 			{
-				Burst(bolt, 5);
+				bolt->CreateParticle("Magic", 0, 0, PV_Random(-74, -35), PV_Random(-59, 59), 9,
+				                     {Size = PV_Linear(9, 0), R = 115, G = 221, B = 255}, 6);
 				bolt->RemoveObject();
-				if (--foe.hp <= 0) BreakApart(foe);
 				return;
 			}
+			Burst(bolt, 5);
+			bolt->RemoveObject();
+			--foe.hp;
+			if (foe.dragon) UpdateVisor(foe);
+			if (foe.hp <= 0)
+			{
+				var rider = foe.rider;
+				BreakApart(foe);
+				if (rider && !RiderCount()) Radio("Snow", "Wipfemonsterschnee", "No more guards? Don't shoot the shell!");
+			}
+			return;
+		}
 	}
 	else for (var ship in pilots)
 		if (ship && ObjectDistance(bolt, ship) < 27)
@@ -393,20 +611,25 @@ func Waves()
 	if (wave == 2 && !t) BeltMusic("@RockSlalom.ogg", 1300);
 	if (wave >= 4)
 	{
-		if (clock_tick > BossTime && !t) Supply(0, 1320, RandomX(410, 790));
+		if (clock_tick > BossTime && !(t % 450)) Supply(0, 1320, RandomX(410, 790));
 		if (clock_tick == BossTime)
 		{
 			BeltMusic("@TheMaw.ogg", 550);
-			maw = Launch(threats, CreateObject(BeltBoss, 1350, 600), -25, 0, 79);
-			maw.Plane = 455;
-			maw.total = maw.hp = 105 * ObjectCount(Find_ID(MiningShip));
+			SnowBoss();
 		}
 		return;
 	}
 	// Leave the end of each formation open for fragments and a warning.
-	if (t == 756) Announce(["Space Wipfs! Dodge their aimed shots.", "Jet bats! Slip between their volleys.",
-	                        "Armoured beetles! Watch for sweeping fire.", "The Maw! Shoot down its homing rockets."][wave]);
-	if (t == 895) Announce("");
+	if (t == 756)
+	{
+		if (!wave) Radio(nil, "Space Wipf", "Stop them! Aim for the cockpit!");
+		if (wave == 1) Radio("Monster", "Monster", "Three shots at once. Dodge this!");
+		if (wave == 2) Radio("Fire", "Firemonster", "Sweep the whole belt with fire!");
+		if (wave == 3) Radio("Snow", "Wipfemonsterschnee", "Keep firing! Protect the snowball!");
+	}
+	if (wave == 1 && t == 290) Radio("Jumper", "Jumper", "Hold this rock! Don't let them split it!");
+	if (wave == 2 && t == 290) Radio("Kamikaze", "Kamikaze", "Homing rocket locked. Fire!");
+	if (wave && (t == 415 || (wave == 3 && t == 95))) GunRock([0, 3, 4, 3][wave], RandomX(500, 730));
 	if (t == 60 || t == 405 || t == 666)
 	{
 		// Reward leaving the centre lane. Alternate sides for each pass.
@@ -428,9 +651,9 @@ func Waves()
 		for (var i = 0; i < 5; ++i)
 			if (i != gap && i != gap + 1) Rock(1310 + 20 * Abs(i - 2), 395 + i * 100, 1, -38, 0);
 	}
-	if (wave == 3 && t % 210 == 90) Raider(0, RandomX(470, 730));
-	if (wave && t % 170 == 12) Raider(wave - 1, RandomX(470, 730));
-	if (wave > 1 && t % 250 == 90) Raider(wave - 2, RandomX(470, 730));
+	if (wave == 3 && t % 210 == 90) Enemy(0, 1350, RandomX(470, 730), 66);
+	if (wave && t % 170 == 12) Enemy(wave - 1, 1350, RandomX(470, 730), 66);
+	if (wave > 1 && t % 250 == 90) Enemy(wave - 2, 1350, RandomX(470, 730), 66);
 }
 
 func Arrive()
@@ -464,6 +687,7 @@ func Arrive()
 func Fly()
 {
 	++clock_tick;
+	if (radio && clock_tick >= radio_end) CloseRadio();
 	SetSkyTransform([1000, 0, -500 * clock_tick, 0, 1000, 0]);
 	if (departure) { Arrive(); return; }
 	if (!(clock_tick % 3))
