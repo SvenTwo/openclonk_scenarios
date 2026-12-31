@@ -17,7 +17,8 @@ public func Eject()
 // Keep the normal evaporation timer and lifetime, even under the surface.
 private func Smoke(int x, int y, int level, ...)
 {
-	if (GBackLiquid()) return;
+	// Random(7) can yield zero. A zero lifetime makes invisible smoke permanent.
+	if (level <= 0 || GBackLiquid()) return;
 	if (!erupting) return inherited(x, y, level, ...);
 
 	// Double the puff size without increasing the trail lifetime or density.
