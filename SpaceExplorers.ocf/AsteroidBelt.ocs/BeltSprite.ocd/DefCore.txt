@@ -1,0 +1,8 @@
+[DefCore]
+id=BeltSprite
+Version=9
+Category=C4D_StaticBack
+Width=160
+Height=160
+Offset=-80,-80
+HideInCreator=1

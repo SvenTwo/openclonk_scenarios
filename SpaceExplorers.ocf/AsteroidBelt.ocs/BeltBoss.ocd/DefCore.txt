@@ -1,0 +1,8 @@
+[DefCore]
+id=BeltBoss
+Version=9
+Category=C4D_StaticBack
+Width=180
+Height=168
+Offset=-90,-84
+HideInCreator=1

@@ -25,6 +25,12 @@ ScenInfoArea=1225,68,505,752
   BaseImage="MapDust"
   OverlayImage="MapDustActive"
 
+  [Scenario]
+  File="AsteroidBelt.ocs"
+  Area=375,345,405,96
+  BaseImage="MapBelt"
+  OverlayImage="MapBeltActive"
+
   [AccessGfx]
   Area=333,192,90,90
   OverlayImage="MapPending"
@@ -59,4 +65,13 @@ ScenInfoArea=1225,68,505,752
   [AccessGfx]
   Access="SpaceDust"
   Area=335,625,90,90
+  OverlayImage="MapComplete"
+
+  [AccessGfx]
+  Area=378,348,90,90
+  OverlayImage="MapPending"
+
+  [AccessGfx]
+  Access="SpaceBelt"
+  Area=378,348,90,90
   OverlayImage="MapComplete"
