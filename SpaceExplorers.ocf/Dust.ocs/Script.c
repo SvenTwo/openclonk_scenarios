@@ -1,4 +1,5 @@
 static control, escape_goal, escaping, grain, haze;
+static dust_next, dust_peak, dust_tick;
 
 func Initialize()
 {
@@ -180,29 +181,45 @@ private func ReadRoof(int x)
 	return hit[1];
 }
 
-func UpdateShelter()
+// Keep the last complete wind field visible until both wrapped passes finish.
+// Each five-frame cycle scans a third of the strips on each of the first
+// three frames, then spends one frame on each direction of propagation.
+private func UpdateShelter(int frame, bool initial)
 {
-	var n = LandscapeWidth() / DustStep, peak = 0;
-	for (var i = 0; i < n; ++i)
+	var n = LandscapeWidth() / DustStep;
+	if (frame < 3)
 	{
-		var x = i * DustStep;
-		dust_roof[x + dust_phase] = ReadRoof(x + dust_phase);
-		dust_edge[i] = Min(Min(dust_roof[x], dust_roof[x+1]), Min(dust_roof[x+2], dust_roof[x+3]));
-		if (dust_edge[i] < dust_edge[peak]) peak = i;
+		if (!frame) dust_peak = 0;
+		var end = n * (frame + 1) / 3;
+		for (var i = n * frame / 3; i < end; ++i)
+		{
+			var x = i * DustStep;
+			if (!initial) dust_roof[x + dust_phase] = ReadRoof(x + dust_phase);
+			dust_next[i] = Min(Min(dust_roof[x], dust_roof[x+1]), Min(dust_roof[x+2], dust_roof[x+3]));
+			if (dust_next[i] < dust_next[dust_peak]) dust_peak = i;
+		}
+		return;
 	}
-	dust_phase = (dust_phase + 1) % DustStep;
-	// The highest obstacle is a fixed point. Start both passes there so
-	// neither lift nor the wind shadow has a discontinuity at x = 0.
+
+	// The highest obstacle is a fixed point for both passes across the seam.
+	if (frame == 3)
+	{
+		for (var k = 1; k < n; ++k)
+		{
+			var i = (dust_peak + k) % n;
+			dust_next[i] = Min(dust_next[i], dust_next[(i+n-1)%n] + DustStep / 2);
+		}
+		return;
+	}
 	for (var k = 1; k < n; ++k)
 	{
-		var i = (peak + k) % n;
-		dust_edge[i] = Min(dust_edge[i], dust_edge[(i+n-1)%n] + DustStep / 2);
+		var i = (dust_peak + n - k) % n;
+		dust_next[i] = Min(dust_next[i], dust_next[(i+1)%n] + 3 * DustStep / 2);
 	}
-	for (var k = 1; k < n; ++k)
-	{
-		var i = (peak + n - k) % n;
-		dust_edge[i] = Min(dust_edge[i], dust_edge[(i+1)%n] + 3 * DustStep / 2);
-	}
+	var previous = dust_edge;
+	dust_edge = dust_next;
+	dust_next = previous;
+	if (!initial) dust_phase = (dust_phase + 1) % DustStep;
 }
 
 private func StartStorm()
@@ -213,19 +230,28 @@ private func StartStorm()
 	         Rotation = PV_Direction(), OnCollision = PC_Die(), CollisionVertex = 0};
 	dust_roof = [];
 	dust_edge = [];
+	dust_next = [];
+	dust_tick = 0;
 	dust_phase = 0;
 	for (var x = 0; x < LandscapeWidth(); ++x) dust_roof[x] = ReadRoof(x);
-	UpdateShelter();
-	ScheduleCall(nil, Scenario.UpdateShelter, 5, 0x7fffffff);
-	ScheduleCall(nil, Scenario.Storm, 2, 0x7fffffff);
+	for (var frame = 0; frame < 5; ++frame) UpdateShelter(frame, true);
+	ScheduleCall(nil, Scenario.Storm, 1, 0x7fffffff);
 	Sound("Environment::WindLoop", {global = true, loop_count = 1, volume = 55});
 }
 
 func Storm()
 {
-	BlowDust();
+	var tick = dust_tick++;
+	UpdateShelter(tick % 5);
+	BlowDust(tick);
 	// Show the gale during the countdown. Start physics with the crew.
 	if (control) return;
+	if (tick % 2) PushObjects();
+	ErodeSurface();
+}
+
+private func PushObjects()
+{
 	for (var obj in FindObjects(Find_NoContainer(), Find_Category(C4D_Living | C4D_Object | C4D_Vehicle),
 	                            Find_InRect(0, dust_floor - DustDepth, LandscapeWidth(), DustDepth + 100)))
 	{
@@ -246,10 +272,13 @@ func Storm()
 		if (Distance(vx, vy) > 500) obj->Fling(ax, ay, 100, true);
 		else obj->SetSpeed(vx + ax, vy + ay, 100);
 	}
+}
 
+private func ErodeSurface()
+{
 	// Sample exposed crests. Use real material pixels, preserving material
 	// type and digging behavior even for bridges built after landing.
-	for (var i = 0; i < 108; ++i)
+	for (var i = 0; i < 54; ++i)
 	{
 		var x = Random(LandscapeWidth()), y = dust_roof[x];
 		var speed = DustWind(x, y - 2);
@@ -265,12 +294,12 @@ func Storm()
 	}
 }
 
-private func BlowDust()
+private func BlowDust(int tick)
 {
-	// Seed one cloud per strip, cycling through four altitude bands.
+	// Alternate even and odd strips so each gets one cloud every two frames.
 	// Adjacent strips start out of phase and each cloud has its own lifetime.
-	var strips = 36, phase = FrameCounter() / 2;
-	for (var i = 0; i < strips; ++i)
+	var strips = 36, phase = tick / 2;
+	for (var i = tick % 2; i < strips; i += 2)
 	{
 		var x = (i * LandscapeWidth() + Random(LandscapeWidth())) / strips;
 		var edge = dust_edge[x / DustStep];
