@@ -5,10 +5,17 @@ static const BeltStart = 210;
 static const WaveLength = 900;
 static const BossTime = BeltStart + 4 * WaveLength;
 
+// Keep a single cue looping until the next wave changes the playlist.
+func BeltMusic(string cue, int fade)
+{
+	SetPlayList({PlayList = cue, MusicBreakChance = 0}, nil, true, fade);
+}
+
 func Initialize()
 {
 	pilots = []; threats = []; rounds = []; crates = [];
 	clock_tick = departure = 0;
+	BeltMusic("@DriftSignal.ogg", 0);
 	belt_camera = CreateObject(MissionCamera, 800, 600);
 	belt_goal = CreateObject(Goal_Script);
 	belt_goal->SetMissionAccess("SpaceBelt");
@@ -328,6 +335,7 @@ func BreakApart(object foe)
 	else if (foe == maw)
 	{
 		departure = 1;
+		BeltMusic("@DriftSignal.ogg", 1600);
 		Announce("Belt clear!  Setting course for Pelagios V.");
 	}
 	else if (!foe.rocket && foe.kind != nil && !Random(5)) Supply(Random(3), x, y);
@@ -382,11 +390,13 @@ func Waves()
 	if (clock_tick < BeltStart) return;
 	var wave = (clock_tick - BeltStart) / WaveLength;
 	var t = (clock_tick - BeltStart) % WaveLength;
+	if (wave == 2 && !t) BeltMusic("@RockSlalom.ogg", 1300);
 	if (wave >= 4)
 	{
 		if (clock_tick > BossTime && !t) Supply(0, 1320, RandomX(410, 790));
 		if (clock_tick == BossTime)
 		{
+			BeltMusic("@TheMaw.ogg", 550);
 			maw = Launch(threats, CreateObject(BeltBoss, 1350, 600), -25, 0, 79);
 			maw.Plane = 455;
 			maw.total = maw.hp = 105 * ObjectCount(Find_ID(MiningShip));
