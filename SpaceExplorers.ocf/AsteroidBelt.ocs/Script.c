@@ -2,6 +2,19 @@
 // Velocities are tenths of a pixel per tick, including inherited fragment motion.
 static pilots, threats, rounds, crates, belt_camera, belt_goal, clock_tick, boss, departure, destination;
 static portrait, radio, radio_end;
+static difficulty;
+
+// Speed and enemy health are percentages of the original Normal settings.
+static const BeltLevels = [
+	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4},
+	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6},
+	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8}
+];
+
+func EnemyHealth(int hp)
+{
+	return (hp * difficulty.Health + 50) / 100;
+}
 static const BeltStart = 210;
 static const WaveLength = 900;
 static const BossTime = BeltStart + 4 * WaveLength;
@@ -14,6 +27,7 @@ func BeltMusic(string cue, int fade)
 
 func Initialize()
 {
+	difficulty = BeltLevels[BoundBy(SCENPAR_Difficulty, 1, 3) - 1];
 	pilots = []; threats = []; rounds = []; crates = [];
 	clock_tick = departure = 0;
 	BeltMusic("@DriftSignal.ogg", 0);
@@ -50,7 +64,7 @@ func InitializePlayer(int plr)
 	for (var ctrl in [CON_InteractNext_Left, CON_InteractNext_Right, CON_InteractNext_CycleObject, CON_InteractNext_Stop])
 		player->SetControlEnabled(ctrl, false);
 	RemoveAll(Find_ID(GUI_Controller), Find_Owner(plr));
-	ship.hull = 10;
+	ship.hull = difficulty.Hull;
 	ship.power = 1;
 	ship.drive = ship.cooldown = ship.shield = 0;
 	PushBack(pilots, ship);
@@ -97,15 +111,15 @@ func UpdatePanel(object ship)
 		else if (RiderCount())
 		{
 			label = Format("RIDERS  %d", RiderCount());
-			progress = 100 * RiderCount() / 6;
+			progress = 100 * RiderCount() / difficulty.Riders;
 		}
 		color = 0xffff5433;
 	}
 	if (departure) { progress = 100; label = "BELT CLEAR"; }
 	var tint = "65ffce";
 	if (ship.hull <= 3) tint = "ff584e";
-	var line = Format("<c %s>HULL  %d/10</c>     <c ffc354>GUN  %d</c>     <c 75cdff>DRIVE  %d</c>     %s",
-	                  tint, ship.hull, ship.power, ship.drive + 1, label);
+	var line = Format("<c %s>HULL  %d/%d</c>     <c ffc354>GUN  %d</c>     <c 75cdff>DRIVE  %d</c>     %s",
+	                  tint, ship.hull, difficulty.Hull, ship.power, ship.drive + 1, label);
 	if (GetLength(pilots) > 1) line = Format("%s    %s", ship.callsign, line);
 	GuiUpdate({stats = {Text = line}, track = {fill = {Right = Format("%d%%", progress), BackgroundColor = color}}}, ship.hud);
 }
@@ -229,7 +243,7 @@ func CollectSupply(object item)
 		{
 			if (item.bonus == 1 && ship.power < 4) ++ship.power;
 			else if (item.bonus == 2 && ship.drive < 3) ++ship.drive;
-			else ship.hull = Min(10, ship.hull + 2);
+			else ship.hull = Min(difficulty.Hull, ship.hull + 2);
 			ship->Sound("UI::Ding");
 			UpdatePanel(ship);
 			item->RemoveObject();
@@ -281,12 +295,12 @@ func Enemy(int type, int x, int y, int size)
 {
 	var foe = Sprite([nil, "Monster", "Fire", "Jumper", "Kamikaze"][type], x, y, size);
 	foe.kind = type;
-	foe.hp = [3, 4, 6, 3, 4][type];
+	foe.hp = EnemyHealth([3, 4, 6, 3, 4][type]);
 	// The glass helmet sprites have lower guns than the Hazard insects.
 	foe.mx = -size * [46, 46, 46, 38, 36][type] / 100;
 	foe.my = size * [10, 11, 12, 2, 2][type] / 100;
 	foe.lane = y;
-	return Launch(threats, foe, [-28, -31, -22, 0, 0][type], 0, size * 39 / 100);
+	return Launch(threats, foe, [-28, -31, -22, 0, 0][type] * difficulty.Speed / 100, 0, size * 39 / 100);
 }
 
 func GunRock(int type, int y)
@@ -315,6 +329,7 @@ func Volley(object foe, int angle, int count, int spread, int speed)
 	// Enemy guns run at 2.5x their original speed. Keep dragon volleys
 	// separate so pilots have time to dodge the charged beam.
 	if (!foe.dragon) speed = (5 * speed + 1) / 2;
+	speed = speed * difficulty.Speed / 100;
 	foe->Sound("Belt::Ray?", {volume = 42, pitch = RandomX(-10, 12)});
 	foe->CreateParticle("Magic", foe.mx, foe.my, 0, 0, 6, {Size = PV_Linear(23, 0), G = 153, B = 45});
 	for (var i = 0; i < count; ++i)
@@ -332,8 +347,9 @@ func Attack(object foe)
 	{
 		// Limited steering and fuel let pilots dodge past the nose.
 		if (t < 105) foe.heading += BoundBy(Normalize(Aim(foe, target) - foe.heading, -180), -2, 2);
-		foe.vx = Sin(foe.heading, 53);
-		foe.vy = -Cos(foe.heading, 53);
+		var speed = 53 * difficulty.Speed / 100;
+		foe.vx = Sin(foe.heading, speed);
+		foe.vy = -Cos(foe.heading, speed);
 		var a = foe.heading - 270;
 		foe->SetObjDrawTransform(Cos(a, 215), -Sin(a, 215), 0, Sin(a, 215), Cos(a, 215), 0);
 		foe->CreateParticle("Magic", 0, 0, 0, 0, 10, {Size = PV_Linear(12, 0), G = 119, B = 10});
@@ -380,15 +396,15 @@ func SnowBoss()
 {
 	boss = Launch(threats, Sprite("Snow", 1350, 600, 218), -26, 0, 101);
 	boss->SetName("Wipfemonsterschnee");
-	boss.total = boss.hp = 25 * ObjectCount(Find_ID(MiningShip));
+	boss.total = boss.hp = EnemyHealth(25) * ObjectCount(Find_ID(MiningShip));
 	boss.riders = [];
-	for (var i = 0; i < 6; ++i)
+	for (var i = 0; i < difficulty.Riders; ++i)
 	{
 		var gun = Enemy(i % 3, 1350, 600, 54);
 		gun.rider = true;
 		gun.Plane = 465;
 		gun.vx = 0;
-		gun.hp = 3;
+		gun.hp = EnemyHealth(3);
 		PushBack(boss.riders, gun);
 	}
 }
@@ -404,11 +420,11 @@ func OrbitGuns(object ball)
 {
 	var t = ball.age;
 	ball->SetObjDrawTransform(Cos(t, 1362), -Sin(t, 1362), 0, Sin(t, 1362), Cos(t, 1362), 0);
-	for (var i = 0; i < 6; ++i)
+	for (var i = 0; i < difficulty.Riders; ++i)
 	{
 		var gun = ball.riders[i];
 		if (!gun) continue;
-		var a = t + 60 * i;
+		var a = t + 360 * i / difficulty.Riders;
 		gun.px = ball.px + ball.vx + Sin(a, 1190);
 		gun.py = ball.py - Cos(a, 1190);
 		gun->SetPosition(gun.px / 10, gun.py / 10);
@@ -437,7 +453,7 @@ func RevealDragon(object ball)
 	boss.flight = 0;
 	boss.reveal_y = boss.py;
 	boss.Plane = 455;
-	boss.total = boss.hp = 60 * ObjectCount(Find_ID(MiningShip));
+	boss.total = boss.hp = EnemyHealth(60) * ObjectCount(Find_ID(MiningShip));
 	boss.MeshTransformation = Trans_Rotate(23, 0, 1, 0);
 	boss.port = boss->TransformBone("Port", Trans_Rotate(1, 0, 0, 1), 1, Anim_Const(1000));
 	boss.starboard = boss->TransformBone("Starboard", Trans_Rotate(1, 0, 0, 1), 2, Anim_Const(1000));
@@ -663,12 +679,15 @@ func Waves()
 		for (var i = 0; i < 5; ++i)
 			if (i != gap && i != gap + 1) Rock(1310 + 20 * Abs(i - 2), 395 + i * 100, 1, -38, 0);
 	}
-	// Follow the lone scout with a staggered trio across three lanes.
+	// Centre even and odd formations around the middle of the corridor.
 	if (wave && (t == 84 || t == 424))
-		for (var row in [-1, 0, 1])
-			Enemy(wave - 1, 1340 + 53 * Abs(row), 600 + row * 134, 66);
+		for (var row = 0; row < difficulty.GroupSize; ++row)
+		{
+			var offset = 2 * row - (difficulty.GroupSize - 1);
+			Enemy(wave - 1, 1340 + 53 * Abs(offset) / 2, 600 + difficulty.Gap * offset / 2, 66);
+		}
 	if (wave == 3 && t % 210 == 90) Enemy(0, 1350, RandomX(470, 730), 66);
-	if (wave && t % 170 == 12) Enemy(wave - 1, 1350, RandomX(470, 730), 66);
+	if (wave && t % difficulty.Interval == 12) Enemy(wave - 1, 1350, RandomX(470, 730), 66);
 	if (wave > 1 && t % 250 == 90) Enemy(wave - 2, 1350, RandomX(470, 730), 66);
 }
 
