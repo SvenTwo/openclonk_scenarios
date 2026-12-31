@@ -40,6 +40,8 @@ for /L %%N in (1,1,%devPlayers%) do (
             if %%N==1 (
                 echo ControlSet=WASD_Hotkeys_IntQueue_MouseCon_
             ) else (
+                echo Color=1
+                echo ColorDw=15990784
                 echo ControlSet=Keypad_IntQueue_MouseCon_
             )
         ) > "%data%\Dev Player %%N.ocp\Player.txt"
