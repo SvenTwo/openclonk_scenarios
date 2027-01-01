@@ -46,12 +46,11 @@ public func SetHatchOpen(bool open)
 	else Sound("Structures::DoorClose*");
 }
 
-public func SetGearStowed(bool stow, bool silent, bool instant)
+public func SetGearStowed(bool stow, bool silent)
 {
 	if (stow == gear_stowed) return;
 	gear_stowed = stow;
-	if (instant) PlayAnimation("StowGear", 6, Anim_Const(GetAnimationLength("StowGear") * stow), Anim_Const(1000));
-	else MovePanel("StowGear", 6, stow, 42);
+	MovePanel("StowGear", 6, stow, 42);
 	if (!silent) Sound("Structures::Elevator::Start");
 }
 

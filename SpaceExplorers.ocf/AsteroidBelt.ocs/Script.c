@@ -1,4 +1,4 @@
-// The camera stays at (800,600). Combat uses a 1000 x 500 flight corridor.
+// After the intro the camera stays at (800,600). Combat uses a 1000 x 500 flight corridor.
 // Velocities are tenths of a pixel per tick, including inherited fragment motion.
 static pilots, threats, rounds, crates, belt_camera, belt_goal, clock_tick, boss, departure, destination;
 static portrait, radio, radio_end;
@@ -55,8 +55,11 @@ func InitializePlayer(int plr)
 	ship.Plane = 470;
 	ship.callsign = Format("<c %06x>P%d</c>", player->GetColor() & 0xffffff, GetLength(pilots) + 1);
 	ship->Board(crew);
-	// Start at the final frame of StowGear so even the first frame has no stairs or legs.
-	ship->SetGearStowed(true, true, true);
+	// This shuttle never lands. Tuck all four rigid parts inside the hull
+	// without relying on playback of the landing animation in the web build.
+	var slot = 6;
+	for (var part in ["Aft", "Fore", "Jack", "Stairs"])
+		ship->TransformBone(part, Trans_Mul(Trans_Translate(0, 15000, 0), Trans_Scale(10)), slot++, Anim_Const(1000));
 	ship.MeshTransformation = Trans_Scale(680);
 	// Handle held keys before normal crew input can reset the fixed camera.
 	AddEffect("BeltControl", crew, 100, 0, crew);
@@ -69,8 +72,7 @@ func InitializePlayer(int plr)
 	ship.bombs = 0;
 	PushBack(shuttles, ship);
 	PushBack(pilots, ship);
-	MissionCamera->Lock(plr, 1080, 650);
-	player->SetViewTarget(belt_camera, true);
+	UpdateIntroCamera();
 	ship.hud = GuiOpen({
 		Player = plr, Style = GUI_Multiple | GUI_IgnoreMouse,
 		Left = "0%", Top = "0%", Right = "100%", Bottom = "100%",
@@ -268,6 +270,23 @@ func Bolt(object from, int dx, int dy, int vx, int vy, bool friendly)
 	if (friendly) bolt->SetObjDrawTransform(180, 0, 0, 0, 65, 0);
 }
 
+// Frame both shuttles in co-op, then ease out to the common combat view.
+static const IntroEnd = 148;
+func UpdateIntroCamera()
+{
+	var pair = GetLength(pilots) > 1;
+	var blend = 500 - Cos(180 * BoundBy(clock_tick - 76, 0, IntroEnd - 76), 500, IntroEnd - 76);
+	var height = 120, y = 600;
+	if (pair) { height = 220; y = 645; }
+	belt_camera->SetPosition(470 + 330 * blend / 1000, y + (600 - y) * blend / 1000);
+	for (var ship in shuttles) if (ship)
+	{
+		var plr = ship->GetOwner();
+		MissionCamera->Lock(plr, 200 + 880 * blend / 1000, height + (650 - height) * blend / 1000);
+		GetPlayer(plr)->SetViewTarget(belt_camera, true);
+	}
+}
+
 func FlyShip(object ship)
 {
 	var x = 0, y = 0;
@@ -277,7 +296,11 @@ func FlyShip(object ship)
 	if (ship.up) --y;
 	var speed = 6 + ship.drive;
 	if (x && y) speed = speed * 7 / 10;
-	ship->SetPosition(BoundBy(ship->GetX() + x * speed, 350, 1245), BoundBy(ship->GetY() + y * speed, 372, 828));
+	if (clock_tick >= IntroEnd) ship->SetPosition(BoundBy(ship->GetX() + x * speed, 350, 1245), BoundBy(ship->GetY() + y * speed, 372, 828));
+	if (clock_tick < IntroEnd)
+		for (var nozzle in [-5, 5])
+			ship->CreateParticle("Magic", -36, nozzle, PV_Random(-90, -65), PV_Random(-3, 3), 9,
+			  {Size = PV_Linear(10, 0), R = 95, G = 204, B = 255, Alpha = PV_Linear(235, 0), BlitMode = GFX_BLIT_Additive}, 3);
 	ship->CreateParticle("Magic", -37, PV_Random(-3, 9), PV_Random(-46, -23), PV_Random(-4, 4), 13,
 	  {Size = PV_Linear(13, 0), R = 120, G = 222, B = 255, Alpha = PV_Linear(232, 0), BlitMode = GFX_BLIT_Additive}, 4);
 	if (ship.shield)
@@ -287,7 +310,7 @@ func FlyShip(object ship)
 		if (ship.shield % 8 == 3 || !ship.shield) ship->SetClrModulation(0xffffffff);
 	}
 	if (ship.cooldown) --ship.cooldown;
-	if (clock_tick < 80 || ship.cooldown) return;
+	if (clock_tick < IntroEnd || ship.cooldown) return;
 	ship.cooldown = 11;
 	if (ship.fire || ship.alt_fire) ship.cooldown = 6;
 	ship->Sound("Belt::Pulse?", {volume = 19, pitch = RandomX(-5, 5)});
@@ -881,6 +904,7 @@ func Fly()
 {
 	if (defeated) return;
 	++clock_tick;
+	if (Inside(clock_tick, 76, IntroEnd)) UpdateIntroCamera();
 	UpdateFeedback();
 	if (radio && clock_tick >= radio_end) CloseRadio();
 	SetSkyTransform([1000, 0, -500 * clock_tick, 0, 1000, 0]);
