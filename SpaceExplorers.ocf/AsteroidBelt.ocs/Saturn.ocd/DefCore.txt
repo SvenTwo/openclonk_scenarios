@@ -1,8 +1,8 @@
 [DefCore]
-id=BeltEarth
+id=BeltSaturn
 Version=9
 Category=C4D_StaticBack
-Width=640
-Height=640
-Offset=-320,-320
+Width=1536
+Height=1024
+Offset=-768,-512
 HideInCreator=1

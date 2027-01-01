@@ -6,10 +6,10 @@ static difficulty, shuttles, defeated, blasts, bomb_icon;
 
 // Speed and enemy health are percentages of the original Normal settings.
 static const BeltLevels = [
-	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4, Bombs = 4},
-	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6, Bombs = 2},
-	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, Bombs = 1},
-	{Hull = 7, Speed = 140, Health = 150, GroupSize = 5, Gap = 76, Interval = 105, Riders = 10, Bombs = 1}
+	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4, RiderMultiplier = 1, Bombs = 4},
+	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6, RiderMultiplier = 2, Bombs = 2},
+	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, RiderMultiplier = 4, Bombs = 1},
+	{Hull = 7, Speed = 140, Health = 150, GroupSize = 5, Gap = 76, Interval = 105, Riders = 10, RiderMultiplier = 6, Bombs = 1}
 ];
 
 func EnemyHealth(int hp)
@@ -40,9 +40,9 @@ func Initialize()
 	belt_camera = CreateObject(MissionCamera, 800, 600);
 	belt_goal = CreateObject(Goal_Script);
 	belt_goal->SetMissionAccess("SpaceBelt");
-	belt_goal->SetName("Deliver the fireworks to Earth");
+	belt_goal->SetName("Reach Cloudport Seven on Saturn");
 	belt_goal->SetOverlayPicture(MiningShip);
-	belt_goal.Description = "Get the fireworks to Earth before midnight! One shuttle is enough.||Steer with the movement keys. Hold Use for rapid fire. Press Interact to detonate a bomb.||Green repairs hull damage. Gold upgrades your guns. Blue upgrades your engines.||Shoot the riders first, then the snowball. Only the dragon's head is vulnerable.";
+	belt_goal.Description = "Fly through the asteroid belt to Cloudport Seven, a landing platform high in Saturn's clouds. One shuttle must make it through.||Steer with the movement keys. Hold Use for rapid fire. Press Interact to detonate a bomb.||Green repairs hull damage. Gold upgrades your guns. Blue upgrades your engines.||Shoot the riders first, then the snowball. Only the dragon's head is vulnerable.";
 	ScheduleCall(nil, Scenario.Fly, 1, 0x7fffffff);
 }
 
@@ -352,7 +352,7 @@ func HitPilot(object ship, int damage)
 	if (ship.hull > 0) return;
 	Burst(ship, 46);
 	// Retain the seated crew and fixed viewport so a surviving teammate
-	// can finish the delivery for everyone. Disable all combat participation.
+	// can complete the mission for everyone. Disable all combat participation.
 	pilots[GetIndexOf(pilots, ship)] = nil;
 	ship.Visibility = VIS_None;
 	ship->SetPosition(100, 100);
@@ -581,7 +581,7 @@ func SnowBoss()
 	// Clear the outermost rider as well as the snowball.
 	var start = LandscapeWidth() + 155;
 	boss = Launch(threats, Sprite("Snow", start, 600, 218), -26, 0, 101);
-	boss->SetName("Wipfemonsterschnee");
+	boss->SetName("WIPFEMONSTERSCHNEE");
 	boss.total = boss.hp = EnemyHealth(25) * ActiveShips();
 	boss.riders = [];
 	for (var i = 0; i < difficulty.Riders; ++i)
@@ -591,7 +591,7 @@ func SnowBoss()
 		gun.Plane = 465;
 		gun.vx = 0;
 		// Half-point units make two bombs lethal even for odd health totals.
-		gun.half_health = EnemyHealth(3);
+		gun.half_health = EnemyHealth(3) * difficulty.RiderMultiplier;
 		gun.hp = 2 * gun.half_health;
 		PushBack(boss.riders, gun);
 	}
@@ -696,7 +696,7 @@ func SuperShot(object dragon, object target, int phase)
 		// Project the hull segment onto the beam normal, then allow for the bright core.
 		var reach = HullHalfLine * Abs(dy) + (HullRadius + 18) * 1000;
 		if (sx * dx + sy * dy >= 0 && Abs(sx * dy - sy * dx) <= reach)
-			HitPilot(ship, 6);
+			HitPilot(ship, 5);
 	}
 }
 
@@ -750,7 +750,7 @@ func BreakApart(object foe)
 		CloseRadio();
 		departure = 1;
 		BeltMusic("@DriftSignal.ogg", 1600);
-		Radio(nil, "Pilot", "Belt clear! Earth, here we come!", Clonk);
+		Radio(nil, "Pilot", "Cloudport Seven, we're through the belt. Requesting landing clearance.", Clonk);
 	}
 	else if (foe.kind != nil && !foe.rider && !Random(5)) Supply(Random(3), x, y);
 	foe->RemoveObject();
@@ -815,7 +815,7 @@ func DamageEnemy(object foe, int amount)
 	if (foe.hp) return;
 	var rider = foe.rider;
 	BreakApart(foe);
-	if (rider && !RiderCount()) Radio("Snow", "Wipfemonsterschnee", "No more guards? Don't shoot the shell!");
+	if (rider && !RiderCount()) Radio("Snow", "WIPFEMONSTERSCHNEE", "No more guards? Don't shoot the shell!");
 }
 
 func CheckShot(object bolt)
@@ -855,8 +855,8 @@ func CheckShot(object bolt)
 
 func Waves()
 {
-	if (clock_tick == 10) Radio(nil, "Pilot", "New year is coming, and we need to deliver our fireworks to planet Earth", Clonk);
-	if (clock_tick == 150) Radio(nil, "Mission Control", "The cannons fire automatically. Watch for incoming rocks!", BeltEarth);
+	if (clock_tick == 10) Radio(nil, "Pilot", "Saturn's just ahead! Only this asteroid belt stands between us and Cloudport Seven.", Clonk);
+	if (clock_tick == 150) Radio(nil, "Mission Control", "The cannons fire automatically. Watch for incoming rocks!", BeltSaturn);
 	if (clock_tick == 285) Radio(nil, "Pilot", "Gold for guns, blue for engines, green for repairs. Got it!", Clonk);
 	if (clock_tick < BeltStart) return;
 	// Allow an extra 107 pixels for the lead rock of each supply convoy.
@@ -884,7 +884,7 @@ func Waves()
 		if (!wave) Radio(nil, "Space Wipf", "Stop them! Aim for the cockpit!");
 		if (wave == 1) Radio("Monster", "Monster", "Three shots at once. Dodge this!");
 		if (wave == 2) Radio("Fire", "Firemonster", "Sweep the whole belt with fire!");
-		if (wave == 3) Radio("Snow", "Wipfemonsterschnee", "Keep firing! Protect the snowball!");
+		if (wave == 3) Radio("Snow", "WIPFEMONSTERSCHNEE", "Keep firing! Protect the snowball!");
 	}
 	if (wave == 1 && t == 290) Radio("Jumper", "Jumper", "Hold this rock! Don't let them split it!");
 	if (wave == 2 && t == 290) Radio("Kamikaze", "Kamikaze", "Homing rocket locked. Fire!");
@@ -928,13 +928,14 @@ func Waves()
 
 func Arrive()
 {
-	var start = LandscapeWidth() + 180; // Earth is drawn at 56% of 640 pixels.
+	// Begin with the entire ring system beyond the right edge.
+	var start = LandscapeWidth() + 346;
 	if (departure == 1)
 	{
 		for (var list in [threats, rounds, crates])
 			for (var obj in list) if (obj) obj->RemoveObject();
-		destination = CreateObject(BeltEarth, start, 600);
-		destination->SetObjDrawTransform(560, 0, 0, 0, 560, 0);
+		destination = CreateObject(BeltSaturn, start, 600);
+		destination->SetObjDrawTransform(450, 0, 0, 0, 450, 0);
 		destination.Plane = 400;
 		for (var ship in pilots) if (ship)
 		{
@@ -944,11 +945,19 @@ func Arrive()
 		}
 	}
 	destination->SetPosition(start + (947 - start) * Min(departure, 123) / 123, 600);
-	if (departure == 121) Radio(nil, "Pilot", "Finally! I hope we're on time for the New Year?", Clonk);
+	if (departure == 121) Radio(nil, "Cloudport Seven", "Cleared to land! Follow the blue beacon into Saturn's clouds.", BeltSaturn);
+	// Aim for the cloud deck above the rings. The beacon moves with Saturn.
+	var pad_x = destination->GetX() - 45, pad_y = destination->GetY() - 54;
+	if (departure >= 121)
+	{
+		var pulse = 26 + Sin(departure * 10, 10);
+		CreateParticle("Magic", pad_x, pad_y, 0, 0, 2, {Size = pulse, R = 15, G = 130, B = 255, Alpha = 240});
+		CreateParticle("Magic", pad_x, pad_y, 0, 0, 2, {Size = 8, R = 200, G = 255, B = 255});
+	}
 	var travel = BoundBy(departure - 90, 0, 145);
 	for (var ship in pilots) if (ship)
 	{
-		ship->SetPosition(ship.origin_x + (947 - ship.origin_x) * travel / 145, ship.origin_y + (600 - ship.origin_y) * travel / 145);
+		ship->SetPosition(ship.origin_x + (pad_x - ship.origin_x) * travel / 145, ship.origin_y + (pad_y - ship.origin_y) * travel / 145);
 		ship.MeshTransformation = Trans_Mul(Trans_Rotate(Min(90, travel * 2), 0, 1, 0), Trans_Scale(680 - travel * 4));
 		if (travel == 145) ship.Visibility = VIS_None;
 	}
