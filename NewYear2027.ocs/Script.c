@@ -6,10 +6,10 @@ static difficulty, shuttles, defeated, blasts, bomb_icon;
 
 // Speed and enemy health are percentages of the original Normal settings.
 static const BeltLevels = [
-	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4, Bombs = 4},
-	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6, Bombs = 2},
-	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, Bombs = 1},
-	{Hull = 7, Speed = 140, Health = 150, GroupSize = 5, Gap = 76, Interval = 105, Riders = 10, Bombs = 1}
+	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4, RiderMultiplier = 1, Bombs = 4},
+	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6, RiderMultiplier = 2, Bombs = 2},
+	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, RiderMultiplier = 4, Bombs = 1},
+	{Hull = 7, Speed = 140, Health = 150, GroupSize = 5, Gap = 76, Interval = 105, Riders = 10, RiderMultiplier = 6, Bombs = 1}
 ];
 
 func EnemyHealth(int hp)
@@ -581,7 +581,7 @@ func SnowBoss()
 	// Clear the outermost rider as well as the snowball.
 	var start = LandscapeWidth() + 155;
 	boss = Launch(threats, Sprite("Snow", start, 600, 218), -26, 0, 101);
-	boss->SetName("Wipfemonsterschnee");
+	boss->SetName("WIPFEMONSTERSCHNEE");
 	boss.total = boss.hp = EnemyHealth(25) * ActiveShips();
 	boss.riders = [];
 	for (var i = 0; i < difficulty.Riders; ++i)
@@ -591,7 +591,7 @@ func SnowBoss()
 		gun.Plane = 465;
 		gun.vx = 0;
 		// Half-point units make two bombs lethal even for odd health totals.
-		gun.half_health = EnemyHealth(3);
+		gun.half_health = EnemyHealth(3) * difficulty.RiderMultiplier;
 		gun.hp = 2 * gun.half_health;
 		PushBack(boss.riders, gun);
 	}
@@ -815,7 +815,7 @@ func DamageEnemy(object foe, int amount)
 	if (foe.hp) return;
 	var rider = foe.rider;
 	BreakApart(foe);
-	if (rider && !RiderCount()) Radio("Snow", "Wipfemonsterschnee", "No more guards? Don't shoot the shell!");
+	if (rider && !RiderCount()) Radio("Snow", "WIPFEMONSTERSCHNEE", "No more guards? Don't shoot the shell!");
 }
 
 func CheckShot(object bolt)
@@ -884,7 +884,7 @@ func Waves()
 		if (!wave) Radio(nil, "Space Wipf", "Stop them! Aim for the cockpit!");
 		if (wave == 1) Radio("Monster", "Monster", "Three shots at once. Dodge this!");
 		if (wave == 2) Radio("Fire", "Firemonster", "Sweep the whole belt with fire!");
-		if (wave == 3) Radio("Snow", "Wipfemonsterschnee", "Keep firing! Protect the snowball!");
+		if (wave == 3) Radio("Snow", "WIPFEMONSTERSCHNEE", "Keep firing! Protect the snowball!");
 	}
 	if (wave == 1 && t == 290) Radio("Jumper", "Jumper", "Hold this rock! Don't let them split it!");
 	if (wave == 2 && t == 290) Radio("Kamikaze", "Kamikaze", "Homing rocket locked. Fire!");
