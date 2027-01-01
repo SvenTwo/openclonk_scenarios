@@ -16,9 +16,6 @@ func EnemyHealth(int hp)
 {
 	return (hp * difficulty.Health + 50) / 100;
 }
-// The camera guarantees 1080 pixels centred on x=800 on every client.
-// Wider screens can see the approach, but never change combat or wave timing.
-static const CombatRight = 800 + 1080 / 2;
 static const BeltStart = 210;
 static const WaveLength = 900;
 static const BossTime = BeltStart + 4 * WaveLength;
@@ -163,9 +160,11 @@ func UseBomb(object ship)
 	Sound("Fire::BlastMetal", {global = true, volume = 95, pitch = -15});
 }
 
+// Use the landscape edge on every client. Wide views can show a target
+// as soon as its leading edge enters, before its centre crosses the border.
 func InCombat(object obj)
 {
-	return obj->GetX() <= CombatRight;
+	return obj->GetX() - obj.radius < LandscapeWidth();
 }
 
 // A fixed origin and a separate hit list let two waves cross without double hits.
