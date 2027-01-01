@@ -16,6 +16,9 @@ func EnemyHealth(int hp)
 {
 	return (hp * difficulty.Health + 50) / 100;
 }
+// The camera guarantees 1080 pixels centred on x=800 on every client.
+// Wider screens can see the approach, but never change combat or wave timing.
+static const CombatRight = 800 + 1080 / 2;
 static const BeltStart = 210;
 static const WaveLength = 900;
 static const BossTime = BeltStart + 4 * WaveLength;
@@ -160,6 +163,11 @@ func UseBomb(object ship)
 	Sound("Fire::BlastMetal", {global = true, volume = 95, pitch = -15});
 }
 
+func InCombat(object obj)
+{
+	return obj->GetX() <= CombatRight;
+}
+
 // A fixed origin and a separate hit list let two waves cross without double hits.
 func AdvanceBlast(proplist blast)
 {
@@ -169,19 +177,22 @@ func AdvanceBlast(proplist blast)
 	for (var a = 0; a < 360; a += step)
 	{
 		var x = blast.x + Sin(a, r), y = blast.y - Cos(a, r);
-		if (Inside(x, 180, 1420) && Inside(y, 225, 975))
+		if (Inside(x, 0, LandscapeWidth() - 1) && Inside(y, 225, 975))
 			CreateParticle("Magic", x, y, 0, 0, 6, {Size = PV_Linear(42, 2), R = 255, G = 218, B = 48,
 			               Alpha = PV_Linear(255, 0), BlitMode = GFX_BLIT_Additive});
 	}
 	for (var bolt in rounds)
-		if (bolt && !bolt.friendly && Distance(blast.x, blast.y, bolt->GetX(), bolt->GetY()) <= r)
+		if (bolt && !bolt.friendly && InCombat(bolt) && Distance(blast.x, blast.y, bolt->GetX(), bolt->GetY()) <= r)
 			bolt->RemoveObject();
 	for (var i = GetLength(threats) - 1; i >= 0; --i)
 	{
 		var foe = threats[i];
 		if (!foe || GetIndexOf(blast.hit, foe) >= 0) continue;
 		if (Distance(blast.x, blast.y, foe->GetX(), foe->GetY()) > r + foe.radius) continue;
+		// Count the passing front even outside combat. The fading wake must
+		// not hit a protected arrival later when it crosses the boundary.
 		PushBack(blast.hit, foe);
+		if (!InCombat(foe)) continue;
 		if (foe.rider) DamageEnemy(foe, foe.half_health);
 		else if (foe == boss)
 		{
@@ -249,7 +260,11 @@ func MoveBody(object obj)
 	obj.py += obj.vy;
 	obj->SetPosition(obj.px / 10, obj.py / 10);
 	++obj.age;
-	if (!Inside(obj->GetX(), 200, 1430) || !Inside(obj->GetY(), 245, 955))
+	// C4D_StaticBack actors are script-driven and can approach from beyond
+	// the landscape. Retire outgoing bodies only once the sprite is clear.
+	var margin = obj.radius + 12;
+	if (obj->GetX() < -margin || (obj.vx > 0 && obj->GetX() > LandscapeWidth() + margin)
+	    || !Inside(obj->GetY(), -margin, LandscapeHeight() + margin))
 		obj->RemoveObject();
 }
 
@@ -354,7 +369,7 @@ func Supply(int type, int x, int y)
 	Launch(crates, item, -34, 0, 17);
 	// Keep the escort moving with the pickup. Never spawn rocks on top of
 	// a pilot when a destroyed enemy drops a bonus inside the arena.
-	if (x < 1300) return;
+	if (x < LandscapeWidth()) return;
 	for (var side in [-1, 1])
 	{
 		Rock(x - 42, y + side * 76, 1, item.vx, 0);
@@ -454,8 +469,8 @@ func Enemy(int type, int x, int y, int size)
 
 func GunRock(int type, int y)
 {
-	var rock = Rock(1350, y, 2, -24, 0);
-	var gun = Enemy(type, 1350, y - 55, 68);
+	var rock = Rock(LandscapeWidth() + 60, y, 2, -24, 0);
+	var gun = Enemy(type, rock->GetX(), y - 55, 68);
 	gun.perched = true;
 	gun.mount = rock;
 }
@@ -543,13 +558,15 @@ func Attack(object foe)
 
 func SnowBoss()
 {
-	boss = Launch(threats, Sprite("Snow", 1350, 600, 218), -26, 0, 101);
+	// Clear the outermost rider as well as the snowball.
+	var start = LandscapeWidth() + 155;
+	boss = Launch(threats, Sprite("Snow", start, 600, 218), -26, 0, 101);
 	boss->SetName("Wipfemonsterschnee");
 	boss.total = boss.hp = EnemyHealth(25) * ActiveShips();
 	boss.riders = [];
 	for (var i = 0; i < difficulty.Riders; ++i)
 	{
-		var gun = Enemy(i % 3, 1350, 600, 54);
+		var gun = Enemy(i % 3, start, 600, 54);
 		gun.rider = true;
 		gun.Plane = 465;
 		gun.vx = 0;
@@ -741,7 +758,7 @@ func CheckThreat(object foe)
 		if (!foe) return;
 		MoveBody(foe);
 	}
-	if (!foe || (foe.perched && !foe.mount)) return;
+	if (!foe || !InCombat(foe) || (foe.perched && !foe.mount)) return;
 	for (var ship in pilots)
 		if (ship && Contact(foe, ship, HullRadius, HullHalfLine))
 		{
@@ -781,9 +798,10 @@ func CheckShot(object bolt)
 	if (!bolt) return;
 	if (bolt.friendly)
 	{
+		if (!InCombat(bolt)) return;
 		for (var foe in threats)
 		{
-			if (!foe || (foe.perched && !foe.mount)) continue;
+			if (!foe || !InCombat(foe) || (foe.perched && !foe.mount)) continue;
 			var hit = Contact(foe, bolt, bolt.radius, 0);
 			if (!hit) continue;
 			if (hit == 2)
@@ -815,12 +833,15 @@ func Waves()
 	if (clock_tick == 150) Radio(nil, "Mission Control", "The cannons fire automatically. Watch for incoming rocks!", BeltEarth);
 	if (clock_tick == 285) Radio(nil, "Pilot", "Gold for guns, blue for engines, green for repairs. Got it!", Clonk);
 	if (clock_tick < BeltStart) return;
+	// Allow an extra 107 pixels for the lead rock of each supply convoy.
+	var entry = LandscapeWidth() + 60;
+	var convoy = entry + 107;
 	var wave = (clock_tick - BeltStart) / WaveLength;
 	var t = (clock_tick - BeltStart) % WaveLength;
 	if (wave == 2 && !t) BeltMusic("@RockSlalom.ogg", 1300);
 	if (wave >= 4)
 	{
-		if (clock_tick > BossTime && !(t % 450)) Supply(0, 1320, RandomX(410, 790));
+		if (clock_tick > BossTime && !(t % 450)) Supply(0, convoy, RandomX(410, 790));
 		if (clock_tick == BossTime)
 		{
 			BeltMusic("@TheMaw.ogg", 550);
@@ -830,7 +851,7 @@ func Waves()
 	}
 	// Evenly distribute a fixed mission-wide supply. Enemy drops never roll bombs.
 	if (t == 230 && (wave + 1) % (4 / difficulty.Bombs) == 0)
-		Supply(3, 1310, RandomX(460, 740));
+		Supply(3, convoy, RandomX(460, 740));
 	// Leave the end of each formation open for fragments and a warning.
 	if (t == 756)
 	{
@@ -847,41 +868,42 @@ func Waves()
 		// Reward leaving the centre lane. Alternate sides for each pass.
 		var side = 1;
 		if ((wave + t / 300) % 2) side = -1;
-		Supply([1, 2, 0][t / 300], 1310, 600 + side * RandomX(85, 177));
+		Supply([1, 2, 0][t / 300], convoy, 600 + side * RandomX(85, 177));
 	}
 	if (t >= 610) return;
 	if (t % 145 == 0)
 	{
 		var lane = RandomX(440, 750);
-		Rock(1350, lane, 2, -RandomX(29, 40), RandomX(-5, 5));
-		if (lane > 600) Rock(1340, 400, 1, -44, 6);
-		else Rock(1340, 800, 1, -44, -6);
+		Rock(entry + 10, lane, 2, -RandomX(29, 40), RandomX(-5, 5));
+		if (lane > 600) Rock(entry, 400, 1, -44, 6);
+		else Rock(entry, 800, 1, -44, -6);
 	}
 	if ((t + 70) % 290 == 0)
 	{
 		var gap = Random(4);
 		for (var i = 0; i < 5; ++i)
-			if (i != gap && i != gap + 1) Rock(1310 + 20 * Abs(i - 2), 395 + i * 100, 1, -38, 0);
+			if (i != gap && i != gap + 1) Rock(entry + 20 * Abs(i - 2), 395 + i * 100, 1, -38, 0);
 	}
-	// Centre formations vertically. Keep even the outer wings inside the x=1430 cleanup limit.
+	// Stagger the outer wings behind the centre of the formation.
 	if (wave && (t == 84 || t == 424))
 		for (var row = 0; row < difficulty.GroupSize; ++row)
 		{
 			var offset = 2 * row - (difficulty.GroupSize - 1);
-			Enemy(wave - 1, 1340 + Min(80, 53 * Abs(offset) / 2), 600 + difficulty.Gap * offset / 2, 66);
+			Enemy(wave - 1, entry + 53 * Abs(offset) / 2, 600 + difficulty.Gap * offset / 2, 66);
 		}
-	if (wave == 3 && t % 210 == 90) Enemy(0, 1350, RandomX(470, 730), 66);
-	if (wave && t % difficulty.Interval == 12) Enemy(wave - 1, 1350, RandomX(470, 730), 66);
-	if (wave > 1 && t % 250 == 90) Enemy(wave - 2, 1350, RandomX(470, 730), 66);
+	if (wave == 3 && t % 210 == 90) Enemy(0, entry, RandomX(470, 730), 66);
+	if (wave && t % difficulty.Interval == 12) Enemy(wave - 1, entry, RandomX(470, 730), 66);
+	if (wave > 1 && t % 250 == 90) Enemy(wave - 2, entry, RandomX(470, 730), 66);
 }
 
 func Arrive()
 {
+	var start = LandscapeWidth() + 180; // Earth is drawn at 56% of 640 pixels.
 	if (departure == 1)
 	{
 		for (var list in [threats, rounds, crates])
 			for (var obj in list) if (obj) obj->RemoveObject();
-		destination = CreateObject(BeltEarth, 1440, 600);
+		destination = CreateObject(BeltEarth, start, 600);
 		destination->SetObjDrawTransform(560, 0, 0, 0, 560, 0);
 		destination.Plane = 400;
 		for (var ship in pilots) if (ship)
@@ -891,7 +913,7 @@ func Arrive()
 			UpdatePanel(ship);
 		}
 	}
-	destination->SetPosition(Max(947, 1440 - 4 * departure), 600);
+	destination->SetPosition(start + (947 - start) * Min(departure, 123) / 123, 600);
 	if (departure == 121) Radio(nil, "Pilot", "Finally! I hope we're on time for the New Year?", Clonk);
 	var travel = BoundBy(departure - 90, 0, 145);
 	for (var ship in pilots) if (ship)
@@ -913,7 +935,7 @@ func Fly()
 	SetSkyTransform([1000, 0, -500 * clock_tick, 0, 1000, 0]);
 	if (departure) { Arrive(); return; }
 	if (!(clock_tick % 3))
-		CreateParticle("Magic", 1380, RandomX(275, 925), -34, 0, 340, {Size = RandomX(1, 3), Alpha = 177, R = 165, G = 211});
+		CreateParticle("Magic", LandscapeWidth() - 1, RandomX(275, 925), -34, 0, 340, {Size = RandomX(1, 3), Alpha = 177, R = 165, G = 211});
 	Waves();
 	for (var b = GetLength(blasts) - 1; b >= 0; --b)
 	{
