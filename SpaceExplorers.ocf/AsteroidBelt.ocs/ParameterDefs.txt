@@ -19,3 +19,8 @@ Default=2
 		Name=Hard
 		Description=8 hull, 1 bomb. Faster, tougher enemies in tight formations.
 		Value=3
+
+		[Option]
+		Name=Extreme
+		Description=7 hull, 1 bomb. Designed for two pilots. Dense formations, faster shots and ten snowball riders.
+		Value=4

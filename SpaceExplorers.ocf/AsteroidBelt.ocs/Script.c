@@ -8,7 +8,8 @@ static difficulty, shuttles, defeated, blasts, bomb_icon;
 static const BeltLevels = [
 	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4, Bombs = 4},
 	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6, Bombs = 2},
-	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, Bombs = 1}
+	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, Bombs = 1},
+	{Hull = 7, Speed = 140, Health = 150, GroupSize = 5, Gap = 76, Interval = 105, Riders = 10, Bombs = 1}
 ];
 
 func EnemyHealth(int hp)
@@ -27,7 +28,9 @@ func BeltMusic(string cue, int fade)
 
 func Initialize()
 {
-	difficulty = BeltLevels[BoundBy(SCENPAR_Difficulty, 1, 3) - 1];
+	var level = SCENPAR_Difficulty;
+	if (!Inside(level, 1, GetLength(BeltLevels))) level = 2;
+	difficulty = BeltLevels[level - 1];
 	shuttles = []; blasts = [];
 	bomb_icon = Sprite("Bomb", 100, 100, 160);
 	bomb_icon.Visibility = VIS_None;
@@ -52,6 +55,7 @@ func InitializePlayer(int plr)
 	ship.Plane = 470;
 	ship.callsign = Format("<c %06x>P%d</c>", player->GetColor() & 0xffffff, GetLength(pilots) + 1);
 	ship->Board(crew);
+	// Start at the final frame of StowGear so even the first frame has no stairs or legs.
 	ship->SetGearStowed(true, true, true);
 	ship.MeshTransformation = Trans_Scale(680);
 	// Handle held keys before normal crew input can reset the fixed camera.
@@ -351,7 +355,11 @@ func CollectSupply(object item)
 			if (item.bonus == 3) TakeBomb(ship);
 			else if (item.bonus == 1 && ship.power < 4) ++ship.power;
 			else if (item.bonus == 2 && ship.drive < 3) ++ship.drive;
-			else ship.hull = Min(difficulty.Hull, ship.hull + 2);
+			else
+			{
+				ship.hull = Min(difficulty.Hull, ship.hull + 2);
+				Flash(ship, 0x26ff78, 70);
+			}
 			ship->Sound("UI::Ding");
 			UpdatePanel(ship);
 			item->RemoveObject();
@@ -586,6 +594,16 @@ func RevealDragon(object ball)
 	Radio("Dragon", "Armoured Dragon", "Guard my head! Charging the beam!");
 }
 
+// At 68% scale the solid fuselage spans about 74 x 28 pixels.
+// Sweep a circle along the centre line, excluding the aerial, gear and exhaust.
+static const HullRadius = 14;
+static const HullHalfLine = 23;
+
+func HullDistance(int x, int y, int half_line)
+{
+	return Distance(Max(0, Abs(x) - half_line), y);
+}
+
 // Lock the mouth and target together. The warning and the hit test use the same ray.
 func SuperShot(object dragon, object target, int phase)
 {
@@ -608,7 +626,9 @@ func SuperShot(object dragon, object target, int phase)
 	for (var ship in pilots) if (ship)
 	{
 		var sx = ship->GetX() - x, sy = ship->GetY() - y;
-		if (sx * dx + sy * dy >= 0 && Abs(sx * dy - sy * dx) < 38000)
+		// Project the hull segment onto the beam normal, then allow for the bright core.
+		var reach = HullHalfLine * Abs(dy) + (HullRadius + 18) * 1000;
+		if (sx * dx + sy * dy >= 0 && Abs(sx * dy - sy * dx) <= reach)
 			HitPilot(ship, 6);
 	}
 }
@@ -670,17 +690,18 @@ func BreakApart(object foe)
 }
 
 // 0 misses, 1 hits, 2 glances off the armour or a protected snow core.
-func Contact(object foe, object obj, int pad)
+func Contact(object foe, object obj, int pad, int half_line)
 {
 	var dx = obj->GetX() - foe->GetX(), dy = obj->GetY() - foe->GetY();
 	if (foe.dragon)
 	{
-		if (Distance(dx, dy, -105, 38) <= 34 + pad) return 1;
+		if (HullDistance(dx + 105, dy - 38, half_line) <= 34 + pad) return 1;
+		pad += half_line;
 		if (Inside(dx, -81 - pad, 122 + pad) && Abs(dy - 41) < 24 + pad) return 2;
 		if (Inside(dx, -54 - pad, 51 + pad) && Inside(dy, -54 - pad, 20)) return 2;
 		return 0;
 	}
-	if (Distance(dx, dy) > foe.radius + pad) return 0;
+	if (HullDistance(dx, dy, half_line) > foe.radius + pad) return 0;
 	if (foe == boss && RiderCount()) return 2;
 	return 1;
 }
@@ -696,7 +717,7 @@ func CheckThreat(object foe)
 	}
 	if (!foe || (foe.perched && !foe.mount)) return;
 	for (var ship in pilots)
-		if (ship && Contact(foe, ship, 20))
+		if (ship && Contact(foe, ship, HullRadius, HullHalfLine))
 		{
 			HitPilot(ship);
 			if (foe != boss && !foe.rider) BreakApart(foe);
@@ -737,7 +758,7 @@ func CheckShot(object bolt)
 		for (var foe in threats)
 		{
 			if (!foe || (foe.perched && !foe.mount)) continue;
-			var hit = Contact(foe, bolt, bolt.radius);
+			var hit = Contact(foe, bolt, bolt.radius, 0);
 			if (!hit) continue;
 			if (hit == 2)
 			{
@@ -754,7 +775,7 @@ func CheckShot(object bolt)
 		}
 	}
 	else for (var ship in pilots)
-		if (ship && ObjectDistance(bolt, ship) < 27)
+		if (ship && Contact(bolt, ship, HullRadius, HullHalfLine))
 		{
 			HitPilot(ship);
 			bolt->RemoveObject();
@@ -765,7 +786,7 @@ func CheckShot(object bolt)
 func Waves()
 {
 	if (clock_tick == 10) Radio(nil, "Pilot", "New year is coming, and we need to deliver our fireworks to planet Earth", Clonk);
-	if (clock_tick == 150) Radio(nil, "Mission Control", "Steer through the belt! Hold Use for rapid fire.", BeltEarth);
+	if (clock_tick == 150) Radio(nil, "Mission Control", "The cannons fire automatically. Watch for incoming rocks!", BeltEarth);
 	if (clock_tick == 285) Radio(nil, "Pilot", "Gold for guns, blue for engines, green for repairs. Got it!", Clonk);
 	if (clock_tick < BeltStart) return;
 	var wave = (clock_tick - BeltStart) / WaveLength;
@@ -816,12 +837,12 @@ func Waves()
 		for (var i = 0; i < 5; ++i)
 			if (i != gap && i != gap + 1) Rock(1310 + 20 * Abs(i - 2), 395 + i * 100, 1, -38, 0);
 	}
-	// Centre even and odd formations around the middle of the corridor.
+	// Centre formations vertically. Keep even the outer wings inside the x=1430 cleanup limit.
 	if (wave && (t == 84 || t == 424))
 		for (var row = 0; row < difficulty.GroupSize; ++row)
 		{
 			var offset = 2 * row - (difficulty.GroupSize - 1);
-			Enemy(wave - 1, 1340 + 53 * Abs(offset) / 2, 600 + difficulty.Gap * offset / 2, 66);
+			Enemy(wave - 1, 1340 + Min(80, 53 * Abs(offset) / 2), 600 + difficulty.Gap * offset / 2, 66);
 		}
 	if (wave == 3 && t % 210 == 90) Enemy(0, 1350, RandomX(470, 730), 66);
 	if (wave && t % difficulty.Interval == 12) Enemy(wave - 1, 1350, RandomX(470, 730), 66);
