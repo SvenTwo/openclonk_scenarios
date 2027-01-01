@@ -1,0 +1,24 @@
+[Head]
+Title=New Year 2027
+Version=9
+MaxPlayer=2
+NoInitialize=true
+
+[Definitions]
+Definition1=Objects.ocd
+
+[Game]
+FoWEnabled=false
+
+[Player1]
+Crew=Clonk=1
+
+[Player2]
+Crew=Clonk=1
+
+[Landscape]
+MapWidth=320
+MapHeight=240
+MapZoom=5
+Sky=Stars
+Gravity=0,0,0,200

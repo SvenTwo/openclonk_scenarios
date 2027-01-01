@@ -1,0 +1,4 @@
+Suit, helmet and head meshes from Marky's ClonkMars (4a33904).
+https://github.com/gitMarky/ClonkMars/tree/4a33904b1e509c6bac815c890379f1cf0a70fa4a/ClonkMars.ocd
+Original equipment credits include pluto and Clonkonaut for the diving helmet.
+Space Explorers V2 uses new suit, helmet and player-color textures.

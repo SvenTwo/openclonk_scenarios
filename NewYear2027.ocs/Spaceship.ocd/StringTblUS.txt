@@ -1,0 +1,3 @@
+TestFlight=Board and fly shuttle
+LeaveShip=Exit shuttle
+Controls=%s / %s fly|%s alone climbs, with direction boosts|%s returns to land, then exits

@@ -1,0 +1,8 @@
+[DefCore]
+id=BeltEarth
+Version=9
+Category=C4D_StaticBack
+Width=640
+Height=640
+Offset=-320,-320
+HideInCreator=1
