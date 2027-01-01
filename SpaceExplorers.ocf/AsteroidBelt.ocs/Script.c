@@ -297,12 +297,15 @@ func FlyShip(object ship)
 	var speed = 6 + ship.drive;
 	if (x && y) speed = speed * 7 / 10;
 	if (clock_tick >= IntroEnd) ship->SetPosition(BoundBy(ship->GetX() + x * speed, 350, 1245), BoundBy(ship->GetY() + y * speed, 372, 828));
-	if (clock_tick < IntroEnd)
-		for (var nozzle in [-5, 5])
-			ship->CreateParticle("Magic", -36, nozzle, PV_Random(-90, -65), PV_Random(-3, 3), 9,
-			  {Size = PV_Linear(10, 0), R = 95, G = 204, B = 255, Alpha = PV_Linear(235, 0), BlitMode = GFX_BLIT_Additive}, 3);
-	ship->CreateParticle("Magic", -37, PV_Random(-3, 9), PV_Random(-46, -23), PV_Random(-4, 4), 13,
-	  {Size = PV_Linear(13, 0), R = 120, G = 222, B = 255, Alpha = PV_Linear(232, 0), BlitMode = GFX_BLIT_Additive}, 4);
+	// Projected nozzle centres at 68% mesh scale, relative to the object origin.
+	for (var nozzle in [0, 11])
+	{
+		ship->CreateParticle("Magic", -38, nozzle, PV_Random(-46, -23), PV_Random(-2, 2), 13,
+		  {Size = PV_Linear(8, 0), R = 120, G = 222, B = 255, Alpha = PV_Linear(232, 0), BlitMode = GFX_BLIT_Additive}, 2);
+		if (clock_tick < IntroEnd)
+			ship->CreateParticle("Magic", -38, nozzle, PV_Random(-90, -65), PV_Random(-2, 2), 9,
+			  {Size = PV_Linear(7, 0), R = 95, G = 204, B = 255, Alpha = PV_Linear(235, 0), BlitMode = GFX_BLIT_Additive}, 3);
+	}
 	if (ship.shield)
 	{
 		--ship.shield;
