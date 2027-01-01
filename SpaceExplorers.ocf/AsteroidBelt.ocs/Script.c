@@ -419,9 +419,18 @@ func Rock(int x, int y, int tier, int vx, int vy)
 	return obj;
 }
 
+func RockAngle(object rock)
+{
+	return rock.spin + rock.age * (3 - rock.tier);
+}
+
 func RotateRock(object obj)
 {
-	obj.MeshTransformation = Trans_Mul(Trans_Scale(obj.radius * 205), Trans_Rotate(obj.spin + obj.age * (3 - obj.tier), 1, 2, 1));
+	// Mounted rocks roll in the screen plane so the same ridge supports the feet.
+	var angle = RockAngle(obj), rotation;
+	if (obj.mounted) rotation = Trans_Rotate(angle, 0, 0, 1);
+	else rotation = Trans_Rotate(angle, 1, 2, 1);
+	obj.MeshTransformation = Trans_Mul(Trans_Scale(obj.radius * 205), rotation);
 }
 
 // Radio portraits use the same graphics as the ships in the flight corridor.
@@ -463,6 +472,8 @@ func Enemy(int type, int x, int y, int size)
 	// The glass helmet sprites have lower guns than the Hazard insects.
 	foe.mx = -size * [46, 46, 46, 38, 36][type] / 100;
 	foe.my = size * [10, 11, 12, 2, 2][type] / 100;
+	foe.gun_x = foe.mx;
+	foe.gun_y = foe.my;
 	foe.lane = y;
 	return Launch(threats, foe, [-28, -31, -22, 0, 0][type] * difficulty.Speed / 100, 0, size * 39 / 100);
 }
@@ -470,9 +481,11 @@ func Enemy(int type, int x, int y, int size)
 func GunRock(int type, int y)
 {
 	var rock = Rock(LandscapeWidth() + 60, y, 2, -24, 0);
-	var gun = Enemy(type, rock->GetX(), y - 55, 68);
+	rock.mounted = true;
+	var gun = Enemy(type, rock->GetX(), y, 68);
 	gun.perched = true;
 	gun.mount = rock;
+	gun.next_shot = 0;
 }
 
 func NearestPilot(object foe)
@@ -532,8 +545,11 @@ func Attack(object foe)
 			foe->SetObjDrawTransform(Cos(t * 11, 425), -Sin(t * 11, 425), 0, Sin(t * 11, 425), Cos(t * 11, 425), 0);
 			return;
 		}
-		foe.px = foe.mount.px + Sin(t * 2, 55);
-		foe.py = foe.mount.py - 550;
+		var rock = foe.mount, angle = RockAngle(rock);
+		PlaceRider(foe, rock, angle, 510, 68);
+		// Wait until the gun is on the pilot's side of the rock.
+		if (Cos(angle - Angle(rock->GetX(), rock->GetY(), target->GetX(), target->GetY()), 100) <= 0) return;
+		if (t < foe.next_shot) return;
 	}
 	if (foe.kind == 0) foe.py = foe.lane * 10 + Sin(t * 2, 590);
 	if (foe.kind == 1) foe.py = foe.lane * 10 + Sin(t * 4, 1030);
@@ -543,9 +559,14 @@ func Attack(object foe)
 	if (foe.kind == 1 && t % 90 == 40) Volley(foe, 270, 3, 18, 46);
 	if (foe.kind == 2 && t % 140 >= 50 && t % 140 <= 90 && !(t % 10))
 		Volley(foe, 270 + t % 140 - 70, 1, 0, 50);
-	if (foe.kind == 3 && t % 105 == 44) Volley(foe, Aim(foe, target), 2, 12, 43);
-	if (foe.kind == 4 && t % 130 == 55)
+	if (foe.kind == 3)
 	{
+		foe.next_shot = t + 105;
+		Volley(foe, Aim(foe, target), 2, 12, 43);
+	}
+	if (foe.kind == 4)
+	{
+		foe.next_shot = t + 130;
 		var rocket = Sprite("Rocket", foe->GetX() + foe.mx, foe->GetY() + foe.my, 34);
 		rocket.rocket = true;
 		rocket.heading = Aim(foe, target);
@@ -573,8 +594,6 @@ func SnowBoss()
 		// Half-point units make two bombs lethal even for odd health totals.
 		gun.half_health = EnemyHealth(3);
 		gun.hp = 2 * gun.half_health;
-		gun.gun_x = gun.mx;
-		gun.gun_y = gun.my;
 		PushBack(boss.riders, gun);
 	}
 }
@@ -586,6 +605,19 @@ func RiderCount()
 	return n;
 }
 
+// Rotate the sprite and muzzle together. The carrier moves after its riders,
+// so use its next position for the attachment and the shot origin.
+func PlaceRider(object gun, object carrier, int a, int distance, int size)
+{
+	var c = Cos(a, 1000), s = Sin(a, 1000);
+	gun->SetObjDrawTransform(c * size / 160, -s * size / 160, 0, s * size / 160, c * size / 160, 0);
+	gun.mx = (c * gun.gun_x - s * gun.gun_y) / 1000;
+	gun.my = (s * gun.gun_x + c * gun.gun_y) / 1000;
+	gun.px = carrier.px + carrier.vx + Sin(a, distance);
+	gun.py = carrier.py + carrier.vy - Cos(a, distance);
+	gun->SetPosition(gun.px / 10, gun.py / 10);
+}
+
 func OrbitGuns(object ball)
 {
 	var t = ball.age;
@@ -595,14 +627,7 @@ func OrbitGuns(object ball)
 		var gun = ball.riders[i];
 		if (!gun) continue;
 		var a = t + 360 * i / difficulty.Riders;
-		// Rotate the sprite and its local muzzle by the same angle.
-		var c = Cos(a, 1000), s = Sin(a, 1000);
-		gun->SetObjDrawTransform(c * 54 / 160, -s * 54 / 160, 0, s * 54 / 160, c * 54 / 160, 0);
-		gun.mx = (c * gun.gun_x - s * gun.gun_y) / 1000;
-		gun.my = (s * gun.gun_x + c * gun.gun_y) / 1000;
-		gun.px = ball.px + ball.vx + Sin(a, 1190);
-		gun.py = ball.py - Cos(a, 1190);
-		gun->SetPosition(gun.px / 10, gun.py / 10);
+		PlaceRider(gun, ball, a, 1190, 54);
 		var target = NearestPilot(gun);
 		if (!target || ball->GetX() > 1200) continue;
 		// The outward normal must point into the pilot's hemisphere.
@@ -756,7 +781,9 @@ func CheckThreat(object foe)
 	{
 		Attack(foe);
 		if (!foe) return;
-		MoveBody(foe);
+		// PlaceRider has already moved a mounted gun with its carrier.
+		if (foe.mount) ++foe.age;
+		else MoveBody(foe);
 	}
 	if (!foe || !InCombat(foe) || (foe.perched && !foe.mount)) return;
 	for (var ship in pilots)
@@ -862,7 +889,11 @@ func Waves()
 	}
 	if (wave == 1 && t == 290) Radio("Jumper", "Jumper", "Hold this rock! Don't let them split it!");
 	if (wave == 2 && t == 290) Radio("Kamikaze", "Kamikaze", "Homing rocket locked. Fire!");
-	if (wave && (t == 415 || (wave == 3 && t == 95))) GunRock([0, 3, 4, 3][wave], RandomX(500, 730));
+	// Four mounts after each introduction, then eight in the last wave.
+	if (Inside(wave, 1, 2) && Inside(t, 305, 605) && (t - 305) % 100 == 0)
+		GunRock(wave + 2, RandomX(500, 730));
+	if (wave == 3 && Inside(t, 80, 605) && (t - 80) % 75 == 0)
+		GunRock(3, RandomX(500, 730));
 	if (t == 60 || t == 405 || t == 666)
 	{
 		// Reward leaving the centre lane. Alternate sides for each pass.
