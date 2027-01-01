@@ -3,6 +3,14 @@
 
 local Name = "Mining ship";
 
+protected func Initialize()
+{
+	// A parked shuttle at the base may have no pilot until the return trip.
+	if (GetOwner() == NO_OWNER && GetPlayerCount())
+		SetColor(GetPlayer(GetPlayerByIndex(0))->GetColor());
+	return _inherited(...);
+}
+
 public func IsContainer() { return true; }
 
 protected func RejectCollect(id objid, object obj)
@@ -38,11 +46,12 @@ public func SetHatchOpen(bool open)
 	else Sound("Structures::DoorClose*");
 }
 
-public func SetGearStowed(bool stow, bool silent)
+public func SetGearStowed(bool stow, bool silent, bool instant)
 {
 	if (stow == gear_stowed) return;
 	gear_stowed = stow;
-	MovePanel("StowGear", 6, stow, 42);
+	if (instant) PlayAnimation("StowGear", 6, Anim_Const(GetAnimationLength("StowGear") * stow), Anim_Const(1000));
+	else MovePanel("StowGear", 6, stow, 42);
 	if (!silent) Sound("Structures::Elevator::Start");
 }
 
@@ -89,6 +98,7 @@ private func SeatPilot(object clonk)
 {
 	if (!clonk) return;
 	pilot = clonk;
+	SetColor(GetPlayer(clonk->GetOwner())->GetColor());
 	clonk->SetCommand("None");
 	clonk->SetAction("Walk");
 	clonk->SetDir(DIR_Right);

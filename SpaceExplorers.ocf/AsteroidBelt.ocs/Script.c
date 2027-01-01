@@ -2,13 +2,13 @@
 // Velocities are tenths of a pixel per tick, including inherited fragment motion.
 static pilots, threats, rounds, crates, belt_camera, belt_goal, clock_tick, boss, departure, destination;
 static portrait, radio, radio_end;
-static difficulty;
+static difficulty, shuttles, defeated, blasts, bomb_icon;
 
 // Speed and enemy health are percentages of the original Normal settings.
 static const BeltLevels = [
-	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4},
-	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6},
-	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8}
+	{Hull = 14, Speed = 80, Health = 75, GroupSize = 2, Gap = 170, Interval = 220, Riders = 4, Bombs = 4},
+	{Hull = 10, Speed = 100, Health = 100, GroupSize = 3, Gap = 134, Interval = 170, Riders = 6, Bombs = 2},
+	{Hull = 8, Speed = 120, Health = 125, GroupSize = 4, Gap = 96, Interval = 135, Riders = 8, Bombs = 1}
 ];
 
 func EnemyHealth(int hp)
@@ -28,15 +28,18 @@ func BeltMusic(string cue, int fade)
 func Initialize()
 {
 	difficulty = BeltLevels[BoundBy(SCENPAR_Difficulty, 1, 3) - 1];
+	shuttles = []; blasts = [];
+	bomb_icon = Sprite("Bomb", 100, 100, 160);
+	bomb_icon.Visibility = VIS_None;
 	pilots = []; threats = []; rounds = []; crates = [];
 	clock_tick = departure = 0;
 	BeltMusic("@DriftSignal.ogg", 0);
 	belt_camera = CreateObject(MissionCamera, 800, 600);
 	belt_goal = CreateObject(Goal_Script);
 	belt_goal->SetMissionAccess("SpaceBelt");
-	belt_goal->SetName("Cross the asteroid belt");
+	belt_goal->SetName("Deliver the fireworks to Earth");
 	belt_goal->SetOverlayPicture(MiningShip);
-	belt_goal.Description = "Steer with the movement keys. Hold Use or Interact for rapid fire.||Green repairs hull damage. Gold upgrades your guns. Blue upgrades your engines.||Shoot the riders first, then the snowball. Only the dragon's head is vulnerable.";
+	belt_goal.Description = "Get the fireworks to Earth before midnight! One shuttle is enough.||Steer with the movement keys. Hold Use for rapid fire. Press Interact to detonate a bomb.||Green repairs hull damage. Gold upgrades your guns. Blue upgrades your engines.||Shoot the riders first, then the snowball. Only the dragon's head is vulnerable.";
 	ScheduleCall(nil, Scenario.Fly, 1, 0x7fffffff);
 }
 
@@ -47,17 +50,9 @@ func InitializePlayer(int plr)
 	var ship = CreateObject(MiningShip, 470, 600 + 90 * GetLength(pilots), plr);
 	ship->SetCategory(C4D_StaticBack);
 	ship.Plane = 470;
-	// The shuttle hull has no player-colour material. Match the tint to the HUD.
-	ship.tint = 0xffa8eaff;
-	ship.callsign = "<c 88e4ff>BLUE</c>";
-	if (GetLength(pilots))
-	{
-		ship.tint = 0xffffae77;
-		ship.callsign = "<c ffa468>AMBER</c>";
-	}
-	ship->SetClrModulation(ship.tint);
+	ship.callsign = Format("<c %06x>P%d</c>", player->GetColor() & 0xffffff, GetLength(pilots) + 1);
 	ship->Board(crew);
-	ship->SetGearStowed(true, true);
+	ship->SetGearStowed(true, true, true);
 	ship.MeshTransformation = Trans_Scale(680);
 	// Handle held keys before normal crew input can reset the fixed camera.
 	AddEffect("BeltControl", crew, 100, 0, crew);
@@ -67,6 +62,8 @@ func InitializePlayer(int plr)
 	ship.hull = difficulty.Hull;
 	ship.power = 1;
 	ship.drive = ship.cooldown = ship.shield = 0;
+	ship.bombs = 0;
+	PushBack(shuttles, ship);
 	PushBack(pilots, ship);
 	MissionCamera->Lock(plr, 1080, 650);
 	player->SetViewTarget(belt_camera, true);
@@ -77,25 +74,120 @@ func InitializePlayer(int plr)
 		         Style = GUI_TextHCenter | GUI_TextVCenter},
 		track = {Top = "97%", Bottom = "97.6%", Left = "16%", Right = "84%", BackgroundColor = 0xff223552,
 		         fill = {Right = "0%", BackgroundColor = 0xff54eede}},
-		notice = {Top = "15%", Bottom = "27%", Left = "6%", Right = "94%", Style = GUI_TextHCenter | GUI_TextVCenter}
+		flash = {Priority = -1, BackgroundColor = 0},
+		bomb = {Left = "84%", Right = "90%", Top = "91%", Bottom = "97.6%", Symbol = bomb_icon, BackgroundColor = 0xdd09172a},
+		count = {Left = "90%", Right = "94%", Top = "91%", Bottom = "97.6%", Text = "0", Style = GUI_TextVCenter, BackgroundColor = 0xdd09172a}
 	});
 	UpdatePanel(ship);
 }
 
+func ActiveShips()
+{
+	var count = 0;
+	for (var ship in pilots) if (ship) ++count;
+	return count;
+}
+
+func CheckDefeat()
+{
+	if (ActiveShips() || departure || defeated) return;
+	defeated = true;
+	for (var ship in shuttles)
+		if (ship && GetPlayer(ship->GetOwner())) GetPlayer(ship->GetOwner())->Eliminate();
+}
+
 func RemovePlayer(int plr)
 {
-	for (var ship in pilots)
+	for (var ship in shuttles)
 		if (ship && ship->GetOwner() == plr)
 		{
 			GuiClose(ship.hud);
 			ship->RemoveObject();
 		}
+	CheckDefeat();
 }
 
-func Announce(string message)
+func Flash(object ship, int color, int opacity)
 {
-	for (var ship in pilots)
-		if (ship) GuiUpdate({notice = {Text = message}}, ship.hud);
+	ship.flash = opacity;
+	ship.flash_color = color;
+	GuiUpdate({flash = {BackgroundColor = (opacity << 24) | color}}, ship.hud);
+}
+
+func UpdateFeedback()
+{
+	for (var ship in shuttles) if (ship)
+	{
+		if (ship.flash) Flash(ship, ship.flash_color, Max(0, ship.flash - 7));
+		if (ship.hint && clock_tick >= ship.hint_end)
+		{
+			GuiClose(ship.hint);
+			ship.hint = nil;
+		}
+	}
+}
+
+func TakeBomb(object ship)
+{
+	++ship.bombs;
+	if (ship.taught) return;
+	ship.taught = true;
+	// Local control names are presentation only. Never branch on their value.
+	var plr = ship->GetOwner();
+	var key = GetPlayer(plr)->GetControlAssignment(CON_Interact, true, true);
+	ship.hint_end = clock_tick + 150;
+	ship.hint = GuiOpen({
+		Player = plr, Style = GUI_Multiple | GUI_IgnoreMouse, Left = "20%", Right = "80%", Top = "75%", Bottom = "88%",
+		BackgroundColor = 0xee0b1834,
+		face = {Left = "1%", Right = "18%", Symbol = bomb_icon},
+		line = {Left = "20%", Style = GUI_TextVCenter, Text = Format("<c ffd65b>Bomb aboard!</c>|Press [%s] to release a shockwave.", key)}
+	});
+}
+
+func UseBomb(object ship)
+{
+	if (!ship || !ship.hull || !ship.bombs || departure || defeated) return;
+	--ship.bombs;
+	UpdatePanel(ship);
+	PushBack(blasts, {x = ship->GetX(), y = ship->GetY(), radius = 0, hit = []});
+	for (var viewer in shuttles) if (viewer) Flash(viewer, 0xffdc23, 145);
+	Sound("Fire::BlastMetal", {global = true, volume = 95, pitch = -15});
+}
+
+// A fixed origin and a separate hit list let two waves cross without double hits.
+func AdvanceBlast(proplist blast)
+{
+	blast.radius += 38;
+	var r = blast.radius;
+	var step = Max(1, 720 / r);
+	for (var a = 0; a < 360; a += step)
+	{
+		var x = blast.x + Sin(a, r), y = blast.y - Cos(a, r);
+		if (Inside(x, 180, 1420) && Inside(y, 225, 975))
+			CreateParticle("Magic", x, y, 0, 0, 6, {Size = PV_Linear(42, 2), R = 255, G = 218, B = 48,
+			               Alpha = PV_Linear(255, 0), BlitMode = GFX_BLIT_Additive});
+	}
+	for (var bolt in rounds)
+		if (bolt && !bolt.friendly && Distance(blast.x, blast.y, bolt->GetX(), bolt->GetY()) <= r)
+			bolt->RemoveObject();
+	for (var i = GetLength(threats) - 1; i >= 0; --i)
+	{
+		var foe = threats[i];
+		if (!foe || GetIndexOf(blast.hit, foe) >= 0) continue;
+		if (Distance(blast.x, blast.y, foe->GetX(), foe->GetY()) > r + foe.radius) continue;
+		PushBack(blast.hit, foe);
+		if (foe.rider) DamageEnemy(foe, foe.half_health);
+		else if (foe == boss)
+		{
+			if (boss.dragon || !RiderCount()) DamageEnemy(foe, boss.total / 4);
+		}
+		else
+		{
+			// Vaporise rocks completely instead of spawning more fragments.
+			Burst(foe, 9);
+			foe->RemoveObject();
+		}
+	}
 }
 
 func UpdatePanel(object ship)
@@ -121,7 +213,7 @@ func UpdatePanel(object ship)
 	var line = Format("<c %s>HULL  %d/%d</c>     <c ffc354>GUN  %d</c>     <c 75cdff>DRIVE  %d</c>     %s",
 	                  tint, ship.hull, difficulty.Hull, ship.power, ship.drive + 1, label);
 	if (GetLength(pilots) > 1) line = Format("%s    %s", ship.callsign, line);
-	GuiUpdate({stats = {Text = line}, track = {fill = {Right = Format("%d%%", progress), BackgroundColor = color}}}, ship.hud);
+	GuiUpdate({count = {Text = Format("%d", ship.bombs)}, stats = {Text = line}, track = {fill = {Right = Format("%d%%", progress), BackgroundColor = color}}}, ship.hud);
 }
 
 func Sprite(string graphics, int x, int y, int size)
@@ -187,13 +279,13 @@ func FlyShip(object ship)
 	if (ship.shield)
 	{
 		--ship.shield;
-		if (ship.shield % 4 == 0) ship->SetClrModulation((ship.tint & 0xffffff) | 0x66000000);
-		if (ship.shield % 4 == 2 || !ship.shield) ship->SetClrModulation(ship.tint);
+		if (ship.shield % 8 == 7) ship->SetClrModulation(0xffff2222);
+		if (ship.shield % 8 == 3 || !ship.shield) ship->SetClrModulation(0xffffffff);
 	}
 	if (ship.cooldown) --ship.cooldown;
 	if (clock_tick < 80 || ship.cooldown) return;
 	ship.cooldown = 11;
-	if (ship.fire || ship.alt_fire || ship.interact_fire) ship.cooldown = 6;
+	if (ship.fire || ship.alt_fire) ship.cooldown = 6;
 	ship->Sound("Belt::Pulse?", {volume = 19, pitch = RandomX(-5, 5)});
 	Bolt(ship, 36, 0, 145, 0, true);
 	if (ship.power >= 2) Bolt(ship, 27, -9, 145, -6, true);
@@ -207,21 +299,28 @@ func HitPilot(object ship, int damage)
 	if (ship.shield && !damage) return;
 	ship.shield = 43;
 	ship.hull = Max(0, ship.hull - Max(1, damage));
-	ship->Sound("Belt::Hull?", {volume = 90});
+	Flash(ship, 0xff1010, 94);
+	ship->SetClrModulation(0xffff2222);
+	Sound("Belt::Hull?", {player = ship->GetOwner(), global = true, volume = 100});
+	Sound("Hits::Materials::Glass::GlassBreak", {player = ship->GetOwner(), global = true, volume = 90, pitch = -30});
 	Burst(ship, 15);
 	UpdatePanel(ship);
 	if (ship.hull > 0) return;
-	GuiClose(ship.hud);
-	var plr = ship->GetOwner();
 	Burst(ship, 46);
-	ship->RemoveObject();
-	GetPlayer(plr)->Eliminate();
+	// Retain the seated crew and fixed viewport so a surviving teammate
+	// can finish the delivery for everyone. Disable all combat participation.
+	pilots[GetIndexOf(pilots, ship)] = nil;
+	ship.Visibility = VIS_None;
+	ship->SetPosition(100, 100);
+	GuiUpdate({stats = {Text = "Shuttle lost. Watching your teammate."}}, ship.hud);
+	CheckDefeat();
 }
 
 func Supply(int type, int x, int y)
 {
-	var item = Sprite(["Repair", "Gun", "Drive"][type], x, y, 34);
+	var item = Sprite(["Repair", "Gun", "Drive", "Bomb"][type], x, y, 34);
 	item.bonus = type;
+	if (type == 3) item->SetObjDrawTransform(275, 0, 0, 0, 275, 0);
 	Launch(crates, item, -34, 0, 17);
 	// Keep the escort moving with the pickup. Never spawn rocks on top of
 	// a pilot when a destroyed enemy drops a bonus inside the arena.
@@ -238,10 +337,19 @@ func CollectSupply(object item)
 {
 	MoveBody(item);
 	if (!item) return;
+	if (item.bonus == 3)
+	{
+		var a = item.age * 9;
+		item->CreateParticle("Magic", Sin(a, 21), Cos(a, 21), 0, 0, 12,
+		  {Size = PV_Linear(17, 0), R = 255, G = 226, B = 94, BlitMode = GFX_BLIT_Additive});
+		if (!(item.age % 3)) item->CreateParticle("Magic", 0, 0, 0, 0, 6,
+		  {Size = 71 + Sin(a, 12), R = 255, G = 198, B = 42, Alpha = 95, BlitMode = GFX_BLIT_Additive});
+	}
 	for (var ship in pilots)
 		if (ship && ObjectDistance(ship, item) < 48)
 		{
-			if (item.bonus == 1 && ship.power < 4) ++ship.power;
+			if (item.bonus == 3) TakeBomb(ship);
+			else if (item.bonus == 1 && ship.power < 4) ++ship.power;
 			else if (item.bonus == 2 && ship.drive < 3) ++ship.drive;
 			else ship.hull = Min(difficulty.Hull, ship.hull + 2);
 			ship->Sound("UI::Ding");
@@ -268,18 +376,25 @@ func RotateRock(object obj)
 }
 
 // Radio portraits use the same graphics as the ships in the flight corridor.
-func Radio(string graphic, string speaker, string message)
+func Radio(string graphic, string speaker, string message, id icon)
 {
 	CloseRadio();
-	var face = Sprite(graphic, 100, 100, 160);
-	face.Visibility = VIS_None;
-	portrait = face;
+	var face = icon, top = "0%";
+	if (icon == Clonk)
+		for (var ship in pilots)
+			if (ship) { face = ship->GetPilot(); top = "25%"; break; }
+	if (!icon)
+	{
+		portrait = Sprite(graphic, 100, 100, 160);
+		portrait.Visibility = VIS_None;
+		face = portrait;
+	}
 	radio_end = clock_tick + 132;
 	radio = GuiOpen({
 		Style = GUI_Multiple | GUI_IgnoreMouse, Left = "22%", Right = "78%", Top = "4%", Bottom = "16%",
 		BackgroundColor = 0xe606162b,
 		accent = {Right = "0.23em", BackgroundColor = 0xff63e7ff},
-		face = {Left = "2%", Right = "20%", Symbol = face},
+		face = {Left = "2%", Right = "20%", Top = top, Symbol = face},
 		line = {Left = "21%", Style = GUI_TextVCenter, Text = Format("<c 7deaff>%s</c>|%s", speaker, message)}
 	});
 }
@@ -396,7 +511,7 @@ func SnowBoss()
 {
 	boss = Launch(threats, Sprite("Snow", 1350, 600, 218), -26, 0, 101);
 	boss->SetName("Wipfemonsterschnee");
-	boss.total = boss.hp = EnemyHealth(25) * ObjectCount(Find_ID(MiningShip));
+	boss.total = boss.hp = EnemyHealth(25) * ActiveShips();
 	boss.riders = [];
 	for (var i = 0; i < difficulty.Riders; ++i)
 	{
@@ -404,7 +519,11 @@ func SnowBoss()
 		gun.rider = true;
 		gun.Plane = 465;
 		gun.vx = 0;
-		gun.hp = EnemyHealth(3);
+		// Half-point units make two bombs lethal even for odd health totals.
+		gun.half_health = EnemyHealth(3);
+		gun.hp = 2 * gun.half_health;
+		gun.gun_x = gun.mx;
+		gun.gun_y = gun.my;
 		PushBack(boss.riders, gun);
 	}
 }
@@ -425,6 +544,11 @@ func OrbitGuns(object ball)
 		var gun = ball.riders[i];
 		if (!gun) continue;
 		var a = t + 360 * i / difficulty.Riders;
+		// Rotate the sprite and its local muzzle by the same angle.
+		var c = Cos(a, 1000), s = Sin(a, 1000);
+		gun->SetObjDrawTransform(c * 54 / 160, -s * 54 / 160, 0, s * 54 / 160, c * 54 / 160, 0);
+		gun.mx = (c * gun.gun_x - s * gun.gun_y) / 1000;
+		gun.my = (s * gun.gun_x + c * gun.gun_y) / 1000;
 		gun.px = ball.px + ball.vx + Sin(a, 1190);
 		gun.py = ball.py - Cos(a, 1190);
 		gun->SetPosition(gun.px / 10, gun.py / 10);
@@ -437,7 +561,7 @@ func OrbitGuns(object ball)
 		if (gun.facing && t >= gun.next_shot)
 		{
 			Volley(gun, Aim(gun, target), 3, 13, 44);
-			gun.next_shot = t + 40;
+			gun.next_shot = t + 20;
 		}
 	}
 }
@@ -453,7 +577,7 @@ func RevealDragon(object ball)
 	boss.flight = 0;
 	boss.reveal_y = boss.py;
 	boss.Plane = 455;
-	boss.total = boss.hp = EnemyHealth(60) * ObjectCount(Find_ID(MiningShip));
+	boss.total = boss.hp = EnemyHealth(60) * Max(1, ActiveShips());
 	boss.MeshTransformation = Trans_Rotate(23, 0, 1, 0);
 	boss.port = boss->TransformBone("Port", Trans_Rotate(1, 0, 0, 1), 1, Anim_Const(1000));
 	boss.starboard = boss->TransformBone("Starboard", Trans_Rotate(1, 0, 0, 1), 2, Anim_Const(1000));
@@ -485,7 +609,7 @@ func SuperShot(object dragon, object target, int phase)
 	{
 		var sx = ship->GetX() - x, sy = ship->GetY() - y;
 		if (sx * dx + sy * dy >= 0 && Abs(sx * dy - sy * dx) < 38000)
-			HitPilot(ship, 4);
+			HitPilot(ship, 6);
 	}
 }
 
@@ -539,7 +663,7 @@ func BreakApart(object foe)
 		CloseRadio();
 		departure = 1;
 		BeltMusic("@DriftSignal.ogg", 1600);
-		Announce("Belt clear!  Setting course for Pelagios V.");
+		Radio(nil, "Pilot", "Belt clear! Earth, here we come!", Clonk);
 	}
 	else if (foe.kind != nil && !foe.rider && !Random(5)) Supply(Random(3), x, y);
 	foe->RemoveObject();
@@ -583,8 +707,25 @@ func CheckThreat(object foe)
 func UpdateVisor(object dragon)
 {
 	// Material slot 2 is the curved glass, independent of head and armour.
-	if (dragon.hp == dragon.total * 2 / 3) dragon->SetMeshMaterial("BeltVisor1", 2);
-	if (dragon.hp == dragon.total / 3) dragon->SetMeshMaterial("BeltVisor2", 2);
+	var stage = 0;
+	if (dragon.hp <= dragon.total * 2 / 3) stage = 1;
+	if (dragon.hp <= dragon.total / 3) stage = 2;
+	if (stage != dragon.visor)
+	{
+		dragon.visor = stage;
+		dragon->SetMeshMaterial(Format("BeltVisor%d", stage), 2);
+	}
+}
+
+func DamageEnemy(object foe, int amount)
+{
+	var before = foe.hp;
+	foe.hp = Max(0, before - amount);
+	if (foe.dragon) UpdateVisor(foe);
+	if (foe.hp) return;
+	var rider = foe.rider;
+	BreakApart(foe);
+	if (rider && !RiderCount()) Radio("Snow", "Wipfemonsterschnee", "No more guards? Don't shoot the shell!");
 }
 
 func CheckShot(object bolt)
@@ -607,14 +748,8 @@ func CheckShot(object bolt)
 			}
 			Burst(bolt, 5);
 			bolt->RemoveObject();
-			--foe.hp;
-			if (foe.dragon) UpdateVisor(foe);
-			if (foe.hp <= 0)
-			{
-				var rider = foe.rider;
-				BreakApart(foe);
-				if (rider && !RiderCount()) Radio("Snow", "Wipfemonsterschnee", "No more guards? Don't shoot the shell!");
-			}
+			if (foe.rider) DamageEnemy(foe, 2);
+			else DamageEnemy(foe, 1);
 			return;
 		}
 	}
@@ -629,10 +764,9 @@ func CheckShot(object bolt)
 
 func Waves()
 {
-	if (clock_tick == 10) Announce("Approaching the asteroid belt!|Steer with movement keys. Hold Use or Interact for rapid fire.");
-	if (clock_tick == 175) Announce("");
-	if (clock_tick == 268) Announce("<c ffc354>Gold: gun</c>    <c 75cdff>Blue: engines</c>    <c 65ffce>Green: repair</c>");
-	if (clock_tick == 385) Announce("");
+	if (clock_tick == 10) Radio(nil, "Pilot", "New year is coming, and we need to deliver our fireworks to planet Earth", Clonk);
+	if (clock_tick == 150) Radio(nil, "Mission Control", "Steer through the belt! Hold Use for rapid fire.", BeltEarth);
+	if (clock_tick == 285) Radio(nil, "Pilot", "Gold for guns, blue for engines, green for repairs. Got it!", Clonk);
 	if (clock_tick < BeltStart) return;
 	var wave = (clock_tick - BeltStart) / WaveLength;
 	var t = (clock_tick - BeltStart) % WaveLength;
@@ -647,6 +781,9 @@ func Waves()
 		}
 		return;
 	}
+	// Evenly distribute a fixed mission-wide supply. Enemy drops never roll bombs.
+	if (t == 230 && (wave + 1) % (4 / difficulty.Bombs) == 0)
+		Supply(3, 1310, RandomX(460, 740));
 	// Leave the end of each formation open for fragments and a warning.
 	if (t == 756)
 	{
@@ -697,18 +834,18 @@ func Arrive()
 	{
 		for (var list in [threats, rounds, crates])
 			for (var obj in list) if (obj) obj->RemoveObject();
-		destination = CreateObject(MissionControl, 1440, 600);
-		destination->SetGraphics("Pelagos");
+		destination = CreateObject(BeltEarth, 1440, 600);
+		destination->SetObjDrawTransform(560, 0, 0, 0, 560, 0);
 		destination.Plane = 400;
 		for (var ship in pilots) if (ship)
 		{
-			ship->SetClrModulation(ship.tint);
+			ship->SetClrModulation(0xffffffff);
 			ship.origin_x = ship->GetX(); ship.origin_y = ship->GetY();
 			UpdatePanel(ship);
 		}
 	}
 	destination->SetPosition(Max(947, 1440 - 4 * departure), 600);
-	destination.MeshTransformation = Trans_Mul(Trans_Scale(32000), Trans_Rotate(departure / 2, 0, 1, 0));
+	if (departure == 121) Radio(nil, "Pilot", "Finally! I hope we're on time for the New Year?", Clonk);
 	var travel = BoundBy(departure - 90, 0, 145);
 	for (var ship in pilots) if (ship)
 	{
@@ -721,13 +858,21 @@ func Arrive()
 
 func Fly()
 {
+	if (defeated) return;
 	++clock_tick;
+	UpdateFeedback();
 	if (radio && clock_tick >= radio_end) CloseRadio();
 	SetSkyTransform([1000, 0, -500 * clock_tick, 0, 1000, 0]);
 	if (departure) { Arrive(); return; }
 	if (!(clock_tick % 3))
 		CreateParticle("Magic", 1380, RandomX(275, 925), -34, 0, 340, {Size = RandomX(1, 3), Alpha = 177, R = 165, G = 211});
 	Waves();
+	for (var b = GetLength(blasts) - 1; b >= 0; --b)
+	{
+		AdvanceBlast(blasts[b]);
+		if (blasts[b].radius >= 1400) RemoveArrayIndex(blasts, b);
+	}
+	if (departure || defeated) return;
 	for (var ship in pilots) if (ship)
 	{
 		FlyShip(ship);
@@ -735,7 +880,8 @@ func Fly()
 	}
 	for (var i = GetLength(threats) - 1; i >= 0; --i)
 		if (threats[i]) CheckThreat(threats[i]); else RemoveArrayIndex(threats, i);
-	for (var j = GetLength(rounds) - 1; j >= 0; --j)
+	if (defeated) return;
+	for (var j = GetLength(rounds) - 1; j >= 0 && !defeated && !departure; --j)
 		if (rounds[j]) CheckShot(rounds[j]); else RemoveArrayIndex(rounds, j);
 	for (var k = GetLength(crates) - 1; k >= 0; --k)
 		if (crates[k]) CollectSupply(crates[k]); else RemoveArrayIndex(crates, k);

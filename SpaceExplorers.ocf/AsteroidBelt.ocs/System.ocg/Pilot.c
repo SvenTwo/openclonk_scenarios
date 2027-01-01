@@ -12,7 +12,7 @@ public func FxBeltControlControl(object crew, proplist fx, int ctrl, int x, int 
 	if (ctrl == CON_Up) ship.up = held;
 	if (ctrl == CON_Down) ship.down = held;
 	if (ctrl == CON_Use) ship.fire = held;
-	if (ctrl == CON_Interact) ship.interact_fire = held;
+	if (ctrl == CON_Interact && status == CONS_Down && !repeat) GameCall("UseBomb", ship);
 	if (ctrl == CON_UseAlt) ship.alt_fire = held;
 	return true;
 }

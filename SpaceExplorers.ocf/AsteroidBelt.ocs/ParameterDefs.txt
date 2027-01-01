@@ -7,15 +7,15 @@ Default=2
 	[Options]
 		[Option]
 		Name=Easy
-		Description=14 hull. Smaller, slower groups with more room to dodge.
+		Description=14 hull, 4 bombs. Smaller, slower groups with more room to dodge.
 		Value=1
 
 		[Option]
 		Name=Normal
-		Description=10 hull. Original waves and six snowball riders.
+		Description=10 hull, 2 bombs. Original waves and six snowball riders.
 		Value=2
 
 		[Option]
 		Name=Hard
-		Description=8 hull. Faster, tougher enemies in tight formations.
+		Description=8 hull, 1 bomb. Faster, tougher enemies in tight formations.
 		Value=3

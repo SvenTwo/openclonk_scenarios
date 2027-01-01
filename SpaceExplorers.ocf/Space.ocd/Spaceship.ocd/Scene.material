@@ -7,9 +7,22 @@ material AsteroidMiningShuttle
 			ambient 1 1 1 1
 			diffuse 1 1 1 1
 			emissive 0.18 0.18 0.18 1
-			texture_unit
+			texture_unit Overlay
+			{
+				texture Panels.png
+				colour_op_ex modulate src_texture src_player_colour
+				alpha_op_ex source1 src_texture src_player_colour
+			}
+			texture_unit Hull
 			{
 				texture MiningShip.png
+				colour_op_ex blend_current_alpha src_current src_texture
+				alpha_op_ex add src_current src_texture
+			}
+			texture_unit Light
+			{
+				colour_op_ex modulate src_current src_diffuse
+				alpha_op_ex modulate src_current src_diffuse
 			}
 		}
 	}

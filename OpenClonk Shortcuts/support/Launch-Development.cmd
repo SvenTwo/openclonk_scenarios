@@ -38,6 +38,7 @@ for /L %%N in (1,1,%devPlayers%) do (
             echo Name=Dev Player %%N
             echo [Preferences]
             if %%N==1 (
+                echo ColorDw=16756004
                 echo ControlSet=WASD_Hotkeys_IntQueue_MouseCon_
             ) else (
                 echo Color=1
