@@ -696,7 +696,7 @@ func SuperShot(object dragon, object target, int phase)
 		// Project the hull segment onto the beam normal, then allow for the bright core.
 		var reach = HullHalfLine * Abs(dy) + (HullRadius + 18) * 1000;
 		if (sx * dx + sy * dy >= 0 && Abs(sx * dy - sy * dx) <= reach)
-			HitPilot(ship, 6);
+			HitPilot(ship, 5);
 	}
 }
 
