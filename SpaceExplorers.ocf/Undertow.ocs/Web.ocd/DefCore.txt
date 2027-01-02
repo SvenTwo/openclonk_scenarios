@@ -1,0 +1,7 @@
+[DefCore]
+id=WeaverWeb
+Version=9
+Category=C4D_StaticBack
+Width=180
+Height=180
+Offset=-90,-90

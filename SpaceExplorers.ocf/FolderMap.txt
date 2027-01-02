@@ -31,6 +31,12 @@ ScenInfoArea=1225,68,505,752
   BaseImage="MapBelt"
   OverlayImage="MapBeltActive"
 
+  [Scenario]
+  File="Undertow.ocs"
+  Area=810,334,338,96
+  BaseImage="MapUndertow"
+  OverlayImage="MapUndertowActive"
+
   [AccessGfx]
   Area=333,192,90,90
   OverlayImage="MapPending"
@@ -74,4 +80,13 @@ ScenInfoArea=1225,68,505,752
   [AccessGfx]
   Access="SpaceBelt"
   Area=378,348,90,90
+  OverlayImage="MapComplete"
+
+  [AccessGfx]
+  Area=813,337,90,90
+  OverlayImage="MapPending"
+
+  [AccessGfx]
+  Access="SpaceUndertow"
+  Area=813,337,90,90
   OverlayImage="MapComplete"

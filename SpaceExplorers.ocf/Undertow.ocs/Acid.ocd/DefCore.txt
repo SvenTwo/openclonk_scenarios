@@ -1,0 +1,9 @@
+[DefCore]
+id=AcidGlob
+Version=9
+Category=C4D_Object
+Width=12
+Height=12
+Offset=-6,-6
+Vertices=1
+Mass=8

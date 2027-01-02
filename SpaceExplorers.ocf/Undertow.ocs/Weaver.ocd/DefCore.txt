@@ -1,0 +1,13 @@
+[DefCore]
+id=CaveWeaver
+Version=9
+Category=C4D_Living
+Width=24
+Height=16
+Offset=-12,-8
+StretchGrowth=1
+Mass=28
+IncompleteActivity=1
+Oversize=1
+Vertices=1
+VertexY=6

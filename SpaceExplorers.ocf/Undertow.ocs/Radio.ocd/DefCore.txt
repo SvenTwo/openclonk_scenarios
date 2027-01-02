@@ -1,0 +1,10 @@
+[DefCore]
+id=RescueRadio
+Version=9
+Category=C4D_Object
+Width=10
+Height=10
+Offset=-5,-5
+Vertices=1
+VertexY=4
+Mass=6
